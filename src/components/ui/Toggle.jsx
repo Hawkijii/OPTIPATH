@@ -1,0 +1,1 @@
+export function Toggle({ checked, onChange }) { return <button type="button" className={`toggle ${checked ? 'on' : ''}`} onClick={() => onChange(!checked)} role="switch" aria-checked={checked}><i/></button>; }
