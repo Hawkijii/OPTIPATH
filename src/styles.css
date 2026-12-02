@@ -1,0 +1,17 @@
+/* OptiPath stylesheet entry point. Imports preserve the original Figma-aligned cascade. */
+@import './styles/tokens.css';
+@import './styles/layout.css';
+@import './styles/components.css';
+@import './styles/pages/auth.css';
+@import './styles/pages/onboarding.css';
+@import './styles/pages/dashboard.css';
+@import './styles/pages/diary.css';
+@import './styles/pages/scanner.css';
+@import './styles/pages/progress.css';
+@import './styles/pages/profile.css';
+@import './styles/pages/activity-notifications.css';
+@import './styles/pages/settings.css';
+@import './styles/utilities.css';
+@import './styles/responsive.css';
+
+@import './styles/desktop.css';

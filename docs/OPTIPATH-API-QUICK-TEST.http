@@ -1,0 +1,99 @@
+@baseUrl = https://localhost:7001/api
+@token = REPLACE_AFTER_LOGIN
+@email = optipath.demo@example.com
+@password = DemoPassword123!
+
+### Health / SQL Server connection
+GET {{baseUrl}}/health
+
+### Register — use a new email address once
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}",
+  "fullName": "OptiPath Demo",
+  "age": 22,
+  "sex": "Other",
+  "heightCm": 165,
+  "weightKg": 60,
+  "goalType": "Maintain",
+  "activityLevel": "Moderate",
+  "dietPreferences": ["Balanced"],
+  "allergies": "",
+  "acceptedTerms": true
+}
+
+### Login — copy token from response into @token above
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Current user
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+### Save a nutrition target
+PUT {{baseUrl}}/goals
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "dailyCalorieTarget": 2000,
+  "proteinTargetGrams": 125,
+  "carbohydrateTargetGrams": 225,
+  "fatTargetGrams": 67
+}
+
+### Search the local food catalogue
+GET {{baseUrl}}/nutrition/foods/search?q=rice
+Authorization: Bearer {{token}}
+
+### Create a manual meal (confirmed by the user)
+POST {{baseUrl}}/meals
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "date": "2026-12-02",
+  "meal": "Lunch",
+  "scanId": null,
+  "items": [
+    {
+      "foodId": 1,
+      "name": "Boiled white rice",
+      "provider": "Demo",
+      "servingGrams": 100,
+      "servings": 1.5,
+      "calories": 195,
+      "protein": 4.1,
+      "carbs": 42.3,
+      "fat": 0.5,
+      "serving": "100 g"
+    }
+  ]
+}
+
+### Read that day's diary
+GET {{baseUrl}}/meals?date=2026-12-02
+Authorization: Bearer {{token}}
+
+### Read progress
+GET {{baseUrl}}/progress?range=week
+Authorization: Bearer {{token}}
+
+### Logout — token version is incremented
+POST {{baseUrl}}/auth/logout
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{}
+
+### Previous token should now return 401
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}

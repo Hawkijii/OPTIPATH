@@ -1,0 +1,58 @@
+digraph OptiPathERD {
+  graph [rankdir=LR, splines=ortho, nodesep=0.42, ranksep=0.85, bgcolor="white", pad=0.25, fontname="Arial", label="OptiPath — User-only ERD (25 tables, SQL Server)", labelloc=t, fontsize=20];
+  node [shape=plain, fontname="Arial", fontsize=9];
+  edge [fontname="Arial", fontsize=8, color="#536273", arrowsize=0.75, dir=both, arrowtail=tee, arrowhead=crow];
+
+  USER_ACCOUNT [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#173B63"><FONT COLOR="white"><B>USER_ACCOUNT</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> user_id</TD></TR><TR><TD ALIGN="LEFT">email (UQ)</TD></TR><TR><TD ALIGN="LEFT">password_hash</TD></TR><TR><TD ALIGN="LEFT">auth_provider, terms_accepted</TD></TR><TR><TD ALIGN="LEFT">email_verified, is_active</TD></TR><TR><TD ALIGN="LEFT">token_version</TD></TR></TABLE>>];
+  GOAL [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#DCEAF6"><B>GOAL</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> goal_id</TD></TR><TR><TD ALIGN="LEFT">goal_name</TD></TR></TABLE>>];
+  DIET_STYLE [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#DCEAF6"><B>DIET_STYLE</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> diet_style_id</TD></TR><TR><TD ALIGN="LEFT">diet_name</TD></TR></TABLE>>];
+  EXERCISE_TYPE [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#DCEAF6"><B>EXERCISE_TYPE</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> exercise_type_id</TD></TR><TR><TD ALIGN="LEFT">type_name</TD></TR></TABLE>>];
+  USER_PROFILE [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#EAF2FA"><B>USER_PROFILE</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> profile_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> user_id (UQ)</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> goal_id</TD></TR><TR><TD ALIGN="LEFT">full_name, age, sex</TD></TR><TR><TD ALIGN="LEFT">height_cm, activity_level</TD></TR></TABLE>>];
+  USER_DIET_PREFERENCE [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#EAF2FA"><B>USER_DIET_PREFERENCE</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK/FK</B> profile_id</TD></TR><TR><TD ALIGN="LEFT"><B>PK/FK</B> diet_style_id</TD></TR></TABLE>>];
+  NUTRITION_TARGET [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#EAF2FA"><B>NUTRITION_TARGET</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> target_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> user_id (UQ)</TD></TR><TR><TD ALIGN="LEFT">daily_calorie_target_kcal</TD></TR><TR><TD ALIGN="LEFT">protein/carbs/fat targets</TD></TR></TABLE>>];
+  USER_SETTINGS [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#EAF2FA"><B>USER_SETTINGS</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> settings_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> user_id (UQ)</TD></TR><TR><TD ALIGN="LEFT">units, appearance, accessibility</TD></TR></TABLE>>];
+  REMINDER [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#EAF2FA"><B>REMINDER</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> reminder_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> user_id</TD></TR><TR><TD ALIGN="LEFT">category, time, enabled</TD></TR></TABLE>>];
+  NOTIFICATION [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#EAF2FA"><B>NOTIFICATION</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> notification_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> user_id</TD></TR><TR><TD ALIGN="LEFT">title, message, is_read</TD></TR></TABLE>>];
+  PASSWORD_RESET_CODE [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#FCEEDB"><B>PASSWORD_RESET_CODE</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> reset_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> user_id</TD></TR><TR><TD ALIGN="LEFT">verification_code_hash</TD></TR><TR><TD ALIGN="LEFT">reset_token_hash, expires_at</TD></TR></TABLE>>];
+  EMAIL_VERIFICATION_CODE [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#FCEEDB"><B>EMAIL_VERIFICATION_CODE</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> email_verification_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> user_id</TD></TR><TR><TD ALIGN="LEFT">verification_code_hash</TD></TR><TR><TD ALIGN="LEFT">expires_at, attempts, is_used</TD></TR></TABLE>>];
+  FEEDBACK [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#EAF2FA"><B>FEEDBACK</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> feedback_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> user_id</TD></TR><TR><TD ALIGN="LEFT">topic, message</TD></TR></TABLE>>];
+  DATA_REQUEST [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#EAF2FA"><B>DATA_REQUEST</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> request_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> user_id</TD></TR><TR><TD ALIGN="LEFT">request_type, status</TD></TR></TABLE>>];
+  FOOD [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#DDF2E2"><B>FOOD</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> food_id</TD></TR><TR><TD ALIGN="LEFT">food_name, category</TD></TR><TR><TD ALIGN="LEFT">serving_weight_g</TD></TR><TR><TD ALIGN="LEFT">calories, protein, carbs, fat</TD></TR><TR><TD ALIGN="LEFT">data_source, barcode</TD></TR></TABLE>>];
+  MEAL_SCAN [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#DDF2E2"><B>MEAL_SCAN</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> scan_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> user_id</TD></TR><TR><TD ALIGN="LEFT">image_source, scan_status</TD></TR><TR><TD ALIGN="LEFT">provider, scanned_at</TD></TR></TABLE>>];
+  MEAL_LOG [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#DDF2E2"><B>MEAL_LOG</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> meal_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> user_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> scan_id (nullable, UQ)</TD></TR><TR><TD ALIGN="LEFT">meal_date, meal_type</TD></TR><TR><TD ALIGN="LEFT">total nutrients</TD></TR></TABLE>>];
+  MEAL_ITEM [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#DDF2E2"><B>MEAL_ITEM</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> meal_item_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> meal_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> food_id</TD></TR><TR><TD ALIGN="LEFT">quantity, portion_g</TD></TR><TR><TD ALIGN="LEFT">nutrient snapshots</TD></TR></TABLE>>];
+  SCAN_DETECTED_FOOD [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#DDF2E2"><B>SCAN_DETECTED_FOOD</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> detected_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> scan_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> food_id</TD></TR><TR><TD ALIGN="LEFT">estimated_weight_g</TD></TR></TABLE>>];
+  EXERCISE_LOG [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#EAF2FA"><B>EXERCISE_LOG</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> exercise_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> user_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> exercise_type_id</TD></TR><TR><TD ALIGN="LEFT">log_date, duration_min</TD></TR></TABLE>>];
+  DAILY_LIFESTYLE_LOG [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#EAF2FA"><B>DAILY_LIFESTYLE_LOG</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> lifestyle_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> user_id</TD></TR><TR><TD ALIGN="LEFT">log_date (UQ with user)</TD></TR><TR><TD ALIGN="LEFT">steps, hydration, sleep</TD></TR></TABLE>>];
+  WEIGHT_LOG [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#EAF2FA"><B>WEIGHT_LOG</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> weight_log_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> user_id</TD></TR><TR><TD ALIGN="LEFT">log_date, weight_kg</TD></TR></TABLE>>];
+  DAILY_SUMMARY [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#EAF2FA"><B>DAILY_SUMMARY</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> summary_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> user_id</TD></TR><TR><TD ALIGN="LEFT">summary_date (UQ with user)</TD></TR><TR><TD ALIGN="LEFT">total_kcal, target snapshot</TD></TR></TABLE>>];
+  PROGRESS_SUMMARY [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#EAF2FA"><B>PROGRESS_SUMMARY</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> progress_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> user_id</TD></TR><TR><TD ALIGN="LEFT">period_type, start/end</TD></TR><TR><TD ALIGN="LEFT">average macro percentages</TD></TR></TABLE>>];
+  USER_STREAK [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#EAF2FA"><B>USER_STREAK</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> streak_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> user_id (UQ)</TD></TR><TR><TD ALIGN="LEFT">current/longest days</TD></TR><TR><TD ALIGN="LEFT">last_streak_date</TD></TR></TABLE>>];
+
+  USER_ACCOUNT -> USER_PROFILE [label="owns 1 : 0..1", arrowhead=odottee];
+  GOAL -> USER_PROFILE [label="selected by 1 : 0..*", arrowhead=crow];
+  USER_PROFILE -> USER_DIET_PREFERENCE [label="selects 1 : 0..*", arrowhead=crow];
+  DIET_STYLE -> USER_DIET_PREFERENCE [label="chosen in 1 : 0..*", arrowhead=crow];
+  USER_ACCOUNT -> NUTRITION_TARGET [label="sets 1 : 0..1", arrowhead=odottee];
+  USER_ACCOUNT -> USER_SETTINGS [label="configures 1 : 0..1", arrowhead=odottee];
+  USER_ACCOUNT -> REMINDER [label="schedules 1 : 0..*", arrowhead=crow];
+  USER_ACCOUNT -> NOTIFICATION [label="receives 1 : 0..*", arrowhead=crow];
+  USER_ACCOUNT -> EMAIL_VERIFICATION_CODE [label="verifies 1 : 0..*", arrowhead=crow];
+  USER_ACCOUNT -> PASSWORD_RESET_CODE [label="requests 1 : 0..*", arrowhead=crow];
+  USER_ACCOUNT -> FEEDBACK [label="submits 1 : 0..*", arrowhead=crow];
+  USER_ACCOUNT -> DATA_REQUEST [label="requests 1 : 0..*", arrowhead=crow];
+  USER_ACCOUNT -> MEAL_SCAN [label="performs 1 : 0..*", arrowhead=crow];
+  USER_ACCOUNT -> MEAL_LOG [label="logs 1 : 0..*", arrowhead=crow];
+  MEAL_SCAN -> MEAL_LOG [label="produces 1 : 0..1", arrowhead=odottee];
+  MEAL_LOG -> MEAL_ITEM [label="contains 1 : 1..*", arrowhead=crow];
+  FOOD -> MEAL_ITEM [label="recorded in 1 : 0..*", arrowhead=crow];
+  MEAL_SCAN -> SCAN_DETECTED_FOOD [label="detects 1 : 0..*", arrowhead=crow];
+  FOOD -> SCAN_DETECTED_FOOD [label="detected as 1 : 0..*", arrowhead=crow];
+  USER_ACCOUNT -> EXERCISE_LOG [label="tracks 1 : 0..*", arrowhead=crow];
+  EXERCISE_TYPE -> EXERCISE_LOG [label="categorizes 1 : 0..*", arrowhead=crow];
+  USER_ACCOUNT -> DAILY_LIFESTYLE_LOG [label="tracks 1 : 0..*", arrowhead=crow];
+  USER_ACCOUNT -> WEIGHT_LOG [label="records 1 : 0..*", arrowhead=crow];
+  USER_ACCOUNT -> DAILY_SUMMARY [label="summarizes 1 : 0..*", arrowhead=crow];
+  USER_ACCOUNT -> PROGRESS_SUMMARY [label="aggregates 1 : 0..*", arrowhead=crow];
+  USER_ACCOUNT -> USER_STREAK [label="maintains 1 : 0..1", arrowhead=odottee];
+}

@@ -1,0 +1,26 @@
+digraph Architecture {
+  graph [rankdir=TB, bgcolor="white", pad=0.3, nodesep=0.45, ranksep=0.55, fontname="Arial", label="OptiPath — Three-tier architecture", labelloc=t, fontsize=22];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=11, margin="0.22,0.14", color="#B8C9D7", fillcolor="#F7FAFC"];
+  edge [fontname="Arial", fontsize=9, color="#526578", arrowsize=0.85];
+
+  subgraph cluster_presentation {
+    label="PRESENTATION TIER"; color="#9FC4E8"; style="rounded"; fontsize=12;
+    frontend [label="React 19 + Vite\nUser-only responsive web UI\nForms • Dashboard • Diary • Progress", fillcolor="#EAF2FA", color="#4E8AB9"];
+  }
+  subgraph cluster_application {
+    label="APPLICATION TIER"; color="#8FC9A2"; style="rounded"; fontsize=12;
+    api [label="ASP.NET Core Minimal API (.NET 10)\nAuthentication • Validation • Business logic\nJWT • BCrypt • Swagger / OpenAPI", fillcolor="#EAF7EE", color="#4F9870"];
+    ef [label="Entity Framework Core 10\nLINQ / parameterized SQL", fillcolor="#F2FAF4", color="#78AC8D"];
+    api -> ef [label="data access"];
+  }
+  subgraph cluster_data {
+    label="DATA TIER"; color="#E4C58D"; style="rounded"; fontsize=12;
+    db [label="SQL Server 2019\nOptiPathDb • 25 tables • 26 FKs\nAccounts • Profiles • Meals • Food • Activity", fillcolor="#FFF6E9", color="#C2944A"];
+  }
+  frontend -> api [label="HTTPS / JSON / JWT bearer"];
+  ef -> db [label="T-SQL / SQL connection"];
+  foodai [label="OptiPath AI food-analysis service\nOptional food-image analysis", fillcolor="#F3EDFF", color="#9A83C4"];
+  resend [label="Resend API\nOptional password-reset email", fillcolor="#F3EDFF", color="#9A83C4"];
+  api -> foodai [label="image sent by backend only", style=dashed];
+  api -> resend [label="verification and reset emails", style=dashed];
+}

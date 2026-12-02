@@ -1,0 +1,50 @@
+.app-viewport{width:100%;max-width:430px;min-height:100vh;height:100svh;max-height:980px;background:var(--screen);position:relative;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 50px rgba(30,46,37,.1);color:var(--ink)}
+
+/* The desktop sidebar is rendered by the shared app shell, but must stay
+   hidden in the phone and tablet layouts. It is enabled at >=900px in
+   responsive.css. */
+.desktop-nav{display:none}
+
+/* Keep the app content, scrolling area, and phone bottom navigation in one
+   vertical flex column at every viewport size. Desktop overrides its height. */
+.app-main-column{min-width:0;min-height:0;flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+.status-bar{height:27px;flex:0 0 27px;padding:7px 20px 0;display:flex;align-items:center;justify-content:space-between;font-size:9px;line-height:1;font-weight:700;letter-spacing:-.2px;color:#29362f;background:var(--screen)}
+
+.status-icons{display:flex;align-items:center;gap:4px;font-size:9px}
+
+.signal-bars{font-size:8px;letter-spacing:-2px;transform:scaleY(.85)}
+
+.battery{width:17px;height:8px;border:1.2px solid #2e3b34;border-radius:2px;display:inline-flex;padding:1px;position:relative}
+
+.battery:after{content:"";position:absolute;width:2px;height:4px;right:-3px;top:1px;background:#2e3b34;border-radius:0 1px 1px 0}
+
+.battery i{width:72%;background:#2e3b34;border-radius:1px}
+
+.screen-content{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:7px}
+
+.screen-content::-webkit-scrollbar{display:none}
+
+.main-screen{width:100%;min-height:100%;padding:9px 17px 19px;display:flex;flex-direction:column;gap:12px}
+
+.home-main{padding-top:10px;gap:11px}
+
+.bottom-nav{height:59px;flex:0 0 59px;border-top:1px solid #ebeeeb;background:rgba(255,255,255,.96);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:4px 10px 3px;z-index:4}
+
+.bottom-nav button{height:49px;border:0;background:transparent;color:#718078;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px 0;border-radius:9px}
+
+.bottom-nav button span{width:40px;height:29px;display:grid;place-items:center;border-radius:9px}
+
+.bottom-nav button small{font-size:9px;font-weight:500}
+
+.bottom-nav button.active{color:#07a973}
+
+.bottom-nav button.active span{background:#e6f7ee}
+
+.home-indicator{width:108px;height:4px;background:#080a09;border-radius:99px;margin:4px auto calc(env(safe-area-inset-bottom, 0px) + 7px);flex:0 0 auto}
+
+.bottom-nav+.home-indicator{margin-top:4px;margin-bottom:7px}
+
+.no-bottom .screen-content{padding-bottom:0}
+
+.no-bottom>.home-indicator{margin-top:4px}

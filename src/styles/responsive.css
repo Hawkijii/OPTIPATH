@@ -1,0 +1,68 @@
+/* Responsive shell: compact phone experience, tablet breathing room, desktop workspace. */
+@media (max-width: 390px) {
+  .session-warning { align-items: flex-start; flex-direction: column; }
+  .auth-screen { padding-left: 20px; padding-right: 20px; }
+  .code-inputs { gap: 6px; }
+  .code-inputs input { height: 40px; }
+}
+
+@media (min-width: 600px) and (max-width: 899px) {
+  body { padding: 18px 0; }
+  #root { align-items: center; }
+  .app-viewport { width: min(100%, 760px); max-width: 760px; height: min(980px, calc(100vh - 36px)); min-height: 700px; border-radius: 24px; border: 1px solid #e6eae6; }
+  .main-screen { padding-left: 26px; padding-right: 26px; }
+  .auth-screen { width: min(100%, 470px); margin: 0 auto; padding-left: 30px; padding-right: 30px; }
+  .home-indicator { margin-bottom: 7px; }
+}
+
+@media (min-width: 900px) {
+  body { background: #f2f4f2; }
+  #root { width: 100%; max-width: none; min-height: 100vh; margin: 0; border: 0; }
+  .app-viewport { width: 100%; max-width: 1600px; min-height: 100vh; height: 100vh; max-height: none; margin: 0 auto; display: flex; flex-direction: row; overflow: hidden; border-radius: 0; border: 0; box-shadow: none; }
+  .app-viewport.no-bottom { display: flex; }
+  .app-main-column { min-width: 0; min-height: 100vh; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .status-bar { display: none; }
+  .desktop-nav { width: 238px; flex: 0 0 238px; min-height: 100vh; display: flex; flex-direction: column; padding: 30px 18px 22px; background: #fff; border-right: 1px solid #e7ece8; }
+  .desktop-brand { padding: 0 10px 38px; }
+  .desktop-brand .logo-lockup { align-items: flex-start; }
+  .desktop-brand .logo-word { font-size: 17px; letter-spacing: 1.1px; }
+  .desktop-nav-items { display: flex; flex-direction: column; gap: 7px; }
+  .desktop-nav-items button { width: 100%; height: 48px; display: flex; align-items: center; justify-content: flex-start; gap: 13px; padding: 0 14px; border: 0; border-radius: 12px; background: transparent; color: #66766c; text-align: left; font-size: 13px; font-weight: 600; }
+  .desktop-nav-items button:hover { background: #f5faf6; color: #287240; }
+  .desktop-nav-items button.active { background: #eaf6ee; color: #287240; }
+  .desktop-nav-footer { margin-top: auto; padding: 16px 10px 0; border-top: 1px solid #edf0ed; display: flex; flex-direction: column; gap: 2px; color: #65766a; font-size: 10px; letter-spacing: .8px; font-weight: 700; }
+  .desktop-nav-footer small { color: #9aa69e; font-size: 11px; font-weight: 400; letter-spacing: 0; }
+  .screen-content { padding: 14px 28px 30px; }
+  .main-screen { width: 100%; max-width: 1280px; margin: 0 auto; padding: 22px 26px 38px; gap: 18px; }
+  .home-main { padding-top: 22px; }
+  .bottom-nav, .home-indicator { display: none !important; }
+  .auth-screen { width: min(100%, 460px); min-height: 0; margin: 28px auto; padding: 26px 34px 34px; background: #fff; border: 1px solid #e8eee9; border-radius: 22px; box-shadow: 0 18px 60px rgba(30, 46, 37, .07); }
+  .auth-brand { padding-bottom: 24px; }
+  .auth-form { gap: 15px; }
+  .auth-form .field { gap: 7px; }
+  .auth-form .primary-button, .auth-form .secondary-full { min-height: 48px; font-size: 14px; }
+  .auth-form .field label, .auth-form .field > span { font-size: 12px; }
+  .flow-screen { width: min(100%, 680px); margin: 0 auto; }
+  .scanner-frame { height: min(420px, 46vh); max-height: none; }
+  .toast-message { left: auto; right: 28px; bottom: 26px; max-width: 440px; }
+}
+
+@media (min-width: 1200px) {
+  .desktop-nav { width: 258px; flex-basis: 258px; padding-left: 22px; padding-right: 22px; }
+  .screen-content { padding-left: 42px; padding-right: 42px; }
+  .main-screen { padding-left: 34px; padding-right: 34px; }
+}
+
+@media (max-height: 720px) {
+  .auth-brand { padding-bottom: 16px; }
+  .auth-screen { padding-top: 10px; }
+  .auth-form { gap: 8px; }
+  .scanner-frame { height: 210px; }
+  .main-screen { gap: 9px; }
+  .home-calorie-card { padding: 7px; }
+  .bottom-nav { height: 54px; flex-basis: 54px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

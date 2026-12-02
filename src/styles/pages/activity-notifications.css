@@ -1,0 +1,107 @@
+.notification-list{display:flex;flex-direction:column;gap:8px}
+
+.notification-item{display:flex;align-items:flex-start;gap:8px;padding:10px 8px;border:1px solid #e9eeea;border-radius:11px;background:#fff;text-align:left;color:#314339;position:relative}
+
+.notification-item.unread{box-shadow:var(--shadow)}
+
+.notification-icon{width:29px;height:29px;border-radius:9px;background:#e8f6ee;display:grid;place-items:center;flex:0 0 auto;color:#14ac77;font-size:16px}
+
+.notification-item.alert .notification-icon{background:#fff0ef;color:#e85d59}
+
+.notification-item.star .notification-icon{background:#fff5e6;color:#ee922b}
+
+.notification-item.water .notification-icon{background:#eaf5fa;color:#2b91bc}
+
+.notification-item.stress .notification-icon{background:#fff2e8;color:#eb913b}
+
+.notification-item.rest .notification-icon{background:#f0ebf9;color:#9877c5}
+
+.notification-copy{display:flex;flex-direction:column;gap:3px;flex:1}
+
+.notification-copy small{font-size:6px;font-weight:800;color:#0da878}
+
+.notification-item.alert .notification-copy small{color:#e75e58}
+
+.notification-item.star .notification-copy small{color:#e88e32}
+
+.notification-copy b{font-size:9px}
+
+.notification-copy em{font-size:8px;font-style:normal;color:#85928a;line-height:1.35}
+
+.notification-item time{font-size:7px;color:#9ba69f;white-space:nowrap}
+
+.alert-detail-icon{width:40px;height:40px;margin:8px auto 0;border-radius:50%;background:#e6f7ee;color:#0aae78;display:grid;place-items:center;font-size:22px}
+
+.alert-detail-title{text-align:center;font-family:Manrope,sans-serif;font-size:14px;margin:0}
+
+.alert-detail-date{text-align:center;font-size:8px;color:#9aa59e;margin:-7px 0 5px}
+
+.alert-notice{border:1px solid #f4e3ca;background:#fffcf7;border-radius:12px;padding:11px;display:flex;gap:8px}
+
+.alert-notice>span{width:27px;height:27px;border-radius:8px;background:#fff2dd;color:#d89339;display:grid;place-items:center}
+
+.alert-notice>div{flex:1}
+
+.alert-notice b{font-size:9px}
+
+.alert-notice small{float:right;color:#a0aaa4;font-size:7px}
+
+.alert-notice h3{font-size:11px;margin:9px 0 4px}
+
+.alert-notice p{font-size:8px;color:#89958e;line-height:1.45;margin:0}
+
+.alert-total{background:#fff;border:1px solid #e8ede9;border-radius:12px;padding:11px}
+
+.alert-total> b{font-size:9px}
+
+.alert-total>span{float:right}
+
+.alert-total-row{display:flex;align-items:center;gap:12px;margin-top:10px}
+
+.alert-total-row .calorie-ring{width:75px;height:75px}
+
+.alert-total-row .calorie-ring-inner strong{font-size:13px}
+
+.alert-total-row>div:nth-child(2){display:flex;flex-direction:column;gap:2px}
+
+.alert-total-row>div:nth-child(2)>strong{font-family:Manrope,sans-serif;font-size:17px}
+
+.alert-total-row small{font-size:7px;color:#8d9992}
+
+.alert-total-row b{font-size:9px;margin-top:4px}
+
+.alert-total-row em{font-size:8px;color:#e15d55;font-style:normal}
+
+.activity-date{display:flex;align-items:center;justify-content:space-between}
+
+.activity-date button{border:0;background:transparent;color:#87958c}
+
+.activity-date b{font-size:9px}
+
+.activity-kpi{display:flex;justify-content:space-between;margin-bottom:10px}
+
+.activity-kpi>div{display:flex;flex-direction:column;gap:3px}
+
+.activity-kpi b{font-size:15px;font-family:Manrope,sans-serif;color:#0aa978}
+
+.activity-kpi small{font-size:8px;color:#89958e}
+
+.activity-log-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #eff2ef}
+
+.activity-log-row>div{display:flex;flex-direction:column;gap:3px;flex:1}
+
+.activity-log-row b{font-size:9px}
+
+.activity-log-row small{font-size:7px;color:#8d9992}
+
+.activity-log-row>strong{font-size:8px;color:#0aa978}
+
+.activity-log-row .tiny-pill{font-size:7px}
+
+.thin-progress{height:5px;background:#edf2ee;border-radius:9px;overflow:hidden;margin:0 0 5px 36px}
+
+.thin-progress i{height:100%;background:#20b77e;display:block;border-radius:9px}
+
+.small-plus{width:23px;height:23px;border:0;border-radius:7px;background:#e5f7ed;color:#0ba979}
+
+.soft-note{text-align:center;font-size:8px;color:#9ca69f}

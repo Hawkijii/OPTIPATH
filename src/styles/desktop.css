@@ -1,0 +1,603 @@
+/* Desktop workspace enhancements. Phone layouts remain controlled by the existing base styles. */
+@media (min-width: 900px) {
+  body {
+    background: #f4f7f4;
+    min-width: 320px;
+  }
+
+  #root {
+    width: 100%;
+    max-width: none;
+    min-height: 100svh;
+    align-items: stretch;
+    border: 0;
+  }
+
+  .app-viewport {
+    width: 100%;
+    max-width: 1680px;
+    height: 100svh;
+    min-height: 100svh;
+    max-height: none;
+    margin: 0 auto;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: #f7f9f7;
+  }
+
+  .desktop-nav {
+    position: sticky;
+    top: 0;
+    width: 256px;
+    flex: 0 0 256px;
+    height: 100svh;
+    min-height: 100svh;
+    padding: 34px 20px 24px;
+    background: #fff;
+    border-right: 1px solid #e5ece6;
+  }
+
+  .desktop-brand {
+    padding: 0 12px 42px;
+  }
+
+  .desktop-brand .logo-lockup {
+    gap: 8px;
+  }
+
+  .desktop-brand .logo-mark {
+    width: 34px;
+    height: 34px;
+    font-size: 17px;
+  }
+
+  .desktop-brand .logo-word {
+    font-size: 17px;
+    letter-spacing: .5px;
+  }
+
+  .desktop-nav-items {
+    gap: 8px;
+  }
+
+  .desktop-nav-items button {
+    min-height: 50px;
+    padding: 0 15px;
+    border-radius: 12px;
+    font-size: 13px;
+    transition: background .16s ease, color .16s ease, transform .16s ease;
+  }
+
+  .desktop-nav-items button:focus-visible,
+  .screen-content button:focus-visible,
+  .screen-content a:focus-visible,
+  .screen-content input:focus-visible,
+  .screen-content select:focus-visible,
+  .screen-content textarea:focus-visible {
+    outline: 3px solid rgba(40, 114, 64, .3);
+    outline-offset: 2px;
+  }
+
+  .desktop-nav-items button:active {
+    transform: translateY(1px);
+  }
+
+  .desktop-nav-footer {
+    padding: 18px 12px 0;
+    font-size: 10px;
+  }
+
+  .app-main-column {
+    min-width: 0;
+    min-height: 0;
+    height: 100svh;
+    background: #f7f9f7;
+  }
+
+  .screen-content {
+    padding: 28px clamp(28px, 4vw, 66px) 48px;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+  }
+
+  .main-screen {
+    width: 100%;
+    max-width: 1180px;
+    min-height: 100%;
+    margin: 0 auto;
+    padding: 12px 0 38px;
+    gap: 20px;
+    font-size: 14px;
+  }
+
+  .screen-title,
+  .screen-title-row h1 {
+    font-size: 24px;
+    line-height: 1.25;
+    letter-spacing: -.5px;
+  }
+
+  .centered-title {
+    padding: 0 0 8px;
+  }
+
+  .screen-title-row {
+    min-height: 48px;
+  }
+
+  .screen-title-row h1 {
+    text-align: left;
+  }
+
+  .sub-header {
+    min-height: 48px;
+    margin-bottom: 2px;
+  }
+
+  .sub-header h1,
+  .sub-header h2 {
+    font-size: 21px;
+  }
+
+  .back-button {
+    width: 42px;
+    height: 42px;
+  }
+
+  .home-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(330px, .88fr);
+    grid-template-areas:
+      "head head"
+      "greeting greeting"
+      "calories activity-title"
+      "macros activity"
+      "actions alert";
+    align-content: start;
+    align-items: stretch;
+    column-gap: 24px;
+    row-gap: 18px;
+    padding-top: 8px;
+  }
+
+  .home-main > .home-top { grid-area: head; }
+  .home-main > .greeting { grid-area: greeting; }
+  .home-main > .home-calorie-card { grid-area: calories; }
+  .home-main > .macro-grid { grid-area: macros; }
+  .home-main > .quick-actions { grid-area: actions; }
+  .home-main > .section-title-row { grid-area: activity-title; align-self: end; }
+  .home-main > .activity-summary { grid-area: activity; }
+  .home-main > .daily-alert-card { grid-area: alert; align-self: start; }
+
+  .home-top {
+    padding: 0 0 14px;
+    border-bottom: 1px solid #e8eee9;
+  }
+
+  .home-top .logo-lockup.compact .logo-mark {
+    width: 31px;
+    height: 31px;
+    font-size: 15px;
+  }
+
+  .home-top .logo-lockup.compact .logo-word {
+    font-size: 15px;
+  }
+
+  .icon-button {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
+
+  .greeting {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+    padding: 8px 0 4px;
+  }
+
+  .greeting h1 {
+    font-size: clamp(23px, 2vw, 30px);
+    line-height: 1.2;
+    letter-spacing: -.6px;
+  }
+
+  .greeting p {
+    margin-top: 7px;
+    font-size: 13px;
+  }
+
+  .goal-tags {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .goal-tags span {
+    padding: 8px 12px;
+    font-size: 11px;
+  }
+
+  .home-calorie-card {
+    min-height: 210px;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 26px;
+    padding: 24px 28px;
+    border-radius: 18px;
+    box-shadow: 0 6px 22px rgba(37, 60, 43, .045);
+  }
+
+  .home-calorie-card .calorie-ring,
+  .home-calorie-card .calorie-ring.normal {
+    width: 142px;
+    height: 142px;
+    padding: 7px;
+  }
+
+  .home-calorie-card .calorie-ring-inner strong {
+    font-size: 28px;
+  }
+
+  .home-calorie-card .calorie-ring-inner span {
+    font-size: 11px;
+  }
+
+  .home-calorie-card p {
+    max-width: 240px;
+    font-size: 14px;
+    line-height: 1.55;
+    text-align: left;
+  }
+
+  .home-calorie-card p span {
+    display: block;
+    margin-top: 7px;
+    font-size: 12px;
+  }
+
+  .macro-grid {
+    gap: 12px;
+  }
+
+  .macro-card {
+    min-height: 124px;
+    padding: 16px 14px 13px;
+    border-radius: 14px;
+  }
+
+  .macro-title { font-size: 11px; }
+  .macro-title i { width: 7px; height: 7px; }
+  .macro-card > strong { margin: 10px 0; font-size: 20px; }
+  .macro-card > strong small { font-size: 11px; }
+  .macro-bar { height: 6px; }
+  .macro-target { margin-top: 7px; font-size: 10px; }
+
+  .quick-actions { gap: 12px; }
+  .quick-actions button {
+    height: 50px;
+    border-radius: 12px;
+    font-size: 13px;
+  }
+
+  .section-title-row { margin-top: 0; }
+  .section-title-row h2 { font-size: 16px; }
+  .section-title-row button { font-size: 12px; }
+
+  .activity-summary {
+    gap: 12px;
+  }
+
+  .activity-summary button {
+    min-height: 104px;
+    padding: 15px;
+    gap: 12px;
+    border-radius: 14px;
+  }
+
+  .activity-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+  }
+
+  .activity-summary b { font-size: 12px; }
+  .activity-summary small { font-size: 11px; }
+  .activity-summary em { font-size: 10px; }
+
+  .daily-alert-card {
+    min-height: 74px;
+    padding: 14px 16px;
+    gap: 12px;
+    border-radius: 14px;
+  }
+
+  .daily-alert-card b { font-size: 12px; }
+  .daily-alert-card small { font-size: 10px; line-height: 1.45; }
+  .alert-state { font-size: 10px; }
+
+  .diary-screen {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 16px;
+  }
+
+  .diary-screen > .screen-title,
+  .diary-screen > .week-strip,
+  .diary-screen > .diary-summary,
+  .diary-screen > .diary-log-button {
+    grid-column: 1 / -1;
+  }
+
+  .week-strip { gap: 8px; }
+  .week-strip button { height: 64px; border-radius: 12px; }
+  .week-strip small { font-size: 11px; }
+  .week-strip b { font-size: 15px; }
+
+  .diary-summary {
+    min-height: 112px;
+    padding: 18px 22px;
+    gap: 18px;
+    border-radius: 16px;
+  }
+
+  .diary-summary .calorie-ring { width: 82px; height: 82px; }
+  .diary-summary .calorie-ring-inner strong { font-size: 17px; }
+  .diary-summary .calorie-ring-inner span { font-size: 9px; }
+  .diary-summary > div:nth-child(2) > b { font-size: 14px; }
+  .diary-summary p { font-size: 12px; }
+  .diary-summary small { font-size: 11px; }
+  .summary-lines { gap: 8px; margin-top: 9px; }
+  .summary-lines span { padding: 5px 8px; font-size: 10px; }
+
+  .meal-group {
+    padding: 15px 17px 13px;
+    border-radius: 15px;
+  }
+
+  .meal-group-head { margin-bottom: 9px; }
+  .meal-group-head b { font-size: 13px; }
+  .meal-group-head span { font-size: 10px; }
+  .meal-group-head > strong { font-size: 12px; }
+  .diary-entry { gap: 10px; padding: 11px 0; }
+  .food-dot { width: 36px; height: 36px; border-radius: 10px; font-size: 17px; }
+  .entry-info b { font-size: 12px; }
+  .entry-info small { font-size: 10px; }
+  .diary-entry > strong { font-size: 12px; }
+  .diary-entry > strong small { font-size: 10px; }
+  .entry-edit, .entry-delete { padding: 7px; }
+  .empty-meal { font-size: 11px; padding: 7px 0; }
+  .add-to-meal { font-size: 11px; padding-top: 8px; }
+
+  .diary-log-button {
+    max-width: 280px;
+    justify-self: end;
+  }
+
+  .progress-screen {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 17px;
+  }
+
+  .progress-screen > .screen-title,
+  .progress-screen > .range-tabs,
+  .progress-screen > .food-search-message,
+  .progress-screen > .muted-small,
+  .progress-screen > .macro-progress-card,
+  .progress-screen > .streak-card {
+    grid-column: 1 / -1;
+  }
+
+  .range-tabs { max-width: 440px; }
+  .range-tabs button { height: 40px; font-size: 12px; }
+  .progress-card { min-height: 220px; padding: 20px; border-radius: 16px; }
+  .card-section-title b { font-size: 14px; }
+  .card-section-title span { font-size: 10px; }
+  .weight-legend span { font-size: 12px; }
+  .weight-legend small { font-size: 10px; }
+  .line-chart { height: 150px; }
+  .chart-labels { font-size: 10px; }
+  .muted-small { font-size: 11px; }
+  .adherence-bars { height: 130px; }
+  .adherence-bars i { width: 22px; max-height: 100px; }
+  .adherence-bars small { font-size: 10px; }
+  .chart-legend span { font-size: 10px; }
+  .macro-donuts { max-width: 620px; margin: 18px auto 0; }
+  .donut { width: 72px; height: 72px; }
+  .donut b { font-size: 13px; }
+  .macro-donuts small { font-size: 11px; }
+  .streak-card { min-height: 70px; padding: 15px; border-radius: 13px; }
+  .streak-card b { font-size: 12px; }
+  .streak-card small { font-size: 10px; }
+
+  .settings-screen { max-width: 780px; gap: 17px; }
+  .settings-home-screen { max-width: 820px; }
+  .settings-home-screen .settings-group { gap: 9px; }
+  .settings-home-screen .settings-row { min-height: 70px; }
+  .activity-screen,
+  .notifications-screen,
+  .calorie-alert-screen { max-width: 860px; gap: 18px; }
+  .profile-edit-screen { max-width: 820px; }
+  .settings-screen .settings-card { width: 100%; }
+  .settings-screen .settings-save { width: min(100%, 320px); }
+  .profile-screen { max-width: 1040px; gap: 17px; }
+  .profile-identity,
+  .profile-section,
+  .profile-preferences,
+  .profile-goal,
+  .profile-action {
+    border-radius: 15px;
+  }
+  .profile-identity { min-height: 78px; padding: 16px 18px; gap: 14px; }
+  .avatar.large { width: 56px; height: 56px; }
+  .profile-identity b { font-size: 14px; }
+  .profile-identity small { font-size: 11px; }
+  .profile-section { padding: 18px; }
+  .profile-section h3,
+  .profile-preferences h3 { font-size: 13px; }
+  .profile-metrics > div { padding: 12px; }
+  .profile-metrics small,
+  .profile-macros small,
+  .profile-progress-metrics small { font-size: 10px; }
+  .profile-metrics b,
+  .profile-macros b,
+  .profile-progress-metrics b { font-size: 13px; }
+  .profile-target-highlight { padding: 16px; }
+  .profile-target-highlight small,
+  .profile-target-highlight span,
+  .profile-disclaimer { font-size: 11px; }
+  .profile-target-highlight strong { font-size: 27px; }
+  .profile-macros > div,
+  .profile-progress-metrics > div { padding: 12px; }
+  .profile-section-link,
+  .profile-section-heading button,
+  .profile-inline-edit { font-size: 12px; }
+  .profile-goal { min-height: 66px; padding: 14px; }
+  .profile-goal b { font-size: 12px; }
+  .profile-goal small { font-size: 10px; }
+  .profile-preferences { padding: 17px; }
+  .profile-preferences small { font-size: 11px; }
+  .profile-action { min-height: 52px; padding: 0 15px; font-size: 12px; }
+
+  .settings-intro { font-size: 12px; line-height: 1.55; }
+  .settings-group { gap: 7px; }
+  .settings-group > small { font-size: 10px; padding: 8px 3px; }
+  .settings-row { min-height: 66px; padding: 12px 14px; border-radius: 13px; gap: 12px; }
+  .settings-row b { font-size: 13px; }
+  .settings-row small { font-size: 10px; }
+  .settings-icon { width: 38px; height: 38px; border-radius: 10px; }
+  .settings-card { padding: 18px; border-radius: 15px; gap: 13px; }
+  .settings-card > b { font-size: 13px; }
+  .toggle-row { min-height: 58px; padding: 11px 0; }
+  .toggle-row b { font-size: 12px; }
+  .toggle-row small { font-size: 10px; }
+  .privacy-row { padding: 12px 0; }
+  .privacy-row strong { font-size: 12px; }
+  .privacy-row small { font-size: 10px; }
+  .field { gap: 7px; font-size: 12px; }
+  .field-control { height: 46px; padding: 0 12px; border-radius: 11px; }
+  .field-control input,
+  .field-control select,
+  .field select,
+  .field textarea { font-size: 13px; }
+  .field select { min-height: 46px; }
+  .field-hint { font-size: 10px; }
+  .primary-button,
+  .secondary-full { min-height: 48px; font-size: 13px; border-radius: 12px; }
+  .edit-actions { gap: 12px; }
+  .version-note { font-size: 10px; }
+
+  .scanner-screen { max-width: 900px; }
+  .scanner-frame { height: min(440px, 50vh); max-height: none; border-radius: 18px; }
+  .scanner-placeholder { max-width: 250px; gap: 13px; }
+  .scanner-placeholder > span { width: 62px; height: 62px; }
+  .scanner-placeholder p { font-size: 12px; }
+  .scan-instruction { font-size: 14px; }
+  .outline-upload,
+  .solid-scan { min-height: 48px; height: 48px; font-size: 13px; border-radius: 12px; }
+  .scan-disclaimer { font-size: 10px; }
+  .scan-privacy-notice { padding: 14px; gap: 9px; border-radius: 12px; }
+  .scan-privacy-notice label { font-size: 12px; }
+  .scan-privacy-notice p { font-size: 10px; }
+  .scan-action-row { max-width: 460px; margin-left: auto; }
+
+  .manual-screen,
+  .review-screen { max-width: 900px; }
+  .food-search { height: 48px; padding: 0 14px; border-radius: 12px; }
+  .food-search input { font-size: 13px; }
+  .food-results b { font-size: 12px; }
+  .food-results small { font-size: 10px; }
+  .food-results strong { font-size: 11px; }
+  .selected-food { padding: 13px; border-radius: 12px; }
+  .selected-food b { font-size: 12px; }
+  .selected-food small { font-size: 10px; }
+  .selected-food strong { font-size: 11px; }
+  .detected-food { min-height: 66px; padding: 12px 14px; border-radius: 12px; }
+  .detected-food b { font-size: 13px; }
+  .detected-food small { font-size: 10px; }
+  .nutrition-values strong { font-size: 18px; }
+  .nutrition-values small { font-size: 10px; }
+  .review-summary { padding: 16px; border-radius: 13px; }
+  .review-summary > b { font-size: 13px; }
+  .review-summary p { font-size: 10px; }
+
+  .notification-list { max-width: 900px; gap: 12px; }
+  .notification-item { padding: 15px; border-radius: 14px; gap: 12px; }
+  .notification-icon { width: 40px; height: 40px; }
+  .notification-copy small { font-size: 9px; }
+  .notification-copy b { font-size: 13px; }
+  .notification-copy em { font-size: 11px; }
+  .notification-item time { font-size: 10px; }
+
+  .toast-message {
+    left: auto;
+    right: 32px;
+    bottom: 28px;
+    max-width: 460px;
+    min-height: 48px;
+    padding: 12px 16px;
+    border-radius: 13px;
+    font-size: 12px;
+  }
+
+  .session-warning { font-size: 12px; }
+}
+
+@media (min-width: 900px) and (max-width: 1150px) {
+  /* Keep the content comfortably readable while the sidebar consumes part of a narrow laptop viewport. */
+  .home-main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "head"
+      "greeting"
+      "calories"
+      "macros"
+      "actions"
+      "activity-title"
+      "activity"
+      "alert";
+  }
+
+  .diary-screen,
+  .progress-screen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 900px) {
+  .screen-content {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd6cd transparent;
+  }
+
+  .screen-content::-webkit-scrollbar { display: block; width: 8px; }
+  .screen-content::-webkit-scrollbar-thumb { background: #cbd6cd; border-radius: 99px; }
+  .screen-content::-webkit-scrollbar-track { background: transparent; }
+}
+
+@media (min-width: 600px) and (max-width: 899px) {
+  body { background: #f2f5f2; padding: 18px 0; }
+  #root { align-items: center; }
+  .app-viewport {
+    width: min(100% - 32px, 760px);
+    height: min(980px, calc(100svh - 36px));
+    min-height: 620px;
+    max-height: none;
+    border-radius: 24px;
+    border: 1px solid #e4ebe5;
+    box-shadow: 0 16px 50px rgba(31, 53, 38, .09);
+  }
+  .main-screen { padding-left: 28px; padding-right: 28px; gap: 15px; }
+  .home-calorie-card { padding: 16px; }
+  .home-calorie-card .calorie-ring { width: 100px; height: 100px; }
+  .macro-card { padding: 12px; }
+  .macro-card > strong { font-size: 16px; }
+  .settings-card, .profile-section, .profile-preferences, .meal-group, .progress-card { padding: 14px; }
+  .auth-screen { width: min(100%, 470px); margin: 0 auto; padding-left: 34px; padding-right: 34px; }
+}

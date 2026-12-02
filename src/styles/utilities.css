@@ -1,0 +1,119 @@
+.scan-error-box{border:1px solid #e8ede9;border-radius:12px;background:#fff;text-align:center;padding:22px 16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+
+.scan-error-box>span{width:42px;height:42px;border-radius:50%;background:#e8f7ef;color:#3d9c65;display:grid;place-items:center;font-weight:800;font-size:20px}
+
+.scan-error-box h2{font-size:12px;margin:0}
+
+.scan-error-box p{font-size:8px;color:#89968f;line-height:1.5;margin:0}
+
+.settings-card>p{font-size:8px;color:#849188;line-height:1.45;margin:0}
+
+.secondary-full.saved-home{height:40px}
+
+.toast-message{position:absolute;bottom:76px;left:17px;right:17px;z-index:10;min-height:38px;padding:9px 11px;background:#263a2e;color:#fff;border-radius:10px;box-shadow:0 7px 20px rgba(0,0,0,.15);font-size:9px;display:flex;align-items:center;gap:7px}
+
+.toast-message svg{color:#77d4a2;flex:0 0 auto}
+
+.center{text-align:center}
+
+.dark-mode{--screen:#17221b;--ink:#edf4ef;--card:#223128;color:#edf4ef;background:#17221b}
+
+.dark-mode .main-screen,.dark-mode .settings-card,.dark-mode .progress-card,.dark-mode .home-calorie-card,.dark-mode .profile-identity,.dark-mode .meal-group,.dark-mode .macro-card,.dark-mode .settings-row,.dark-mode .diary-summary,.dark-mode .daily-alert-card,.dark-mode .activity-summary button,.dark-mode .profile-section,.dark-mode .profile-action,.dark-mode .profile-goal,.dark-mode .profile-preferences,.dark-mode .notification-item,.dark-mode .detected-food,.dark-mode .review-summary,.dark-mode .selected-food,.dark-mode .food-results,.dark-mode .scanner-frame,.dark-mode .saved-card{background:#223128;color:#edf4ef;border-color:#34483a}
+
+.dark-mode .bottom-nav{background:#1d2a21;border-color:#34483a}
+
+.dark-mode .bottom-nav button{color:#9fb3a5}
+
+.dark-mode .bottom-nav button.active{color:#2ed39a}
+
+.dark-mode .bottom-nav button.active span{background:#264c39}
+
+.dark-mode .logo-word,.dark-mode .greeting h1,.dark-mode .screen-title,.dark-mode .screen-title-row h1,.dark-mode .section-title-row h2,.dark-mode .home-calorie-card .calorie-ring-inner strong,.dark-mode .macro-card>strong,.dark-mode .diary-entry b,.dark-mode .settings-row b,.dark-mode .settings-card>b,.dark-mode .profile-identity b,.dark-mode .meal-group-head b,.dark-mode .detected-food b{color:#edf4ef}
+
+.dark-mode .field-control,.dark-mode .field select,.dark-mode .field textarea,.dark-mode .field-control input,.dark-mode .food-search,.dark-mode .manual-meal-row select,.dark-mode .secondary-full,.dark-mode .outline-upload,.dark-mode .text-preview{background:#1d2a21;color:#edf4ef;border-color:#3c5142}
+
+.dark-mode .home-calorie-card .calorie-ring-inner,.dark-mode .diary-summary .calorie-ring-inner,.dark-mode .alert-total .calorie-ring-inner{background:#223128}
+
+.dark-mode .sub-header .back-button{background:#223128;color:#edf4ef;border-color:#3b5141}
+
+.dark-mode .settings-intro,.dark-mode .screen-intro,.dark-mode .greeting p,.dark-mode .muted-small,.dark-mode .settings-row small{color:#a7b7ac}
+
+.high-contrast{--ink:#10251a}
+
+.high-contrast .main-screen button,.high-contrast .field-control,.high-contrast .settings-card,.high-contrast .progress-card{border-width:1.5px}
+
+.app-viewport[data-text="large"]{font-size:1.06em}
+
+.app-viewport[data-text="larger"]{font-size:1.12em}
+
+@media(min-width:600px){body{padding:18px 0}#root{align-items:center}.app-viewport{height:min(900px,calc(100vh - 36px));min-height:700px;border-radius:24px;border:1px solid #e6eae6}.home-indicator{margin-bottom:7px}}
+
+@media(max-height:720px){.auth-brand{padding-bottom:16px}.auth-screen{padding-top:10px}.auth-form{gap:8px}.scanner-frame{height:210px}.main-screen{gap:9px}.home-calorie-card{padding:7px}.bottom-nav{height:54px;flex-basis:54px}}
+
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important}}
+
+.calorie-ring.over{background:conic-gradient(#e15d56 var(--pct),#f0e9e8 0)}
+
+.calorie-ring.over .calorie-ring-inner strong{color:#d85650}
+
+.app-error-fallback{width:min(100%,430px);min-height:100vh;margin:0 auto;padding:34px 24px;background:var(--screen,#fbfaf6);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--ink,#26382f);gap:12px}
+
+.app-error-fallback h1{font-size:18px;margin:8px 0 0}
+
+.app-error-fallback p{max-width:290px;color:#7d8b82;font-size:12px;line-height:1.6}
+
+.app-error-fallback button{min-height:42px;padding:0 22px;border:0;border-radius:22px;background:#08b982;color:#fff;font-weight:700}
+
+.food-search-message{margin:-5px 0 0;color:#7b8a80;font-size:9px;line-height:1.45}
+
+.food-search button.listening{background:#e8f7ef;color:#079e70;box-shadow:0 0 0 3px rgba(8,185,130,.12)}
+
+
+
+
+
+
+
+.manual-custom-toggle{align-self:flex-start;border:0;background:transparent;color:#328d54;font-size:10px;font-weight:700;padding:3px 0;text-align:left}
+
+.custom-food-form{display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px;box-shadow:var(--shadow)}
+
+.custom-food-title{display:flex;flex-direction:column;gap:3px}
+
+.custom-food-title b{font-size:11px;color:var(--ink)}
+
+.custom-food-title small{font-size:9px;color:var(--muted)}
+
+.custom-food-form .field input{min-height:37px;width:100%;border:1px solid #e6ebe7;border-radius:9px;padding:8px 9px;color:#33473b;background:#fff;font-size:10px}
+
+.custom-food-macros{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+
+.custom-food-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+.custom-food-actions .secondary-full{height:42px}
+
+.session-warning {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  color: #6f4b00;
+  background: #fff4d6;
+  border-bottom: 1px solid #f1d58b;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.session-warning button {
+  flex: 0 0 auto;
+  border: 0;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: #f6e5b5;
+  color: #5b3d00;
+  font: inherit;
+  font-weight: 700;
+}

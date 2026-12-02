@@ -1,16 +1,82 @@
-# React + Vite
+# OptiPath
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+OptiPath is a user-focused nutrition tracking application built with React + Vite, ASP.NET Core Minimal API (.NET 10), and SQL Server. It supports email/password accounts, email verification, password recovery, meal logging, food-image analysis with user review, activity tracking, and progress summaries.
 
-Currently, two official plugins are available:
+## Technology
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Frontend: React 19, Vite 8, JavaScript, Lucide React
+- Backend: ASP.NET Core Minimal API (.NET 10)
+- Database: Microsoft SQL Server 2019+
+- Authentication: ASP.NET Core API, BCrypt password hashes, JWT access tokens
+- Transactional email: Resend API (configured only in local .NET User Secrets)
 
-## React Compiler
+## Requirements
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Node.js 22.12+ and npm
+- .NET 10 SDK
+- SQL Server 2019 Developer or SQL Server Express
+- VS Code with the SQL Server (mssql) extension, or SQL Server Management Studio
 
-## Expanding the ESLint configuration
+## First-time local setup (Windows CMD)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+1. Install the requirements above.
+2. Create the database by running `database/00-create-database.sql` against your local SQL Server instance.
+3. Run `database/01-verify-database.sql` and confirm 25 application tables and 26 foreign keys.
+4. Copy `.env.example` to `.env.local` in the repository root. Keep the default API URL unless your API port is different.
+5. Configure backend secrets from the `backend/OptiPath.Api` folder using `dotnet user-secrets` (see `docs/START-HERE-CLASSMATE-LAPTOP.md`).
+6. Run `npm install` in the repository root. On the first successful install this creates `package-lock.json`; commit it so later clones can use `npm ci`.
+7. Run `dotnet restore` and `dotnet build` in `backend/OptiPath.Api`.
+8. Run `npm test` and `npm run build` from the repository root.
+9. Start the API with `dotnet run --launch-profile OptiPath.Api`.
+10. In a second CMD window, run `npm run dev` from the repository root.
+11. Open `http://localhost:5173`. Vite uses a strict port so it will not silently switch to a URL blocked by the API CORS configuration.
+
+### Existing OptiPath database
+
+If the database already exists from an earlier version, do **not** run a destructive reset. Execute `database/03-email-verification-migration.sql` once. It adds the email-verification-code table and marks accounts that existed before email verification as verified, so current users are not locked out. New registrations will require email verification.
+
+## Daily start after initial setup
+
+**CMD 1 — API**
+
+```cmd
+cd /d C:\OptiPath\backend\OptiPath.Api
+dotnet run
+```
+
+**CMD 2 — frontend**
+
+```cmd
+cd /d C:\OptiPath
+npm run dev
+```
+
+Replace `C:\OptiPath` with the folder where you cloned the repository.
+
+## Database backup and restore
+
+The application does not expose database backup/restore controls to ordinary users. Backup and recovery are SQL Server operator tasks. Use `docs/BACKUP-AND-RECOVERY-GUIDE.md` and the scripts in `database/backup/` and `database/restore/`. The restore rehearsal creates a separate `OptiPathDb_RestoreTest` database and does not overwrite the working database.
+
+## Important security notes
+
+- Never commit `.env.local`, .NET User Secrets, API keys, JWT signing keys, private service credentials, or database backups.
+- Every developer configures their own local SQL Server connection and JWT signing key.
+- Use a restricted sending-only email API key in .NET User Secrets. Verify the sender domain before sending to arbitrary email addresses.
+- AI food-analysis results are estimates. The user must review and correct detected foods and portions before saving a meal.
+- Never store passwords or API keys in logs or source files. One-time codes are stored as hashes; in Development only, when email delivery is not configured, a code is printed in the API terminal for local testing. Do not use that fallback in production.
+
+## Useful documentation
+
+- `docs/CHANGELOG-UPDATED-2026-12-02.md`
+- `docs/START-HERE-CLASSMATE-LAPTOP.md`
+- `docs/QUICK-START-FOR-TEAM.md`
+- `docs/EMAIL-SETUP-RESEND.md`
+- `docs/API-CONTRACT.md`
+- `docs/ERD.md`
+- `docs/DATABASE-DATA-DICTIONARY.md`
+- `docs/SECURITY-AND-PRIVACY.md`
+- `docs/AI-FOOD-SCANNER-SETUP.md`
+- `docs/FINAL-TEST-CHECKLIST.md`
+- `docs/BACKUP-AND-RECOVERY-GUIDE.md`
+- `docs/KNOWN-LIMITATIONS.md`
+- `docs/GITHUB-PUSH-GUIDE.md`

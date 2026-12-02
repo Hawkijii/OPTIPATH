@@ -1,0 +1,9 @@
+# Append these lines to the existing OPTIPATH/.gitignore (do not replace it)
+**/bin/
+**/obj/
+**/TestResults/
+**/artifacts/
+**/appsettings.Development.json
+**/secrets.json
+*.user
+*.suo

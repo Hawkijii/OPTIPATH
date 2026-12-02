@@ -1,0 +1,6 @@
+The existing React + Vite project already supplies React, React DOM, Vite, and the React plugin.
+Only one additional frontend package is required by the OptiPath source:
+
+npm install lucide-react
+
+Do not replace the existing package.json or package-lock.json.

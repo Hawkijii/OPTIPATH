@@ -1,0 +1,53 @@
+digraph UserProcess {
+  graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.32, ranksep=0.42, fontname="Arial", label="OptiPath — Core user business process", labelloc=t, fontsize=20, compound=true];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=10, margin="0.16,0.10", color="#BCCBD5", fillcolor="#F8FAFC"];
+  edge [fontname="Arial", fontsize=9, color="#526578", arrowsize=0.8];
+
+  start [shape=oval, label="Start", fillcolor="#EAF7EE", color="#6CAB83"];
+  access [shape=diamond, label="New or existing user?", fillcolor="#FFF6E9", color="#C2944A"];
+  register [label="Create account\nEmail + password + terms", fillcolor="#EAF2FA", color="#4E8AB9"];
+  onboard [label="Complete onboarding\nProfile • Goal • Diet • Allergies", fillcolor="#EAF2FA", color="#4E8AB9"];
+  create [label="Create unverified account\nHash password • Save profile + targets", fillcolor="#F2FAF4", color="#78AC8D"];
+  send [label="Send email verification code\nHash code • 10-minute expiry", fillcolor="#F3EDFF", color="#9A83C4"];
+  verify [label="Enter 6-digit email code", fillcolor="#F3EDFF", color="#9A83C4"];
+  verified [shape=diamond, label="Code valid?", fillcolor="#FFF6E9", color="#C2944A"];
+  retry [label="Show error / resend after cooldown", fillcolor="#FFF6E9", color="#C2944A"];
+  login [label="Sign in\nEmail + password", fillcolor="#EAF2FA", color="#4E8AB9"];
+  forgot [label="Forgot password\nSend separate reset code", fillcolor="#F3EDFF", color="#9A83C4"];
+  reset [label="Verify reset code\nSet new password", fillcolor="#F3EDFF", color="#9A83C4"];
+  auth [shape=diamond, label="Credentials valid\nand email verified?", fillcolor="#FFF6E9", color="#C2944A"];
+  dash [label="View dashboard\nDaily calories • Macros • Streak", fillcolor="#EAF2FA", color="#4E8AB9"];
+  choose [shape=diamond, label="Add food how?", fillcolor="#FFF6E9", color="#C2944A"];
+  manual [label="Search / Manual food entry", fillcolor="#F2FAF4", color="#78AC8D"];
+  photo [label="Take / Upload food photo\nConsent to OptiPath AI analysis", fillcolor="#F3EDFF", color="#9A83C4"];
+  draft [label="AI scan draft\nCandidate foods + estimated nutrients", fillcolor="#F3EDFF", color="#9A83C4"];
+  review [label="Review and edit\nFood name • Portion • Macros", fillcolor="#FFF6E9", color="#C2944A"];
+  confirm [shape=diamond, label="User confirms?", fillcolor="#FFF6E9", color="#C2944A"];
+  save [label="Save meal\nMEAL_LOG + MEAL_ITEM", fillcolor="#EAF7EE", color="#4F9870"];
+  update [label="Update daily summary, streak\nand in-app alert if needed", fillcolor="#EAF7EE", color="#4F9870"];
+  result [label="Diary / Dashboard / Progress\nUpdated user data", fillcolor="#EAF2FA", color="#4E8AB9"];
+  end [shape=oval, label="End", fillcolor="#EAF7EE", color="#6CAB83"];
+
+  start -> access;
+  access -> register [label="New"];
+  register -> onboard -> create -> send -> verify -> verified;
+  verified -> login [label="Yes"];
+  verified -> retry [label="No"];
+  retry -> verify [style=dashed, label="Try again"];
+  access -> login [label="Existing"];
+  login -> auth;
+  auth -> dash [label="Valid"];
+  auth -> forgot [label="Forgot password"];
+  auth -> verify [label="Email not verified"];
+  forgot -> reset -> login;
+  dash -> choose;
+  choose -> manual [label="Manual"];
+  choose -> photo [label="Photo"];
+  photo -> draft -> review;
+  manual -> review;
+  review -> confirm;
+  confirm -> save [label="Yes"];
+  confirm -> review [label="Edit again", style=dashed];
+  confirm -> dash [label="Cancel", style=dashed];
+  save -> update -> result -> end;
+}

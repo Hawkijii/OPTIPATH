@@ -1,0 +1,81 @@
+.flow-screen{display:flex;flex-direction:column;min-height:100%;padding:8px 16px 0}
+
+.sub-header{height:35px;display:grid;grid-template-columns:36px 1fr 36px;align-items:center;margin-bottom:10px}
+
+.sub-header>strong{text-align:center;font-size:12px;font-family:Manrope,sans-serif}
+
+.sub-header-right{display:flex;justify-content:flex-end}
+
+.back-button{width:32px;height:32px;border-radius:50%;border:1px solid #e7ece8;background:#fff;color:#253930;display:grid;place-items:center;padding:0;flex:0 0 auto}
+
+.flow-content{display:flex;flex-direction:column;gap:10px;flex:1;padding:0 1px 18px}
+
+.step-dots{display:flex;align-items:center;justify-content:center;gap:7px;height:12px}
+
+.step-dots i{height:3px;width:22px;border-radius:9px;background:#e8eee9}
+
+.step-dots i.selected{background:#06b77c;width:25px}
+
+.step-dots i.done{background:#74c89a}
+
+.flow-content h1{font-family:Manrope,sans-serif;font-size:17px;line-height:1.2;margin:7px 0 -7px;font-weight:800;color:#293a30}
+
+.screen-intro{font-size:10px;color:#8a958f;margin:0 0 5px}
+
+.two-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+
+.choice-segment{display:flex;gap:6px;background:#f1f4f1;padding:4px;border-radius:10px}
+
+.choice-segment button{flex:1;height:31px;border:0;background:transparent;border-radius:8px;color:#75837b;font-size:10px;font-weight:600}
+
+.choice-segment button.selected{background:#398d58;color:white;box-shadow:0 1px 3px rgba(21,87,49,.15)}
+
+.metric-summary{background:#fff;border:1px solid #e8ece8;border-radius:12px;padding:11px 12px;box-shadow:var(--shadow)}
+
+.summary-head{display:flex;align-items:center;gap:6px;font-size:9px;color:#6e7f75}
+
+.summary-head span{color:#0eaf77}
+
+.summary-values{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+
+.summary-values small{display:block;font-size:8px;color:#8b9790}
+
+.summary-values strong{display:block;margin-top:4px;color:#2c4637;font-size:18px;font-family:Manrope,sans-serif}
+
+.summary-values em{font-style:normal;font-size:8px;color:#8b9790;font-weight:500}
+
+.green-tiny{color:#29965c!important;margin-top:2px}
+
+.tiny-pill{background:#e8f7ee;color:#31925a;padding:3px 6px;border-radius:6px;font-size:8px;font-style:normal;font-weight:700}
+
+.flow-bottom{margin-top:auto;padding-top:18px}
+
+.flow-bottom .primary-button{background:#398d58;min-height:44px}
+
+.flow-bottom p{text-align:center;font-size:8px;color:#a0aaa4;margin:8px 0 0}
+
+.goal-options{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+
+.goal-option{min-height:59px;border-radius:11px;border:1px solid #e6ebe7;background:white;display:flex;align-items:center;text-align:left;padding:9px 11px;gap:10px;color:#33473b}
+
+.goal-option.chosen{border:1.5px solid #68b989;background:#eef8f1;box-shadow:0 0 0 2px rgba(91,184,129,.08)}
+
+.goal-emoji{width:34px;height:34px;border-radius:9px;background:#f7f8f5;display:grid;place-items:center;font-size:18px}
+
+.goal-option span:nth-child(2){display:flex;flex-direction:column;gap:2px;flex:1}
+
+.goal-option b{font-size:11px}
+
+.goal-option small{font-size:9px;color:#8a958f}
+
+.radio-dot{width:15px;height:15px;border:1.3px solid #dce4dd;border-radius:50%;display:inline-block;position:relative}
+
+.chosen .radio-dot:after,.selected .radio-dot:after{content:"";position:absolute;inset:3px;background:#398d58;border-radius:50%}
+
+.diet-chips{display:flex;flex-wrap:wrap;gap:7px;margin:5px 0 14px}
+
+.diet-chips button{border:1px solid #e6ebe7;background:#fff;color:#34483b;border-radius:18px;padding:7px 12px;font-size:9px;font-weight:600}
+
+.diet-chips button.selected{background:#398d58;color:white;border-color:#398d58}
+
+.restriction-field{margin-top:1px}
