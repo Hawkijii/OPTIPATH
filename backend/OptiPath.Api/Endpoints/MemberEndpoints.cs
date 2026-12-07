@@ -90,10 +90,16 @@ public static class MemberEndpoints
             {
                 id = item.MealItemId.ToString(), mealId = meal.MealId, foodId = item.FoodId,
                 date = meal.MealDate.ToString("yyyy-MM-dd"), meal = meal.MealType,
-                name = item.FoodNameSnapshot, serving = $"{item.PortionG:0.#} g", servingGrams = item.ServingWeightGSnapshot,
-                servings = item.Quantity, calories = item.CaloriesKcalSnapshot * item.Quantity,
-                protein = item.ProteinGSnapshot * item.Quantity, carbs = item.CarbsGSnapshot * item.Quantity, fat = item.FatGSnapshot * item.Quantity,
-                time = meal.CreatedAt.ToLocalTime().ToString("h:mm tt"), provider = "OptiPath", source = "OptiPath catalogue"
+                name = item.FoodNameSnapshot,
+                serving = $"{item.ServingWeightGSnapshot:0.#} g",
+                servingGrams = item.ServingWeightGSnapshot,
+                servings = item.Quantity,
+                calories = item.CaloriesKcalSnapshot * item.Quantity,
+                protein = item.ProteinGSnapshot * item.Quantity,
+                carbs = item.CarbsGSnapshot * item.Quantity,
+                fat = item.FatGSnapshot * item.Quantity,
+                time = meal.CreatedAt.ToString("h:mm tt"),
+                provider = "OptiPath", source = "OptiPath catalogue"
             }));
             return Results.Ok(output);
         });
@@ -126,16 +132,39 @@ public static class MemberEndpoints
                 Food? food = item.FoodId.HasValue ? await db.Foods.SingleOrDefaultAsync(x => x.FoodId == item.FoodId.Value, ct) : null;
                 if (food is null)
                 {
-                    food = new Food
+                    // Map any external provider name to the allowed data_source values.
+                    // The database CHECK constraint only permits: 'Manual', 'Demo', 'AI Estimate', 'PhilFCT', 'User entry'.
+                    // RapidAPI, member-typed, and all other external sources are stored as 'User entry'.
+                    var allowedSources = new[] { "Manual", "Demo", "AI Estimate", "PhilFCT", "User entry" };
+                    var rawProvider = (item.Provider ?? "").Trim();
+                    var dataSource = allowedSources.Contains(rawProvider) ? rawProvider : "User entry";
+
+                    // If the food came from an external catalogue (has a providerFoodId), try to
+                    // reuse an existing Food row with the same (data_source, external_food_id) pair
+                    // instead of inserting a duplicate that would violate the unique index.
+                    var externalId = string.IsNullOrWhiteSpace(item.ProviderFoodId) ? null : item.ProviderFoodId;
+                    if (externalId is not null)
+                        food = await db.Foods.SingleOrDefaultAsync(
+                            x => x.DataSource == dataSource && x.ExternalFoodId == externalId, ct);
+
+                    if (food is null)
                     {
-                        FoodName = name.Length > 120 ? name[..120] : name,
-                        FoodCategory = "User entry", ServingWeightG = item.ServingGrams,
-                        CaloriesKcal = perServingCalories, ProteinG = perServingProtein, CarbsG = perServingCarbs, FatG = perServingFat,
-                        DataSource = string.IsNullOrWhiteSpace(item.Provider) ? "Manual" : item.Provider!.Length > 30 ? item.Provider[..30] : item.Provider!,
-                        ExternalFoodId = item.ProviderFoodId, Barcode = item.Barcode
-                    };
-                    db.Foods.Add(food);
-                    await db.SaveChangesAsync(ct);
+                        food = new Food
+                        {
+                            FoodName      = name.Length > 120 ? name[..120] : name,
+                            FoodCategory  = "User entry",
+                            ServingWeightG = item.ServingGrams,
+                            CaloriesKcal  = perServingCalories,
+                            ProteinG      = perServingProtein,
+                            CarbsG        = perServingCarbs,
+                            FatG          = perServingFat,
+                            DataSource    = dataSource,
+                            ExternalFoodId = externalId,
+                            Barcode       = item.Barcode,
+                        };
+                        db.Foods.Add(food);
+                        await db.SaveChangesAsync(ct);
+                    }
                 }
                 meal.TotalKcal += item.Calories; meal.TotalProteinG += item.Protein; meal.TotalCarbsG += item.Carbs; meal.TotalFatG += item.Fat;
                 db.MealItems.Add(new MealItem
@@ -153,17 +182,24 @@ public static class MemberEndpoints
             }
             await db.SaveChangesAsync(ct);
             await ApiSupport.UpdateDailySummaryAsync(db, userId, mealDate, ct);
-            await ApiSupport.UpdateStreakAsync(db, userId, mealDate, ct);
+            var timeZone = NotificationAutomation.ResolveTimeZone(request.TimeZone);
+            var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone));
+            await NotificationAutomation.ReconcileStreakAsync(db, userId, today, ct);
+            if (mealDate == today)
+                await ApiSupport.UpdateStreakAsync(db, userId, mealDate, ct);
             await db.SaveChangesAsync(ct);
-            var daily = await db.DailySummaries.SingleAsync(x => x.UserId == userId && x.SummaryDate == mealDate, ct);
-            if (daily.IsOverTarget && !await db.Notifications.AnyAsync(x => x.UserId == userId && x.Title == "Daily calorie target exceeded" && x.SentAt >= DateTime.UtcNow.Date, ct))
-                db.Notifications.Add(new Notification { UserId = userId, NotificationType = "Alert", Title = "Daily calorie target exceeded", Message = "Your saved food entries are above your current daily calorie target." });
-            var streak = await db.UserStreaks.SingleOrDefaultAsync(x => x.UserId == userId, ct);
-            if (streak is not null && streak.CurrentStreakDays is 3 or 7 or 14 or 30)
+            if (mealDate == today)
             {
-                var title = $"{streak.CurrentStreakDays}-day logging streak";
-                if (!await db.Notifications.AnyAsync(x => x.UserId == userId && x.Title == title && x.SentAt >= DateTime.UtcNow.Date, ct))
-                    db.Notifications.Add(new Notification { UserId = userId, NotificationType = "Streak", Title = title, Message = "You logged at least one meal on consecutive days. Keep building your habit." });
+                await NotificationAutomation.CreateCalorieAlertIfNeededAsync(db, userId, mealDate, ct);
+                var streak = await db.UserStreaks.SingleOrDefaultAsync(x => x.UserId == userId, ct);
+                if (streak is not null && streak.CurrentStreakDays is 3 or 7 or 14 or 30)
+                {
+                    var title = $"{streak.CurrentStreakDays}-Day Streak Complete!";
+                    await NotificationAutomation.CreateOnceAsync(
+                        db, userId, "Streak", title,
+                        "Fantastic! You are building great tracking habits.",
+                        $"streak-complete:{mealDate:yyyy-MM-dd}:{streak.CurrentStreakDays}", ct);
+                }
             }
             await db.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
@@ -205,15 +241,22 @@ public static class MemberEndpoints
             var meal = item.Meal; var date = meal.MealDate;
             db.MealItems.Remove(item); await db.SaveChangesAsync(ct);
             var remaining = await db.MealItems.Where(x => x.MealId == meal.MealId).ToListAsync(ct);
-            if (remaining.Count == 0) db.MealLogs.Remove(meal);
+            if (remaining.Count == 0)
+            {
+                // Update summary before removing the meal log so the summary reflects zero intake.
+                await ApiSupport.UpdateDailySummaryAsync(db, userId, date, ct);
+                await db.SaveChangesAsync(ct);
+                db.MealLogs.Remove(meal);
+            }
             else
             {
                 meal.TotalKcal = remaining.Sum(x => x.CaloriesKcalSnapshot * x.Quantity);
                 meal.TotalProteinG = remaining.Sum(x => x.ProteinGSnapshot * x.Quantity);
                 meal.TotalCarbsG = remaining.Sum(x => x.CarbsGSnapshot * x.Quantity);
                 meal.TotalFatG = remaining.Sum(x => x.FatGSnapshot * x.Quantity);
+                await ApiSupport.UpdateDailySummaryAsync(db, userId, date, ct);
             }
-            await ApiSupport.UpdateDailySummaryAsync(db, userId, date, ct); await db.SaveChangesAsync(ct);
+            await db.SaveChangesAsync(ct);
             return Results.NoContent();
         });
 
@@ -236,10 +279,13 @@ public static class MemberEndpoints
         member.MapPost("/activity", async (ActivityRequest request, ClaimsPrincipal principal, AppDbContext db, CancellationToken ct) =>
         {
             if (request.DurationMinutes <= 0 || request.DurationMinutes > 1440) return Results.ValidationProblem(new Dictionary<string, string[]> { ["durationMinutes"] = ["Enter a duration from 1 to 1,440 minutes."] });
-            if (!DateOnly.TryParse(request.Date, out var logDate)) logDate = DateOnly.FromDateTime(DateTime.UtcNow);
+            var timeZone = NotificationAutomation.ResolveTimeZone(request.TimeZone);
+            var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone));
+            if (!DateOnly.TryParse(request.Date, out var logDate)) logDate = today;
             var name = string.IsNullOrWhiteSpace(request.Type) ? "Walking" : request.Type.Trim();
             var exerciseType = await db.ExerciseTypes.SingleOrDefaultAsync(x => x.TypeName == name, ct);
             if (exerciseType is null) { exerciseType = new ExerciseType { TypeName = name.Length > 40 ? name[..40] : name }; db.ExerciseTypes.Add(exerciseType); await db.SaveChangesAsync(ct); }
+            await using var transaction = await db.Database.BeginTransactionAsync(ct);
             var row = new ExerciseLog { UserId = principal.UserId(), LogDate = logDate, ExerciseTypeId = exerciseType.ExerciseTypeId, DurationMin = request.DurationMinutes, EstimatedKcal = Math.Max(0, request.EstimatedCalories ?? 0), Status = "Completed" };
             db.ExerciseLogs.Add(row);
             if (request.Steps.HasValue)
@@ -249,15 +295,25 @@ public static class MemberEndpoints
                 lifestyle.Steps = Math.Max(0, request.Steps.Value);
             }
             await db.SaveChangesAsync(ct);
+            await NotificationAutomation.PrepareForUserAsync(db, row.UserId, request.TimeZone, DateTime.UtcNow, ct);
+            await transaction.CommitAsync(ct);
             return Results.Created($"/api/activity?date={logDate:yyyy-MM-dd}", new { id = row.ExerciseId, message = "Activity saved." });
         });
 
-        member.MapGet("/notifications", async (ClaimsPrincipal principal, AppDbContext db, CancellationToken ct) =>
+        member.MapGet("/notifications", async (string? timeZone, ClaimsPrincipal principal, AppDbContext db, CancellationToken ct) =>
         {
             var userId = principal.UserId();
+            await NotificationAutomation.PrepareForUserAsync(db, userId, timeZone, DateTime.UtcNow, ct);
             var rows = await db.Notifications.AsNoTracking().Where(x => x.UserId == userId).OrderByDescending(x => x.SentAt).Take(100).Select(x => new
             {
-                id = x.NotificationId.ToString(), kind = x.NotificationType, title = x.Title, body = x.Message,
+                id = x.NotificationId.ToString(),
+                kind = x.NotificationType == "Alert" ? "alert"
+                    : x.NotificationType == "Water" ? "water"
+                    : x.NotificationType == "Streak" ? "star"
+                    : x.NotificationType == "Rest Day" ? "rest"
+                    : "good",
+                type = x.NotificationType,
+                title = x.Title, body = x.Message,
                 time = x.SentAt, unread = !x.IsRead, isRead = x.IsRead
             }).ToListAsync(ct);
             return Results.Ok(rows);
@@ -266,7 +322,21 @@ public static class MemberEndpoints
         {
             var row = await db.Notifications.SingleOrDefaultAsync(x => x.NotificationId == id && x.UserId == principal.UserId(), ct);
             if (row is null) return Results.NotFound();
-            row.IsRead = true; row.ReadAt = DateTime.UtcNow; await db.SaveChangesAsync(ct); return Results.NoContent();
+            if (!row.IsRead)
+            {
+                row.IsRead = true;
+                row.ReadAt = DateTime.UtcNow;
+                await db.SaveChangesAsync(ct);
+            }
+            return Results.NoContent();
+        });
+        member.MapDelete("/notifications/{id:int}", async (int id, ClaimsPrincipal principal, AppDbContext db, CancellationToken ct) =>
+        {
+            var row = await db.Notifications.SingleOrDefaultAsync(x => x.NotificationId == id && x.UserId == principal.UserId(), ct);
+            if (row is null) return Results.NotFound();
+            db.Notifications.Remove(row);
+            await db.SaveChangesAsync(ct);
+            return Results.NoContent();
         });
 
         member.MapGet("/wellness", async (string? date, ClaimsPrincipal principal, AppDbContext db, CancellationToken ct) =>
@@ -279,8 +349,11 @@ public static class MemberEndpoints
         });
         member.MapPut("/wellness", async (WellnessRequest request, ClaimsPrincipal principal, AppDbContext db, CancellationToken ct) =>
         {
-            if (!DateOnly.TryParse(request.Date, out var selectedDate)) selectedDate = DateOnly.FromDateTime(DateTime.UtcNow);
+            var timeZone = NotificationAutomation.ResolveTimeZone(request.TimeZone);
+            var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone));
+            if (!DateOnly.TryParse(request.Date, out var selectedDate)) selectedDate = today;
             var userId = principal.UserId();
+            await using var transaction = await db.Database.BeginTransactionAsync(ct);
             var row = await db.DailyLifestyleLogs.SingleOrDefaultAsync(x => x.UserId == userId && x.LogDate == selectedDate, ct);
             if (row is null) { row = new DailyLifestyleLog { UserId = userId, LogDate = selectedDate, StepGoal = 8000, HydrationGoalGlasses = 8, GlassSizeMl = 250, MovementBreakGoal = 6, SleepGoalHours = 8 }; db.DailyLifestyleLogs.Add(row); }
             if (request.Steps.HasValue) row.Steps = Math.Max(0, request.Steps.Value);
@@ -288,6 +361,8 @@ public static class MemberEndpoints
             if (request.SleepMinutes.HasValue) row.SleepHours = Math.Max(0, request.SleepMinutes.Value) / 60m;
             if (request.MovementBreaks.HasValue) row.MovementBreaksDone = Math.Max(0, request.MovementBreaks.Value);
             await db.SaveChangesAsync(ct);
+            await NotificationAutomation.PrepareForUserAsync(db, userId, request.TimeZone, DateTime.UtcNow, ct);
+            await transaction.CommitAsync(ct);
             return Results.Ok(new { date = selectedDate.ToString("yyyy-MM-dd"), steps = row.Steps ?? 0, waterMl = (row.HydrationGlasses ?? 0) * (row.GlassSizeMl ?? 250), sleepMinutes = (int)Math.Round((row.SleepHours ?? 0) * 60), movementBreaks = row.MovementBreaksDone ?? 0 });
         });
 
@@ -299,7 +374,7 @@ public static class MemberEndpoints
             bool Has(string name) => reminderRows.Any(x => x.ReminderName == name && x.IsEnabled);
             return Results.Ok(new
             {
-                reminders = new { breakfast = Has("breakfast"), lunch = Has("lunch"), dinner = Has("dinner"), activity = Has("activity"), movement = Has("movement"), calorie = Has("calorie") },
+                reminders = new { breakfast = Has("breakfast"), lunch = Has("lunch"), dinner = Has("dinner"), activity = Has("activity"), movement = Has("movement"), calorie = Has("calorie"), hydration = Has("water") },
                 units = new { energy = settings.EnergyUnit, weight = settings.WeightUnit, height = settings.HeightUnit },
                 appearance = new { theme = settings.AppearanceMode, text = settings.TextSize, contrast = settings.HigherContrast, reduced = settings.ReducedMotion },
                 privacy = new { showEmailOnProfile = settings.ShowEmailOnProfile, includeMetricsInExport = settings.IncludeMetricsInExport }
@@ -325,23 +400,57 @@ public static class MemberEndpoints
             settings.UpdatedAt = DateTime.UtcNow;
             if (request.Reminders is not null)
             {
-                var names = new[] { "breakfast", "lunch", "dinner", "activity", "movement", "calorie" };
+                var names = new[] { "breakfast", "lunch", "dinner", "activity", "movement", "calorie", "water" };
                 var rows = await db.Reminders.Where(x => x.UserId == userId).ToListAsync(ct);
                 foreach (var name in names)
                 {
                     var row = rows.SingleOrDefault(x => x.ReminderName == name);
-                    if (row is null) { row = new Reminder { UserId = userId, ReminderName = name, ReminderCategory = name is "breakfast" or "lunch" or "dinner" ? "Meal" : name == "calorie" ? "Calorie alert" : "Activity" }; db.Reminders.Add(row); }
-                    row.IsEnabled = request.Reminders.GetValueOrDefault(name);
+                    if (row is null)
+                    {
+                        row = new Reminder
+                        {
+                            UserId = userId,
+                            ReminderName = name,
+                            ReminderCategory = name is "breakfast" or "lunch" or "dinner" ? "Meal"
+                                : name == "calorie" ? "Calorie alert"
+                                : name == "water" ? "Water"
+                                : "Activity"
+                        };
+                        db.Reminders.Add(row);
+                    }
+                    row.IsEnabled = request.Reminders.GetValueOrDefault(name == "water" ? "hydration" : name);
+                    if (row.ReminderTime is null)
+                        row.ReminderTime = name switch
+                        {
+                            "breakfast" => new TimeOnly(8, 0),
+                            "lunch" => new TimeOnly(12, 0),
+                            "dinner" => new TimeOnly(19, 0),
+                            "activity" => new TimeOnly(17, 0),
+                            _ => null
+                        };
+                    if (name == "movement")
+                    {
+                        row.IntervalMinutes ??= 120;
+                        row.WindowStart ??= new TimeOnly(9, 0);
+                        row.WindowEnd ??= new TimeOnly(17, 0);
+                    }
+                    if (name == "water")
+                    {
+                        row.IntervalMinutes ??= 180;
+                        row.WindowStart ??= new TimeOnly(10, 0);
+                        row.WindowEnd ??= new TimeOnly(20, 0);
+                    }
                 }
             }
             await db.SaveChangesAsync(ct);
             return Results.Ok(new { message = "Preferences saved." });
         });
 
-        member.MapGet("/progress", async (string? range, ClaimsPrincipal principal, AppDbContext db, CancellationToken ct) =>
+        member.MapGet("/progress", async (string? range, string? timeZone, ClaimsPrincipal principal, AppDbContext db, CancellationToken ct) =>
         {
             var userId = principal.UserId();
-            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            var zone = NotificationAutomation.ResolveTimeZone(timeZone);
+            var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, zone));
             var days = range?.ToLowerInvariant() switch { "month" => 30, "3months" or "3-months" => 90, _ => 7 };
             var from = today.AddDays(-(days - 1));
             var weights = await db.WeightLogs.AsNoTracking().Where(x => x.UserId == userId && x.LogDate >= from && x.LogDate <= today)
@@ -350,20 +459,45 @@ public static class MemberEndpoints
                 .OrderBy(x => x.SummaryDate).Select(x => new { date = x.SummaryDate.ToString("yyyy-MM-dd"), consumedCalories = x.TotalKcal, targetCalories = x.TargetKcalSnapshot }).ToListAsync(ct);
             var macroValues = await db.MealItems.AsNoTracking().Where(x => x.Meal!.UserId == userId && x.Meal.MealDate >= from && x.Meal.MealDate <= today)
                 .GroupBy(_ => 1).Select(g => new { protein = g.Sum(x => x.ProteinGSnapshot * x.Quantity), carbs = g.Sum(x => x.CarbsGSnapshot * x.Quantity), fat = g.Sum(x => x.FatGSnapshot * x.Quantity) }).SingleOrDefaultAsync(ct);
-            var streak = await db.UserStreaks.SingleOrDefaultAsync(x => x.UserId == userId, ct);
-            if (streak?.LastStreakDate is DateOnly lastDate && lastDate < today.AddDays(-1) && streak.CurrentStreakDays != 0)
-            {
-                streak.CurrentStreakDays = 0;
-                streak.UpdatedAt = DateTime.UtcNow;
-                await db.SaveChangesAsync(ct);
-            }
+            var streak = await db.UserStreaks.AsNoTracking().SingleOrDefaultAsync(x => x.UserId == userId, ct);
             var countDays = Math.Max(1, days);
+            // Build exercise progress summary from the same date range.
+            var exerciseLogs = await db.ExerciseLogs.AsNoTracking()
+                .Where(x => x.UserId == userId && x.LogDate >= from && x.LogDate <= today)
+                .Join(db.ExerciseTypes.AsNoTracking(), e => e.ExerciseTypeId, t => t.ExerciseTypeId,
+                      (e, t) => new { e.LogDate, e.DurationMin, e.EstimatedKcal, TypeName = t.TypeName })
+                .ToListAsync(ct);
+            var totalExerciseMinutes = exerciseLogs.Sum(x => x.DurationMin);
+            var totalExerciseCalories = exerciseLogs.Sum(x => x.EstimatedKcal ?? 0);
+            var dailyExercise = exerciseLogs
+                .GroupBy(x => x.LogDate)
+                .OrderBy(g => g.Key)
+                .Select(g => new
+                {
+                    date    = g.Key.ToString("yyyy-MM-dd"),
+                    label   = g.Key.ToString("ddd"),
+                    minutes = g.Sum(x => x.DurationMin)
+                }).ToList();
+            var typeBreakdown = exerciseLogs
+                .GroupBy(x => x.TypeName)
+                .Select(g => new { type = g.Key, minutes = g.Sum(x => x.DurationMin) })
+                .OrderByDescending(x => x.minutes).ToList();
+            var exerciseProgress = new
+            {
+                totalMinutes    = totalExerciseMinutes,
+                sessions        = exerciseLogs.Select(x => x.LogDate).Distinct().Count(),
+                goalMinutes     = 0,   // no exercise goal stored yet — placeholder
+                daily           = dailyExercise,
+                breakdown       = typeBreakdown
+            };
+
             return Results.Ok(new
             {
                 weightTrend = weights.Select(x => new { x.date, x.weightKg, label = DateOnly.Parse(x.date).ToString("ddd") }),
                 calorieAdherence = summaries.Select(x => new { x.date, x.consumedCalories, targetCalories = x.targetCalories ?? 0, label = DateOnly.Parse(x.date).ToString("ddd") }),
                 averageMacros = macroValues is null ? null : new { proteinGrams = Math.Round(macroValues.protein / countDays, 1), carbohydrateGrams = Math.Round(macroValues.carbs / countDays, 1), fatGrams = Math.Round(macroValues.fat / countDays, 1) },
-                streakDays = streak?.CurrentStreakDays ?? 0, longestStreakDays = streak?.LongestStreakDays ?? 0
+                streakDays = streak?.CurrentStreakDays ?? 0, longestStreakDays = streak?.LongestStreakDays ?? 0,
+                exerciseProgress
             });
         });
 

@@ -37,14 +37,15 @@ export function CustomFoodForm({ onAdd, onCancel }) {
 
   return <form className="custom-food-form" onSubmit={submit}>
     <div className="custom-food-title"><b>Enter nutrition manually</b><small>Use values from a food label or a reliable source.</small></div>
-    <label className="field"><span>Food name</span><input value={form.name} onChange={update('name')} placeholder="e.g. Homemade vegetable soup" required maxLength={100}/></label>
+    <label className="field"><span>Food name *</span><input value={form.name} onChange={update('name')} placeholder="e.g. Homemade vegetable soup" required maxLength={100}/></label>
     <div className="two-fields">
       <label className="field"><span>Serving description</span><input value={form.serving} onChange={update('serving')} placeholder="1 bowl" maxLength={60}/></label>
-      <label className="field"><span>Serving weight (g)</span><input type="number" min="0.1" step="0.1" value={form.servingGrams} onChange={update('servingGrams')} required/></label>
+      <label className="field"><span>Serving weight (g) *</span><input type="number" min="0.1" step="0.1" value={form.servingGrams} onChange={update('servingGrams')} required/></label>
     </div>
     <div className="custom-food-macros">
-      {[[ 'calories', 'Calories (kcal)' ], [ 'protein', 'Protein (g)' ], [ 'carbs', 'Carbs (g)' ], [ 'fat', 'Fat (g)' ]].map(([key, label]) => <label className="field" key={key}><span>{label}</span><input type="number" min="0" step="0.1" value={form[key]} onChange={update(key)} required/></label>)}
+      {[[ 'calories', 'Calories (kcal) *' ], [ 'protein', 'Protein (g)' ], [ 'carbs', 'Carbs (g)' ], [ 'fat', 'Fat (g)' ]].map(([key, label]) => <label className="field" key={key}><span>{label}</span><input type="number" min="0" step="0.1" value={form[key]} onChange={update(key)} required/></label>)}
     </div>
+    <small className="required-note">* Required fields</small>
     {error && <p className="food-search-message" role="alert">{error}</p>}
     <div className="custom-food-actions"><button type="button" className="secondary-full" onClick={onCancel}>Cancel</button><PrimaryButton type="submit">Add food</PrimaryButton></div>
   </form>;

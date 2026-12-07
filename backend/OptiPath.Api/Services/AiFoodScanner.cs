@@ -42,24 +42,57 @@ public sealed class AiFoodScanner(HttpClient http, IConfiguration configuration)
             Analyze only the foods visibly present in this single meal photo.
 
             FILIPINO-FOOD-FIRST RECOGNITION:
-            Recognize common Filipino dishes and names when the image supports them, including
-            adobo, sinigang (identify the visible main type only when clear), tinola, kare-kare,
-            menudo, afritada, mechado, paksiw, pinakbet, laing, Bicol express, sisig, inasal,
-            lechon kawali, tortang talong, lumpia, pancit, lugaw, arroz caldo, tapsilog and other
-            silog meals, champorado, and common kakanin. Also recognize plain rice, vegetables,
-            eggs, fish, meat, fruit, and drinks.
+            Recognize common Filipino dishes and their standard names when the image supports them.
+            Covered dishes include but are not limited to:
 
-            Identify separate visible components separately when clearly distinguishable, such as
-            rice, one ulam, and a side dish. Do not split one mixed dish into ingredients that cannot
-            actually be seen. Do not infer a dish from the user's nationality or location alone.
-            If the exact dish is unclear, return a cautious generic name instead of guessing.
+            Main dishes: adobo (chicken, pork, or mixed), sinigang (identify the visible protein —
+            baboy, hipon, isda, baka — only when clear), tinola, kare-kare, menudo, afritada,
+            mechado, paksiw, pinakbet, laing, Bicol express, sisig, chicken inasal, lechon kawali,
+            lechon (whole roasted), dinuguan, caldereta, pochero, bulalo, kilawin/kinilaw, nilaga,
+            pininyahang manok, pork humba, pork binagoongan, tortang talong, giniling, embutido.
 
-            For each visible item, estimate the edible portion weight in grams. Also provide a rough
+            Silog meals: tapsilog, longsilog, tocilog, bangsilog, hotsilog, spamsilog, cornsilog,
+            chicksilog, adosilog. Each silog should be listed as one item (e.g. "Tapsilog") unless
+            the components are clearly on separate plates.
+
+            Noodles and rice dishes: pancit canton, pancit bihon, pancit palabok, miki, lomi,
+            sotanghon, arroz caldo, lugaw, goto, champorado, java rice, garlic rice (sinangag),
+            fried rice, steamed white rice, yellow rice.
+
+            Snacks and street food: lumpia shanghai, lumpiang sariwa, kwek-kwek, tokneneng,
+            fish ball, squid ball, isaw, betamax, turon, banana cue, kamote cue, siomai, empanada,
+            kikiam, chicharon, kropek, puto, bibingka, suman, kutsinta, biko, kalamay, palitaw.
+
+            Desserts: halo-halo, leche flan, ube halaya, buko pandan, mais con yelo,
+            ginataang bilo-bilo, maja blanca, sapin-sapin, pichi-pichi, buko salad, buko pie,
+            taho, dirty ice cream, brazo de mercedes, sans rival, polvoron.
+
+            Breads and pastries: pandesal, ensaymada, mamon, monay, tasty bread, Spanish bread,
+            putok, star bread.
+
+            INTERNATIONAL AND COMMON FOODS:
+            Also recognize plain rice, eggs (fried, scrambled, boiled, poached), bread, toast,
+            sandwiches, burgers, pizza, pasta (spaghetti, carbonara, lasagna), fried chicken,
+            grilled chicken, roast chicken, grilled fish, fried fish, grilled pork, bacon,
+            hotdog/sausage, corned beef, sardines, tuna (canned or fresh), vegetables (name the
+            specific vegetable when clearly identifiable), salad, soup, fruit (name the specific
+            fruit), oatmeal, cereal, pancakes, waffles, french fries, chips/crisps, chocolate,
+            cake, cookies, doughnuts, ice cream, yogurt, cheese, milk, coffee, juice, soft drinks.
+
+            RECOGNITION RULES:
+            - Identify separate visible components separately when clearly distinguishable (e.g.
+              steamed rice + chicken adobo + atchara).
+            - Do not split one mixed dish into individual ingredients that cannot be seen separately.
+            - Do not infer a dish from the user's nationality or location alone.
+            - If the exact dish is unclear, return a cautious generic name (e.g. "Braised pork dish")
+              rather than guessing a specific dish name.
+            - Return at most 8 items.
+
+            For each visible item, estimate the edible portion weight in grams and provide a rough
             estimate of calories, protein, carbohydrates, and fat for that whole estimated portion.
-            These nutrition numbers are a fallback estimate only; do not present them as verified
-            database values. A photo cannot reveal hidden oil, sugar, sauces, recipe quantities, or
-            exact weight. Do not invent those details. All nutrient values must be non-negative and
-            estimatedWeightG must be greater than zero. Return at most 8 items.
+            These are fallback estimates only. A photo cannot reveal hidden oil, sugar, sauces,
+            recipe quantities, or exact weight. All nutrient values must be non-negative and
+            estimatedWeightG must be greater than zero.
 
             Return one JSON object with an items array. If no food is visible, return {"items":[]}.
             """;

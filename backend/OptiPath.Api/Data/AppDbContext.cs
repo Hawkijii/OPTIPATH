@@ -111,6 +111,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         modelBuilder.Entity<Notification>(e =>
         {
             e.Property(x => x.NotificationType).HasMaxLength(20); e.Property(x => x.Title).HasMaxLength(150);
+            e.Property(x => x.EventKey).HasMaxLength(120);
+            e.HasIndex(x => new { x.UserId, x.EventKey }).IsUnique().HasFilter("[event_key] IS NOT NULL");
         });
         modelBuilder.Entity<EmailVerificationCode>(e =>
         {
@@ -127,6 +129,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             e.Property(x => x.FoodName).HasMaxLength(120); e.Property(x => x.FoodCategory).HasMaxLength(40);
             e.Property(x => x.DataSource).HasMaxLength(30); e.Property(x => x.ExternalFoodId).HasMaxLength(100);
             e.Property(x => x.Barcode).HasMaxLength(30); e.Property(x => x.Brand).HasMaxLength(100);
+            e.Property(x => x.Ingredients).HasMaxLength(2000);
+            e.Property(x => x.CommonAllergens).HasMaxLength(500);
             e.Property(x => x.ServingWeightG).HasPrecision(7, 2); e.Property(x => x.CaloriesKcal).HasPrecision(8, 2);
             e.Property(x => x.ProteinG).HasPrecision(7, 2); e.Property(x => x.CarbsG).HasPrecision(7, 2); e.Property(x => x.FatG).HasPrecision(7, 2);
         });
@@ -138,6 +142,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         modelBuilder.Entity<MealLog>(e =>
         {
             e.Property(x => x.MealType).HasMaxLength(10);
+            e.Property(x => x.Notes).HasMaxLength(200);
             e.Property(x => x.TotalKcal).HasPrecision(9, 2); e.Property(x => x.TotalProteinG).HasPrecision(8, 2);
             e.Property(x => x.TotalCarbsG).HasPrecision(8, 2); e.Property(x => x.TotalFatG).HasPrecision(8, 2);
             e.HasIndex(x => new { x.UserId, x.MealDate });
@@ -159,7 +164,11 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             e.HasOne<MealScan>().WithMany().HasForeignKey(x => x.ScanId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne<Food>().WithMany().HasForeignKey(x => x.FoodId).OnDelete(DeleteBehavior.NoAction);
         });
-        modelBuilder.Entity<ExerciseLog>(e => { e.Property(x => x.Status).HasMaxLength(15); e.HasIndex(x => new { x.UserId, x.LogDate }); });
+        modelBuilder.Entity<ExerciseLog>(e => {
+            e.Property(x => x.Status).HasMaxLength(15);
+            e.Property(x => x.Notes).HasMaxLength(200);
+            e.HasIndex(x => new { x.UserId, x.LogDate });
+        });
         modelBuilder.Entity<DailyLifestyleLog>(e =>
         {
             e.HasIndex(x => new { x.UserId, x.LogDate }).IsUnique();
@@ -169,11 +178,15 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         modelBuilder.Entity<DailySummary>(e =>
         {
             e.HasIndex(x => new { x.UserId, x.SummaryDate }).IsUnique(); e.Property(x => x.TotalKcal).HasPrecision(9, 2);
+            e.Property(x => x.TotalProteinG).HasPrecision(8, 2);
+            e.Property(x => x.TotalCarbsG).HasPrecision(8, 2);
+            e.Property(x => x.TotalFatG).HasPrecision(8, 2);
             e.Property(x => x.AdherenceStatus).HasMaxLength(20);
         });
         modelBuilder.Entity<ProgressSummary>(e =>
         {
             e.HasIndex(x => new { x.UserId, x.PeriodType, x.PeriodStart }).IsUnique(); e.Property(x => x.PeriodType).HasMaxLength(10);
+            e.Property(x => x.AvgKcal).HasPrecision(9, 2);
             e.Property(x => x.AvgProteinPct).HasPrecision(6, 2); e.Property(x => x.AvgCarbsPct).HasPrecision(6, 2); e.Property(x => x.AvgFatPct).HasPrecision(6, 2);
         });
         modelBuilder.Entity<UserStreak>(e => e.HasIndex(x => x.UserId).IsUnique());

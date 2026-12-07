@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppLayout } from './components/layout/AppLayout';
 import { usePersistentState } from './hooks/usePersistentState';
 import { api, authStorage } from './services/api/optipathApi';
 import { normalizeFood } from './services/nutrition/foodLookupService';
-import { sumNutrition, calculateNutritionTargets } from './features/nutrition/mealCalculations';
+import { sumNutrition } from './features/nutrition/mealCalculations';
 import { localDateKey } from './utils/date';
 import { ScreenRouter } from './pages/ScreenRouter';
+import { mapNotification } from './features/notifications/notificationUtils.js';
 
 const EMPTY_PROFILE = {
   id: '', name: '', email: '', age: '', sex: '', height: '', weight: '', bmi: '',
@@ -14,7 +15,7 @@ const EMPTY_PROFILE = {
 const EMPTY_GOALS = { calories: 0, protein: 0, carbs: 0, fat: 0 };
 const DEFAULT_UNITS = { energy: 'kcal', weight: 'kg', height: 'cm' };
 const DEFAULT_APPEARANCE = { theme: 'Light', text: 'Default', contrast: false, reduced: true };
-const DEFAULT_REMINDERS = { breakfast: false, lunch: false, dinner: false, activity: false, movement: false, calorie: false };
+const DEFAULT_REMINDERS = { breakfast: false, lunch: false, dinner: false, activity: false, movement: false, calorie: false, hydration: false };
 const DEFAULT_PRIVACY = { showEmailOnProfile: true, includeMetricsInExport: false };
 const EMPTY_WELLNESS = { steps: 0, waterMl: 0, sleepMinutes: 0, movementBreaks: 0 };
 
@@ -68,17 +69,6 @@ function mapMeal(entry = {}) {
   };
 }
 
-function mapNotification(item = {}) {
-  return {
-    id: String(item.id ?? item.notificationId ?? ''),
-    kind: item.kind ?? item.type ?? 'good',
-    title: item.title ?? '',
-    body: item.body ?? item.message ?? '',
-    time: item.time ?? item.createdAtLabel ?? '',
-    unread: Boolean(item.unread ?? (item.isRead === false)),
-  };
-}
-
 function mapActivity(item = {}) {
   return {
     id: String(item.id ?? ''),
@@ -98,6 +88,8 @@ export default function App() {
   const [goals, setGoals] = useState(EMPTY_GOALS);
   const [meals, setMeals] = useState([]);
   const [notifications, setNotifications] = useState([]);
+  const [notificationsError, setNotificationsError] = useState('');
+  const [notificationsLoading, setNotificationsLoading] = useState(false);
   const [activity, setActivity] = useState([]);
   const [wellness, setWellness] = useState(EMPTY_WELLNESS);
   const [privacy, setPrivacy] = useState(DEFAULT_PRIVACY);
@@ -112,6 +104,8 @@ export default function App() {
   const [scanImage, setScanImage] = useState('');
   const [scanFile, setScanFile] = useState(null);
   const [pendingScanId, setPendingScanId] = useState(null);
+  const [scanError, setScanError] = useState('');
+  const scanAbortRef = useRef(null);
   const [scanSource, setScanSource] = useState('Upload');
   const [reviewItems, setReviewItems] = useState([]);
   const [savedMeal, setSavedMeal] = useState(null);
@@ -123,7 +117,6 @@ export default function App() {
   const [toast, setToast] = useState('');
   const [busy, setBusy] = useState(false);
   const [workspaceWarnings, setWorkspaceWarnings] = useState([]);
-  const [sessionWarning, setSessionWarning] = useState(false);
 
   const today = useMemo(() => localDateKey(), []);
 
@@ -142,7 +135,6 @@ export default function App() {
 
   useEffect(() => {
     const handleUnauthorized = () => {
-      setSessionWarning(false);
       setProfile(EMPTY_PROFILE);
       setGoals(EMPTY_GOALS);
       setMeals([]);
@@ -157,74 +149,24 @@ export default function App() {
     return () => window.removeEventListener('optipath:unauthorized', handleUnauthorized);
   }, []);
 
-  // The class HCI guideline asks for a visible session-timeout warning. The JWT is
-  // not refreshed silently: users are warned five minutes before expiry and asked
-  // to save their work, then the local session is cleared at the token expiry time.
-  useEffect(() => {
-    const expiresAtValue = authStorage.getExpiresAt();
-    if (!profile.id || !authStorage.get() || !expiresAtValue) {
-      setSessionWarning(false);
-      return undefined;
-    }
-
-    const expiresAt = Date.parse(expiresAtValue);
-    if (!Number.isFinite(expiresAt)) return undefined;
-
-    const now = Date.now();
-    if (expiresAt <= now) {
-      authStorage.clear();
-      window.dispatchEvent(new CustomEvent('optipath:unauthorized'));
-      return undefined;
-    }
-
-    const warningDelay = Math.max(0, expiresAt - now - (5 * 60 * 1000));
-    const warningTimer = window.setTimeout(() => setSessionWarning(true), warningDelay);
-    const expiryTimer = window.setTimeout(() => {
-      authStorage.clear();
-      window.dispatchEvent(new CustomEvent('optipath:unauthorized'));
-    }, Math.max(0, expiresAt - now));
-
-    return () => {
-      window.clearTimeout(warningTimer);
-      window.clearTimeout(expiryTimer);
-    };
-  }, [profile.id]);
-
-  useEffect(() => {
-    let active = true;
-    async function restoreSession() {
-      if (!authStorage.hasValidSession()) return;
-      setBusy(true);
-      try {
-        const identity = await api.auth.me();
-        if (!active) return;
-        setProfile(mapProfile(identity));
-        await loadWorkspace(identity);
-        if (active) { setScreen('home'); setActiveTab('home'); }
-      } catch {
-        authStorage.clear();
-        if (active) setScreen('login');
-      } finally {
-        if (active) setBusy(false);
-      }
-    }
-    restoreSession();
-    return () => { active = false; };
-  }, []);
-
-  async function loadWorkspace(identity = {}) {
+  const loadWorkspace = useCallback(async (identity = {}) => {
     const todayKey = localDateKey();
-    const requests = await Promise.allSettled([
-      api.profile.get(),
-      api.goals.get(),
-      api.meals.list(todayKey),
-      api.notifications.list(),
-      api.activity.list(todayKey),
-      api.preferences.get(),
-      api.progress.get('week'),
-      api.wellness.get(todayKey),
-      api.privacy.deletionRequests(),
-    ]);
+    const workspaceRequests = [
+      () => api.profile.get(),
+      () => api.goals.get(),
+      () => api.meals.list(todayKey),
+      () => api.notifications.list(Intl.DateTimeFormat().resolvedOptions().timeZone),
+      () => api.activity.list(todayKey),
+      () => api.preferences.get(),
+      () => api.progress.get('week', Intl.DateTimeFormat().resolvedOptions().timeZone),
+      () => api.wellness.get(todayKey),
+      () => api.privacy.deletionRequests(),
+    ];
+    const requests = [];
+    for (let index = 0; index < workspaceRequests.length; index += 3) {
+      const batch = await Promise.allSettled(workspaceRequests.slice(index, index + 3).map((request) => request()));
+      requests.push(...batch);
+    }
     const warningMessages = [];
     const [profileResult, goalsResult, mealsResult, notificationsResult, activityResult, preferencesResult, progressResult, wellnessResult, privacyRequestsResult] = requests;
 
@@ -237,8 +179,13 @@ export default function App() {
     if (mealsResult.status === 'fulfilled') setMeals(mealsResult.value.map(mapMeal));
     else { setMeals([]); warningMessages.push(`Meal diary: ${mealsResult.reason.message}`); }
 
-    if (notificationsResult.status === 'fulfilled') setNotifications(notificationsResult.value.map(mapNotification));
-    else { setNotifications([]); warningMessages.push(`Notifications: ${notificationsResult.reason.message}`); }
+    if (notificationsResult.status === 'fulfilled') {
+      setNotifications(notificationsResult.value.map(mapNotification));
+      setNotificationsError('');
+    } else {
+      setNotificationsError(notificationsResult.reason.message || 'Unable to load notifications.');
+      warningMessages.push(`Notifications: ${notificationsResult.reason.message}`);
+    }
 
     if (activityResult.status === 'fulfilled') setActivity(activityResult.value.map(mapActivity));
     else { setActivity([]); warningMessages.push(`Activity: ${activityResult.reason.message}`); }
@@ -267,7 +214,46 @@ export default function App() {
 
     setWorkspaceWarnings(warningMessages);
     if (warningMessages.length) setToast('Signed in, but some account data could not be loaded. Check that the backend API is running and review its logs.');
-  }
+  }, [setAppearance]);
+
+  useEffect(() => {
+    let active = true;
+    async function restoreSession() {
+      if (!authStorage.hasValidSession()) return;
+      setBusy(true);
+      let identity;
+      try {
+        identity = await api.auth.me();
+      } catch (error) {
+        if (!active) return;
+        if (error?.status === 401) {
+          authStorage.clear();
+          setScreen('login');
+          return;
+        }
+        identity = authStorage.getUser() || {};
+        setProfile(mapProfile(identity));
+        setToast('Could not verify your saved session because the API is temporarily unavailable. You remain signed in; retry when the backend is available.');
+      }
+
+      if (!active) return;
+      if (identity) setProfile(mapProfile(identity));
+      try {
+        await loadWorkspace(identity || {});
+      } catch (error) {
+        if (active) {
+          setWorkspaceWarnings([`Workspace: ${error?.message || 'Account data could not be loaded.'}`]);
+          setToast('You remain signed in, but account data could not be loaded. Check the backend API and retry.');
+        }
+      }
+      if (!authStorage.hasValidSession()) return;
+      if (active) { setScreen('home'); setActiveTab('home'); }
+    }
+    restoreSession().finally(() => {
+      if (active) setBusy(false);
+    });
+    return () => { active = false; };
+  }, [loadWorkspace]);
 
   async function login(email, password) {
     setBusy(true);
@@ -383,7 +369,6 @@ export default function App() {
     try { await api.auth.logout(); }
     catch (error) { setToast(error.message || 'Signed out locally.'); authStorage.clear(); }
     finally {
-      setSessionWarning(false);
       setProfile(EMPTY_PROFILE); setGoals(EMPTY_GOALS); setMeals([]); setNotifications([]); setActivity([]); setWellness(EMPTY_WELLNESS); setPrivacyRequests([]);
       setScreen('login'); setActiveTab('home'); setBusy(false); setToast('You have been signed out.');
     }
@@ -411,15 +396,24 @@ export default function App() {
     if (file.size > 8 * 1024 * 1024) { setToast('Choose an image smaller than 8 MB.'); return; }
     setScanFile(file);
     setScanSource(source === 'Camera' ? 'Camera' : 'Upload');
-    setScanImage(URL.createObjectURL(file));
+    setScanError('');
+    setScanImage((previous) => { if (previous) URL.revokeObjectURL(previous); return URL.createObjectURL(file); });
   }
+
+  // Lets the member stop waiting. This is a user action, not a timeout: the request is otherwise
+  // allowed to run for as long as the server takes to answer.
+  function cancelScan() { scanAbortRef.current?.abort(); }
 
   async function startScan(aiConsent = false) {
     if (aiConsent !== true) { setToast('Please review and accept the food-image analysis notice before scanning.'); return; }
     if (!scanFile) { setScreen('scan'); setToast('Take a photo or upload an image first.'); return; }
+    setScanError('');
+    setPendingScanId(null);
     setScreen('scanning');
+    const controller = new AbortController();
+    scanAbortRef.current = controller;
     try {
-      const result = await api.meals.scan(scanFile, scanSource, { aiConsent });
+      const result = await api.meals.scan(scanFile, scanSource, { aiConsent, signal: controller.signal });
       const detected = Array.isArray(result?.items) ? result.items : [];
       setPendingScanId(result?.scanId ?? null);
       if (!detected.length) throw new Error('No foods were identified. Try another photo or add the food manually.');
@@ -436,13 +430,20 @@ export default function App() {
       }));
       setScreen('review');
     } catch (error) {
+      setPendingScanId(null);
+      if (error?.name === 'AbortError') { setScreen('scan'); setToast('Scan cancelled. Your photo is still selected.'); return; }
+      const msg = error.status === 429
+        ? 'You have scanned too many meals in a short time. Wait a few minutes and try again.'
+        : (error.message || 'The meal scanner is temporarily unavailable.');
+      setScanError(msg);
       setScreen('scan-error');
-      setToast(error.message || 'The meal scanner is temporarily unavailable.');
+    } finally {
+      scanAbortRef.current = null;
     }
   }
 
   const loadProgress = useCallback(async (range = 'week') => {
-    const value = await api.progress.get(range);
+    const value = await api.progress.get(range, Intl.DateTimeFormat().resolvedOptions().timeZone);
     setProgressData(value);
     return value;
   }, []);
@@ -457,6 +458,7 @@ export default function App() {
     try {
       const payload = {
         date: manualEntryDate || localDateKey(),
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         meal,
         scanId: pendingScanId,
         items: items.map((food) => ({
@@ -505,12 +507,13 @@ export default function App() {
   }
 
   async function deleteMeal(id, date = localDateKey()) {
-    if (!window.confirm('Delete this food entry from your diary?')) return;
+    if (!window.confirm('Delete this food entry from your diary?')) return false;
     try {
       await api.meals.remove(id);
       try { await refreshMeals(date); setToast('Food entry deleted.'); }
       catch (refreshError) { setToast(`Food entry was deleted, but the diary could not refresh: ${refreshError.message}`); }
-    } catch (error) { setToast(error.message || 'Unable to delete this food entry.'); }
+      return true;
+    } catch (error) { setToast(error.message || 'Unable to delete this food entry.'); return false; }
   }
 
   async function updateMeal(values) {
@@ -606,17 +609,60 @@ export default function App() {
 
   async function updateWellness(payload) {
     try {
-      const result = await api.wellness.update({ date: localDateKey(), ...payload });
+      const result = await api.wellness.update({ date: localDateKey(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, ...payload });
       setWellness({ ...EMPTY_WELLNESS, ...result });
       setToast('Daily activity and wellness updated.');
     } catch (error) { setToast(error.message || 'Unable to update daily wellness.'); }
   }
 
-  async function markRead(id) {
+  async function refreshNotifications() {
+    setNotificationsLoading(true);
+    setNotificationsError('');
+    try {
+      const rows = await api.notifications.list(Intl.DateTimeFormat().resolvedOptions().timeZone);
+      setNotifications(rows.map(mapNotification));
+    } catch (error) {
+      setNotificationsError(error.message || 'Unable to load notifications.');
+    } finally {
+      setNotificationsLoading(false);
+    }
+  }
+
+  function openNotifications(from = 'home') {
+    setPreviousScreen(from);
+    setScreen('notifications');
+    void refreshNotifications();
+  }
+
+  async function markRead(id, notification) {
+    const wasUnread = notifications.find((item) => item.id === id)?.unread;
+    setNotifications((current) => current.map((item) => item.id === id ? { ...item, unread: false } : item));
     try {
       await api.notifications.markRead(id);
-      setNotifications((current) => current.map((item) => item.id === id ? { ...item, unread: false } : item));
-    } catch (error) { setToast(error.message || 'Unable to update notification.'); }
+    } catch (error) {
+      if (wasUnread) setNotifications((current) => current.map((item) => item.id === id ? { ...item, unread: true } : item));
+      setToast(error.message || 'Unable to update notification.');
+      return;
+    }
+    if (notification?.kind === 'alert' || notification?.title?.startsWith('Time for ')) setScreen('diary');
+    else if (notification?.title?.toLowerCase().includes('move') || notification?.kind === 'water') setScreen('activity');
+  }
+
+  async function dismissNotification(id) {
+    const index = notifications.findIndex((item) => item.id === id);
+    const dismissed = notifications[index];
+    setNotifications((current) => current.filter((item) => item.id !== id));
+    try {
+      await api.notifications.dismiss(id);
+    } catch (error) {
+      if (dismissed) setNotifications((current) => {
+        if (current.some((item) => item.id === id)) return current;
+        const restored = [...current];
+        restored.splice(Math.min(index, restored.length), 0, dismissed);
+        return restored;
+      });
+      setToast(error.message || 'Unable to dismiss notification.');
+    }
   }
 
   async function exportDiary() {
@@ -652,7 +698,7 @@ export default function App() {
 
   async function addActivity(payload) {
     try {
-      await api.activity.create({ ...payload, date: localDateKey() });
+      await api.activity.create({ ...payload, date: localDateKey(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });
       try {
         const rows = await api.activity.list(localDateKey());
         setActivity(rows.map(mapActivity));
@@ -671,8 +717,10 @@ export default function App() {
   const page = <ScreenRouter
     screen={screen} setScreen={setScreen} profile={profile} setProfile={setProfile} pendingRegistration={pendingRegistration} busy={busy}
     goals={goals} setGoals={setGoals} meals={meals} notifications={notifications} prefs={prefs} setPrefs={setPrefs}
+    notificationsError={notificationsError} notificationsLoading={notificationsLoading} refreshNotifications={refreshNotifications}
+    dismissNotification={dismissNotification} openNotifications={openNotifications}
     units={units} setUnits={setUnits} appearance={appearance} setAppearance={setAppearance}
-    scanImage={scanImage} onFile={handleFile} onAnalyze={startScan}
+    scanImage={scanImage} onFile={handleFile} onAnalyze={startScan} scanError={scanError} onCancelScan={cancelScan}
     reviewItems={reviewItems} setReviewItems={setReviewItems} savedMeal={savedMeal}
     editingMeal={editingMeal} setEditingMeal={setEditingMeal} manualDefaultMeal={manualDefaultMeal}
     previousScreen={previousScreen} setPreviousScreen={setPreviousScreen}
@@ -698,7 +746,7 @@ export default function App() {
 
   return <AppLayout noBottom={noBottom || isStandaloneWorkspace} showDesktopNav={!isAuth && !isOnboarding} theme={appearance.theme} contrast={appearance.contrast} textSize={appearance.text}
     activeTab={tabForScreen} onNavigate={navigate} isScanning={screen === 'scanning'} toast={toast}
-    sessionWarning={sessionWarning} onDismissSessionWarning={() => setSessionWarning(false)}>
+    >
     {busy && isAuth ? <div className="main-screen auth-loading" aria-live="polite">Connecting securely to OptiPath…</div> : page}
   </AppLayout>;
 }

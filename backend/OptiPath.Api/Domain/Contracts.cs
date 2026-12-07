@@ -19,11 +19,11 @@ public sealed record ProfileUpdateRequest(string? FirstName, string? LastName, s
 public sealed record NutritionTargetRequest(int DailyCalorieTarget, int ProteinTargetGrams, int CarbohydrateTargetGrams, int FatTargetGrams);
 public sealed record MealItemRequest(int? FoodId, string? Name, string? Provider, string? ProviderFoodId, string? Barcode,
     decimal ServingGrams, decimal Servings, decimal Calories, decimal Protein, decimal Carbs, decimal Fat, string? Serving, string? Source);
-public sealed record CreateMealRequest(string? Date, string? Meal, int? ScanId, MealItemRequest[]? Items);
+public sealed record CreateMealRequest(string? Date, string? Meal, int? ScanId, MealItemRequest[]? Items, string? TimeZone = null);
 public sealed record UpdateMealItemRequest(string? Name, string? Meal, string? Serving, decimal? Servings, decimal? ServingGrams,
     int? FoodId, string? Provider, string? ProviderFoodId, decimal Calories, decimal Protein, decimal Carbs, decimal Fat);
-public sealed record ActivityRequest(string? Type, int DurationMinutes, int? EstimatedCalories, int? Steps, string? Date, string? Notes);
-public sealed record WellnessRequest(string? Date, int? Steps, int? WaterMl, int? SleepMinutes, int? MovementBreaks);
+public sealed record ActivityRequest(string? Type, int DurationMinutes, int? EstimatedCalories, int? Steps, string? Date, string? Notes, string? TimeZone = null);
+public sealed record WellnessRequest(string? Date, int? Steps, int? WaterMl, int? SleepMinutes, int? MovementBreaks, string? TimeZone = null);
 public sealed record PreferencesRequest(
     Dictionary<string, bool>? Reminders, Dictionary<string, string>? Units,
     Dictionary<string, JsonElement>? Appearance, Dictionary<string, bool>? Privacy);

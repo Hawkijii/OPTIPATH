@@ -28,12 +28,25 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(conn
 builder.Services.AddSingleton<TokenService>();
 builder.Services.AddHttpClient<ResendEmailService>(client => client.Timeout = TimeSpan.FromSeconds(15));
 builder.Services.AddHttpClient<AiFoodScanner>(client => client.Timeout = TimeSpan.FromSeconds(45));
+builder.Services.AddHttpClient<RapidFoodNutritionService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(20);
+    client.DefaultRequestHeaders.Add("Accept", "application/json");
+});
 builder.Services.AddCors(options => options.AddPolicy("OptiPathFrontend", policy =>
     policy.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod()));
 
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = async (context, ct) =>
+    {
+        context.HttpContext.Response.StatusCode  = StatusCodes.Status429TooManyRequests;
+        context.HttpContext.Response.ContentType = "application/problem+json";
+        await context.HttpContext.Response.WriteAsync(
+            """{"status":429,"title":"Too many requests","detail":"You have made too many requests in a short time. Wait a moment and try again."}""",
+            ct);
+    };
     options.AddPolicy("SensitiveAuth", context => RateLimitPartition.GetFixedWindowLimiter(
         context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(5), QueueLimit = 0, AutoReplenishment = true }));
@@ -91,6 +104,11 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
+// Food catalogue seeder runs on first deployment only.
+// Since the PhilFCT catalogue was already seeded via the SQL scripts in /database,
+// the seeder is intentionally skipped at runtime to avoid startup delays.
+// To re-seed on a fresh database, run: database/02-philfct-insert.sql via sqlcmd.
+
 app.UseHttpsRedirection();
 app.UseRouting();
 app.UseCors("OptiPathFrontend");
@@ -109,11 +127,16 @@ api.MapGet("/health", async (AppDbContext db, CancellationToken ct) =>
 {
     try
     {
-        return await db.Database.CanConnectAsync(ct)
-            ? Results.Ok(new { status = "healthy", database = "connected", utc = DateTime.UtcNow })
-            : Results.Json(new { status = "degraded", database = "unavailable" }, statusCode: StatusCodes.Status503ServiceUnavailable);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromSeconds(8));
+        db.Database.SetCommandTimeout(TimeSpan.FromSeconds(5));
+        await db.Database.ExecuteSqlRawAsync("SELECT 1", timeout.Token);
+        return Results.Ok(new { status = "healthy", database = "connected", utc = DateTime.UtcNow });
     }
-    catch { return Results.Json(new { status = "degraded", database = "unavailable" }, statusCode: StatusCodes.Status503ServiceUnavailable); }
+    catch (Exception) when (!ct.IsCancellationRequested)
+    {
+        return Results.Json(new { status = "degraded", database = "unavailable" }, statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
 }).AllowAnonymous().WithTags("System");
 
 api.MapAuthEndpoints();

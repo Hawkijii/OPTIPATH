@@ -10,6 +10,10 @@ export function sumNutrition(items = []) {
   }), emptyNutrition());
 }
 
+export function removeNutritionItem(items = [], id) {
+  return items.filter((item) => item.id !== id);
+}
+
 export function scaleFoodServing(food, servings = 1, id = food.id) {
   const factor = Math.max(0, Number(servings) || 0);
   const roundToOneDecimal = (value) => Math.round((value + Number.EPSILON) * 10) / 10;

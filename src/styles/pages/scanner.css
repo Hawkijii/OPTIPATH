@@ -8,13 +8,13 @@
 
 .scanner-placeholder>span{width:48px;height:48px;border-radius:50%;background:#d6f7e7;color:#08b982;display:grid;place-items:center}
 
-.scanner-placeholder p{font-size:9px;line-height:1.5;color:#87948c;margin:0}
+.scanner-placeholder p{font-size:12px;line-height:1.5;color:#87948c;margin:0}
 
-.scan-instruction{text-align:center;font-size:10px;margin:0 0 -4px}
+.scan-instruction{text-align:center;font-size:13px;margin:0 0 -4px}
 
-.outline-upload,.solid-scan{height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:10px;font-weight:700}
+.outline-upload,.solid-scan{height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700}
 
-.outline-upload{border:1px solid #0ab982;background:#fff;color:#0ab982;position:relative}
+.outline-upload{border:1px solid #0ab982;background:#fff;color:#2c7447;position:relative}
 
 .outline-upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 
@@ -22,11 +22,11 @@
 
 .hidden-file{display:none}
 
-.scan-disclaimer{text-align:center;color:#a0aaa4;font-size:7px;margin:-2px 0}
+.scan-disclaimer{text-align:center;color:#586960;font-size:12px;margin:-2px 0}
 .scan-privacy-notice{border:1px solid #dcebe2;background:#f5fbf7;border-radius:10px;padding:9px 10px;display:flex;flex-direction:column;gap:6px}
-.scan-privacy-notice label{display:flex;align-items:flex-start;gap:7px;font-size:8px;line-height:1.4;color:#42584b;font-weight:650}
+.scan-privacy-notice label{display:flex;align-items:flex-start;gap:7px;font-size:12px;line-height:1.4;color:#42584b;font-weight:650}
 .scan-privacy-notice input{accent-color:#0ab982;margin:1px 0 0;flex:0 0 auto}
-.scan-privacy-notice p{font-size:7px;line-height:1.45;color:#7b8a81;margin:0}
+.scan-privacy-notice p{font-size:12px;line-height:1.45;color:#7b8a81;margin:0}
 .dark-mode .scan-privacy-notice{background:#223128;border-color:#34483a}
 .dark-mode .scan-privacy-notice label{color:#edf4ef}
 .dark-mode .scan-privacy-notice p{color:#b3c1b8}
@@ -34,7 +34,7 @@
 .scan-action-row{display:flex;flex-direction:column;gap:8px}
 
 
-.manual-link{border:0;background:transparent;color:#398d58;font-size:9px;padding:6px}
+.manual-link{border:0;background:transparent;color:#2c7447;font-size:12px;padding:6px}
 
 .scanning-content{background:#151a21}
 
@@ -44,9 +44,9 @@
 
 .scanning-modal{width:80%;padding:27px 18px;border:1px solid rgba(255,255,255,.16);border-radius:17px;background:rgba(45,49,59,.78);backdrop-filter:blur(12px);color:white;display:flex;flex-direction:column;align-items:center;gap:9px;position:relative;box-shadow:0 10px 35px rgba(0,0,0,.23)}
 
-.scanning-modal b{font-size:13px}
+.scanning-modal b{font-size:14px}
 
-.scanning-modal p{font-size:9px;color:#c5cbc9;margin:0}
+.scanning-modal p{font-size:12px;color:#c5cbc9;margin:0}
 
 .scan-spinner{width:42px;height:42px;border:2px solid rgba(9,188,132,.3);border-top-color:#11ca91;border-radius:50%;display:grid;place-items:center;color:#14d69a;animation:spin 1.1s linear infinite}
 
@@ -66,17 +66,17 @@
 
 .review-screen .sub-header{margin-bottom:0}
 
-.small-label{font-size:8px;font-weight:700;color:#7f8e85;letter-spacing:.25px;margin:0 1px}
+.small-label{font-size:12px;font-weight:700;color:#7f8e85;letter-spacing:.25px;margin:0 1px}
 
 .detected-food{min-height:51px;padding:7px 9px;border:1px solid #e7ece8;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px}
 
 .detected-food>div:first-child{display:flex;flex-direction:column;gap:3px;min-width:0}
 
-.detected-food b{font-size:10px}
+.detected-food b{font-size:13px}
 
-.detected-food small{font-size:8px;color:#8a968e}
+.detected-food small{font-size:12px;color:#8a968e}
 
-.detected-food .nutrition-source{font-size:7px;color:#0b9b6b;font-weight:600}
+.detected-food .nutrition-source{font-size:12px;color:#0b9b6b;font-weight:600}
 
 .serving-controls{display:flex;align-items:center;gap:7px}
 
@@ -84,17 +84,21 @@
 
 .serving-controls button:last-child{background:#dff8ec;color:#0bae79;border-color:#dff8ec}
 
-.serving-controls span{font-size:9px;font-weight:700;min-width:14px;text-align:center}
+.serving-controls span{font-size:12px;font-weight:700;min-width:14px;text-align:center}
+
+.detected-food-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+
+.remove-detected-food{width:24px;height:24px;border:1px solid #eadede;background:#fff7f7;color:#b85a5a;border-radius:7px;display:grid;place-items:center;padding:0;font-size:18px;line-height:1}
 
 .review-summary{background:#fff;border:1px solid #e8ede9;border-radius:11px;padding:11px;margin-top:auto}
 
-.review-summary>b{font-size:10px}
+.review-summary>b{font-size:13px}
 
 .nutrition-values{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:9px}
 
 .nutrition-values>span{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 
-.nutrition-values strong{font-family:Manrope,sans-serif;font-size:13px;color:#0ab77f}
+.nutrition-values strong{font-family:Manrope,sans-serif;font-size:14px;color:#0ab77f}
 
 .nutrition-values span:nth-child(2) strong{color:#3993d1}
 
@@ -102,19 +106,19 @@
 
 .nutrition-values span:nth-child(4) strong{color:#e56a67}
 
-.nutrition-values small{font-size:8px;color:#929e96}
+.nutrition-values small{font-size:12px;color:#929e96}
 
-.review-summary p{font-size:7px;color:#a0aaa4;margin:9px 0 0}
+.review-summary p{font-size:12px;color:#586960;margin:9px 0 0}
 
 .review-actions{display:grid;grid-template-columns:1fr 1.2fr;gap:8px}
 
-.review-actions>button:first-child,.edit-actions>button:first-child{height:40px;border:1px solid #e5ebe7;background:#fff;color:#76847c;border-radius:10px;font-size:10px;font-weight:600}
+.review-actions>button:first-child,.edit-actions>button:first-child{height:40px;border:1px solid #e5ebe7;background:#fff;color:#76847c;border-radius:10px;font-size:13px;font-weight:600}
 
 .review-actions .primary-button{height:40px;min-height:40px;border-radius:10px}
 
-.food-search{height:39px;background:#fff;border:1px solid #e7ece8;border-radius:10px;display:flex;align-items:center;gap:8px;padding:0 10px;color:#8a968f}
+.food-search{height:39px;background:#fff;border:1px solid #e7ece8;border-radius:10px;display:flex;align-items:center;gap:8px;padding:0 10px;color:#586960}
 
-.food-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:10px;color:#35483d}
+.food-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:13px;color:#35483d}
 
 .food-search button{border:0;background:transparent;color:#06b77d;display:grid;place-items:center;padding:3px}
 
@@ -124,21 +128,21 @@
 
 .food-results>button span{display:flex;flex-direction:column;gap:2px;flex:1}
 
-.food-results b{font-size:9px}
+.food-results b{font-size:12px}
 
-.food-results small{font-size:7px;color:#88958e}
+.food-results small{font-size:12px;color:#88958e}
 
-.food-results strong{font-size:8px;color:#0aa975}
+.food-results strong{font-size:12px;color:#0aa975}
 
-.food-results>p{font-size:9px;color:#8c9991;padding:10px}
+.food-results>p{font-size:12px;color:#8c9991;padding:10px}
 
 .manual-meal-row{display:flex;align-items:center;justify-content:space-between}
 
-.manual-meal-row label{font-size:9px;font-weight:700}
+.manual-meal-row label{font-size:12px;font-weight:700}
 
 .manual-meal-row label span{color:#0ab77c}
 
-.manual-meal-row select{border:1px solid #e6ebe7;background:#fff;border-radius:8px;padding:6px 8px;font-size:9px;color:#34483b}
+.manual-meal-row select{border:1px solid #e6ebe7;background:#fff;border-radius:8px;padding:6px 8px;font-size:12px;color:#34483b}
 
 .selected-food-list{display:flex;flex-direction:column;gap:6px}
 
@@ -146,15 +150,15 @@
 
 .selected-food>div{display:flex;flex-direction:column;gap:2px;flex:1}
 
-.selected-food b{font-size:9px}
+.selected-food b{font-size:12px}
 
-.selected-food small{font-size:7px;color:#87948c}
+.selected-food small{font-size:12px;color:#87948c}
 
-.selected-food strong{font-size:8px;color:#398d58}
+.selected-food strong{font-size:12px;color:#2c7447}
 
 .selected-food button{border:0;background:transparent;color:#a1aaa5}
 
-.manual-empty{border:1px dashed #e2e9e4;border-radius:10px;padding:25px 14px;text-align:center;color:#98a39d;font-size:9px}
+.manual-empty{border:1px dashed #e2e9e4;border-radius:10px;padding:25px 14px;text-align:center;color:#98a39d;font-size:12px}
 
 .manual-nutrition{margin-top:auto}
 
@@ -168,15 +172,15 @@
 
 .saved-screen h1{font-family:Manrope,sans-serif;font-size:17px;margin:4px 0 0}
 
-.saved-screen>p{font-size:9px;color:#929d96;margin:0}
+.saved-screen>p{font-size:12px;color:#929d96;margin:0}
 
 .saved-card{width:100%;background:#fff;border:1px solid #e8ede9;border-radius:13px;padding:13px;margin:10px 0 13px}
 
-.saved-card-head{display:flex;justify-content:space-between;font-size:10px;margin-bottom:10px}
+.saved-card-head{display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px}
 
-.saved-card-head span{font-size:8px;color:#0ba977;background:#e8f8ef;border-radius:8px;padding:4px 6px}
+.saved-card-head span{font-size:12px;color:#0ba977;background:#e8f8ef;border-radius:8px;padding:4px 6px}
 
-.saved-food-row{display:flex;justify-content:space-between;padding:5px 0;font-size:9px;color:#56665d}
+.saved-food-row{display:flex;justify-content:space-between;padding:5px 0;font-size:12px;color:#56665d}
 
 .saved-food-row span+span{color:#89958e}
 
@@ -184,18 +188,18 @@
 
 .saved-total strong{font-size:19px;font-family:Manrope,sans-serif}
 
-.saved-total span{font-size:8px}
+.saved-total span{font-size:12px}
 
 .saved-macros{display:grid;grid-template-columns:repeat(3,1fr);margin-top:5px}
 
-.saved-macros b{font-size:11px;color:#3993d1}
+.saved-macros b{font-size:13px;color:#3993d1}
 
 .saved-macros b:nth-child(2){color:#f0a33b}
 
 .saved-macros b:nth-child(3){color:#e56a67}
 
-.saved-macros small{display:block;font-size:8px;color:#8c9991;font-weight:500}
+.saved-macros small{display:block;font-size:12px;color:#8c9991;font-weight:500}
 
-.saved-card>p{font-size:7px;color:#a0aaa4;margin:10px 0 0}
+.saved-card>p{font-size:12px;color:#586960;margin:10px 0 0}
 
 .saved-screen .primary-button,.saved-home{margin-top:0}

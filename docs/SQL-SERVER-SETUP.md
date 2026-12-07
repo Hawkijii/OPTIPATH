@@ -9,7 +9,7 @@
 
 ## Fresh database
 
-Run `database/00-create-database.sql` from the VS Code MSSQL extension or SQL Server Management Studio. It creates the `OptiPathDb` database if missing, creates **25 user-focused tables**, adds **26 foreign keys** and check constraints, and inserts lookup/sample foods only when the lookup tables are empty.
+Run `database/00-create-database.sql` from the VS Code MSSQL extension or SQL Server Management Studio. It creates the `OptiPathDb` database if missing, creates **25 user-focused tables**, adds **26 foreign keys** and check constraints, and inserts lookup/sample foods only when the lookup tables are empty. To add the curated food catalogue, optionally run `database/01-food-catalogue-seed.sql`; it does not delete existing foods.
 
 The script intentionally does not drop or overwrite an existing database. If the same table already exists from an earlier draft with a different structure, stop and inspect it first; this script will not automatically migrate an older schema.
 
@@ -23,6 +23,10 @@ If you already created the earlier 24-table / 25-foreign-key version, execute `d
 - Does not drop, truncate, or recreate the database.
 
 New accounts created after the migration will have `email_verified = 0` until they verify their email.
+
+For an existing database with the current application tables, run `database/04-meal-schema-migration.sql` and `database/06-application-schema-migration.sql`. They add missing columns required by the current API, validate existing definitions, and preserve existing rows. They are safe to rerun and do not replace the email-verification migration.
+
+Before deploying the notification updates to an existing database, run `database/05-notification-events-migration.sql`. It adds nullable `NOTIFICATION.event_key`, a filtered per-user unique index, and water reminder support while preserving existing notification and reminder records.
 
 ## Verify
 

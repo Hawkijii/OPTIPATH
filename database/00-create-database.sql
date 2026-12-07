@@ -81,10 +81,13 @@ BEGIN
         external_food_id NVARCHAR(100) NULL,
         barcode NVARCHAR(30) NULL,
         brand NVARCHAR(100) NULL,
+        ingredients NVARCHAR(2000) NULL,
+        common_allergens NVARCHAR(500) NULL,
         created_at DATETIME2(0) NOT NULL CONSTRAINT df_food_created DEFAULT SYSUTCDATETIME(),
         updated_at DATETIME2(0) NULL,
         CONSTRAINT ck_food_serving_weight CHECK (serving_weight_g > 0),
-        CONSTRAINT ck_food_nutrients CHECK (calories_kcal >= 0 AND protein_g >= 0 AND carbs_g >= 0 AND fat_g >= 0)
+        CONSTRAINT ck_food_nutrients CHECK (calories_kcal >= 0 AND protein_g >= 0 AND carbs_g >= 0 AND fat_g >= 0),
+        CONSTRAINT ck_food_data_source CHECK (data_source IN (N'Manual', N'Demo', N'AI Estimate', N'PhilFCT', N'User entry'))
     );
     CREATE UNIQUE INDEX uq_food_source_external_id ON dbo.FOOD(data_source, external_food_id)
         WHERE external_food_id IS NOT NULL;
@@ -188,7 +191,7 @@ BEGIN
         window_end TIME(0) NULL,
         is_enabled BIT NOT NULL CONSTRAINT df_reminder_enabled DEFAULT 1,
         CONSTRAINT fk_reminder_user FOREIGN KEY (user_id) REFERENCES dbo.USER_ACCOUNT(user_id) ON DELETE CASCADE,
-        CONSTRAINT ck_reminder_category CHECK (reminder_category IN (N'Meal', N'Activity', N'Calorie alert')),
+        CONSTRAINT ck_reminder_category CHECK (reminder_category IN (N'Meal', N'Activity', N'Calorie alert', N'Water')),
         CONSTRAINT ck_reminder_interval CHECK (interval_minutes IS NULL OR interval_minutes > 0)
     );
     CREATE INDEX ix_reminder_user_enabled ON dbo.REMINDER(user_id, is_enabled);
@@ -206,11 +209,25 @@ BEGIN
         sent_at DATETIME2(0) NOT NULL CONSTRAINT df_notification_sent DEFAULT SYSUTCDATETIME(),
         is_read BIT NOT NULL CONSTRAINT df_notification_read DEFAULT 0,
         read_at DATETIME2(0) NULL,
+        event_key NVARCHAR(120) NULL,
         CONSTRAINT fk_notification_user FOREIGN KEY (user_id) REFERENCES dbo.USER_ACCOUNT(user_id) ON DELETE CASCADE,
         CONSTRAINT ck_notification_type CHECK (notification_type IN (N'Alert', N'Reminder', N'Streak', N'Water', N'Rest Day'))
     );
     CREATE INDEX ix_notification_user_sent ON dbo.NOTIFICATION(user_id, sent_at DESC);
 END;
+GO
+
+IF OBJECT_ID(N'dbo.NOTIFICATION', N'U') IS NOT NULL AND COL_LENGTH(N'dbo.NOTIFICATION', N'event_key') IS NULL
+    ALTER TABLE dbo.NOTIFICATION ADD event_key NVARCHAR(120) NULL;
+GO
+
+IF OBJECT_ID(N'dbo.NOTIFICATION', N'U') IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM sys.indexes
+    WHERE object_id = OBJECT_ID(N'dbo.NOTIFICATION') AND name = N'uq_notification_user_event_key'
+)
+    CREATE UNIQUE INDEX uq_notification_user_event_key
+        ON dbo.NOTIFICATION(user_id, event_key)
+        WHERE event_key IS NOT NULL;
 GO
 
 IF OBJECT_ID(N'dbo.PASSWORD_RESET_CODE', N'U') IS NULL
@@ -306,6 +323,7 @@ BEGIN
         scan_id INT NULL,
         meal_date DATE NOT NULL,
         meal_type NVARCHAR(10) NOT NULL,
+        notes NVARCHAR(200) NULL,
         total_kcal DECIMAL(9,2) NOT NULL CONSTRAINT df_meal_total_kcal DEFAULT 0,
         total_protein_g DECIMAL(8,2) NOT NULL CONSTRAINT df_meal_total_protein DEFAULT 0,
         total_carbs_g DECIMAL(8,2) NOT NULL CONSTRAINT df_meal_total_carbs DEFAULT 0,
@@ -320,6 +338,10 @@ BEGIN
     CREATE UNIQUE INDEX uq_meal_log_scan_id ON dbo.MEAL_LOG(scan_id) WHERE scan_id IS NOT NULL;
     CREATE INDEX ix_meal_log_user_date ON dbo.MEAL_LOG(user_id, meal_date DESC);
 END;
+GO
+
+IF OBJECT_ID(N'dbo.MEAL_LOG', N'U') IS NOT NULL AND COL_LENGTH(N'dbo.MEAL_LOG', N'notes') IS NULL
+    ALTER TABLE dbo.MEAL_LOG ADD notes NVARCHAR(200) NULL;
 GO
 
 IF OBJECT_ID(N'dbo.MEAL_LOG', N'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.MEAL_LOG') AND name = N'uq_meal_log_scan_id')
@@ -377,6 +399,7 @@ BEGIN
         duration_min INT NOT NULL,
         estimated_kcal INT NULL,
         status NVARCHAR(15) NOT NULL CONSTRAINT df_exercise_status DEFAULT N'Completed',
+        notes NVARCHAR(200) NULL,
         CONSTRAINT fk_exercise_log_user FOREIGN KEY (user_id) REFERENCES dbo.USER_ACCOUNT(user_id) ON DELETE CASCADE,
         CONSTRAINT fk_exercise_log_type FOREIGN KEY (exercise_type_id) REFERENCES dbo.EXERCISE_TYPE(exercise_type_id) ON DELETE NO ACTION,
         CONSTRAINT ck_exercise_duration CHECK (duration_min > 0),
@@ -429,6 +452,8 @@ BEGIN
         CONSTRAINT ck_weight_log_weight CHECK (weight_kg > 0)
     );
     CREATE INDEX ix_weight_log_user_date ON dbo.WEIGHT_LOG(user_id, log_date DESC);
+    CREATE INDEX ix_weight_log_user_date_id ON dbo.WEIGHT_LOG(user_id ASC, log_date DESC, weight_log_id DESC)
+        INCLUDE (weight_kg);
 END;
 GO
 
@@ -439,6 +464,9 @@ BEGIN
         user_id INT NOT NULL,
         summary_date DATE NOT NULL,
         total_kcal DECIMAL(9,2) NOT NULL CONSTRAINT df_daily_summary_kcal DEFAULT 0,
+        total_protein_g DECIMAL(8,2) NOT NULL CONSTRAINT df_daily_summary_protein DEFAULT 0,
+        total_carbs_g DECIMAL(8,2) NOT NULL CONSTRAINT df_daily_summary_carbs DEFAULT 0,
+        total_fat_g DECIMAL(8,2) NOT NULL CONSTRAINT df_daily_summary_fat DEFAULT 0,
         target_kcal_snapshot INT NULL,
         adherence_status NVARCHAR(20) NULL,
         is_over_target BIT NOT NULL CONSTRAINT df_daily_summary_over DEFAULT 0,
@@ -457,6 +485,7 @@ BEGIN
         period_type NVARCHAR(10) NOT NULL,
         period_start DATE NOT NULL,
         period_end DATE NOT NULL,
+        avg_kcal DECIMAL(9,2) NULL,
         avg_protein_pct DECIMAL(6,2) NULL,
         avg_carbs_pct DECIMAL(6,2) NULL,
         avg_fat_pct DECIMAL(6,2) NULL,
@@ -466,6 +495,10 @@ BEGIN
         CONSTRAINT ck_progress_dates CHECK (period_end >= period_start)
     );
 END;
+GO
+
+IF OBJECT_ID(N'dbo.PROGRESS_SUMMARY', N'U') IS NOT NULL AND COL_LENGTH(N'dbo.PROGRESS_SUMMARY', N'avg_kcal') IS NULL
+    ALTER TABLE dbo.PROGRESS_SUMMARY ADD avg_kcal DECIMAL(9,2) NULL;
 GO
 
 IF OBJECT_ID(N'dbo.USER_STREAK', N'U') IS NULL

@@ -1,4 +1,4 @@
-const configuredBaseUrl = import.meta.env.VITE_API_BASE_URL || 'https://localhost:7001/api';
+const configuredBaseUrl = import.meta.env?.VITE_API_BASE_URL || 'https://localhost:7001/api';
 export const API_BASE_URL = configuredBaseUrl.replace(/\/+$/, '');
 
 const TOKEN_KEY = 'optipath.accessToken';
@@ -84,16 +84,22 @@ async function request(path, options = {}) {
     });
   } catch (error) {
     if (error?.name === 'AbortError') throw error;
-    throw new Error('Cannot reach the OptiPath API. Check that the backend is running and the API URL is correct.');
+    throw new Error('Cannot reach the OptiPath API. Check that the backend is running and the API URL is correct.', { cause: error });
   }
 
   if (!response.ok) {
-    let detail = null;
+    if (auth && response.status === 401) {
+      authStorage.clear();
+      window.dispatchEvent(new CustomEvent('optipath:unauthorized'));
+    }
+    let detail;
     const contentType = response.headers.get('content-type') || '';
     try {
       if (contentType.includes('application/json')) detail = await response.json();
       else detail = { detail: await response.text() };
-    } catch { detail = null; }
+    } catch {
+      // Fall back to the HTTP status when the response body is not readable.
+    }
     const validationMessage = detail?.errors && typeof detail.errors === 'object'
       ? Object.entries(detail.errors)
         .flatMap(([field, messages]) => (Array.isArray(messages) ? messages : [messages])
@@ -198,6 +204,11 @@ export const api = {
   nutrition: {
     searchFoods: (query, { signal } = {}) => request(`/nutrition/foods/search?q=${encodeURIComponent(query)}`, { signal }),
     lookupBarcode: (barcode, { signal } = {}) => request(`/nutrition/barcodes/${encodeURIComponent(barcode)}`, { signal }),
+    // RapidAPI food-nutrition-information proxy — key stays on the backend
+    searchRapidFoods: (query, pageSize = 8, { signal } = {}) =>
+      request('/nutrition/foods/search-rapid', { method: 'POST', json: { query, pageSize }, signal }),
+    getRapidFoodDetail: (fdcId, { signal } = {}) =>
+      request(`/nutrition/foods/rapid/${encodeURIComponent(fdcId)}`, { signal }),
   },
 
   activity: {
@@ -211,8 +222,9 @@ export const api = {
   },
 
   notifications: {
-    list: () => request('/notifications'),
+    list: (timeZone) => request(`/notifications${timeZone ? `?timeZone=${encodeURIComponent(timeZone)}` : ''}`),
     markRead: (id) => request(`/notifications/${encodeURIComponent(id)}/read`, { method: 'PATCH', body: {} }),
+    dismiss: (id) => request(`/notifications/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   },
 
   preferences: {
@@ -221,7 +233,7 @@ export const api = {
   },
 
   progress: {
-    get: (range = 'week') => request(`/progress?range=${encodeURIComponent(range)}`),
+    get: (range = 'week', timeZone) => request(`/progress?range=${encodeURIComponent(range)}${timeZone ? `&timeZone=${encodeURIComponent(timeZone)}` : ''}`),
   },
 
   feedback: {

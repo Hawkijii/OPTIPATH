@@ -32,8 +32,10 @@ Press `Win + R`, enter `services.msc`, and confirm the SQL Server Database Engin
 
 Open VS Code's MSSQL query window or SSMS and connect using Windows Authentication. Execute SQL scripts in the SQL editor, **not CMD**.
 
-- New/fresh local database: execute `database/00-create-database.sql`, then `database/01-verify-database.sql`.
-- Existing older OptiPath database with 24 tables: execute only `database/03-email-verification-migration.sql`, then `database/01-verify-database.sql`.
+- New/fresh local database: execute `database/00-create-database.sql`, then `database/01-verify-database.sql`. Optionally run `database/01-food-catalogue-seed.sql` to add the curated catalogue; it preserves existing foods.
+- Existing older OptiPath database with 24 tables: first execute `database/03-email-verification-migration.sql` to add email verification support, then apply the current-schema migrations below before running the updated API.
+- Existing database with the current application tables: execute `database/04-meal-schema-migration.sql` and `database/06-application-schema-migration.sql`, then `database/01-verify-database.sql`. These add missing API columns safely and preserve existing records.
+- Before running the notification updates against an existing database, execute `database/05-notification-events-migration.sql`, then `database/01-verify-database.sql`. It adds idempotency support and allows water reminders without replacing existing rows.
 
 Do not run a reset against a database that already contains data. Expected current schema: 25 application tables and 26 foreign keys. For SQL Express, note the instance name (usually `localhost\SQLEXPRESS`) for the connection string below.
 

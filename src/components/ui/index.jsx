@@ -10,3 +10,5 @@ export { BookIcon } from './BookIcon.jsx';
 export { Toggle } from './Toggle.jsx';
 export { TagSmall } from './TagSmall.jsx';
 export { Avatar } from './Avatar.jsx';
+export { NavGlyph } from './NavGlyph.jsx';
+export { AllergyPicker } from './AllergyPicker.jsx';

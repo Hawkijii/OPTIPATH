@@ -53,3 +53,27 @@ FROM INFORMATION_SCHEMA.COLUMNS
 WHERE TABLE_SCHEMA = N'dbo' AND TABLE_NAME = N'EMAIL_VERIFICATION_CODE'
 ORDER BY ORDINAL_POSITION;
 GO
+
+-- Notification event idempotency and optional water-reminder support.
+SELECT COLUMN_NAME, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, IS_NULLABLE
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_SCHEMA = N'dbo' AND TABLE_NAME = N'NOTIFICATION' AND COLUMN_NAME = N'event_key';
+SELECT name, is_unique, filter_definition
+FROM sys.indexes
+WHERE object_id = OBJECT_ID(N'dbo.NOTIFICATION') AND name = N'uq_notification_user_event_key';
+SELECT name, definition
+FROM sys.check_constraints
+WHERE parent_object_id = OBJECT_ID(N'dbo.REMINDER') AND name = N'ck_reminder_category';
+GO
+
+-- Columns required by the current food, exercise, and daily summary models.
+SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, NUMERIC_PRECISION, NUMERIC_SCALE, IS_NULLABLE
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_SCHEMA = N'dbo'
+  AND (
+      (TABLE_NAME = N'FOOD' AND COLUMN_NAME IN (N'ingredients', N'common_allergens'))
+      OR (TABLE_NAME = N'EXERCISE_LOG' AND COLUMN_NAME = N'notes')
+      OR (TABLE_NAME = N'DAILY_SUMMARY' AND COLUMN_NAME IN (N'total_protein_g', N'total_carbs_g', N'total_fat_g'))
+  )
+ORDER BY TABLE_NAME, COLUMN_NAME;
+GO
