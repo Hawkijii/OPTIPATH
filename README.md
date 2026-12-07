@@ -20,7 +20,7 @@ OptiPath is a user-focused nutrition tracking application built with React + Vit
 ## First-time local setup (Windows CMD)
 
 1. Install the requirements above.
-2. Create the database by running `database/00-create-database.sql` against your local SQL Server instance.
+2. Create the database by running `database/00-create-database.sql` against your local SQL Server instance. The base schema includes the nutrition metadata columns required by the API.
 3. Run `database/01-verify-database.sql` and confirm 25 application tables and 26 foreign keys.
 4. Copy `.env.example` to `.env.local` in the repository root. Keep the default API URL unless your API port is different.
 5. Configure backend secrets from the `backend/OptiPath.Api` folder using `dotnet user-secrets` (see `docs/START-HERE-CLASSMATE-LAPTOP.md`).
@@ -31,9 +31,15 @@ OptiPath is a user-focused nutrition tracking application built with React + Vit
 10. In a second CMD window, run `npm run dev` from the repository root.
 11. Open `http://localhost:5173`. Vite uses a strict port so it will not silently switch to a URL blocked by the API CORS configuration.
 
+To load the curated food catalogue after creating the database, run `database/01-food-catalogue-seed.sql`. It inserts the catalogue only when PhilFCT rows are absent and does not delete existing foods.
+
 ### Existing OptiPath database
 
 If the database already exists from an earlier version, do **not** run a destructive reset. Execute `database/03-email-verification-migration.sql` once. It adds the email-verification-code table and marks accounts that existed before email verification as verified, so current users are not locked out. New registrations will require email verification.
+
+For an existing database with the current application tables, execute `database/04-meal-schema-migration.sql` and `database/06-application-schema-migration.sql`. These safely add missing columns required by the current API, preserve existing rows, and can be rerun. Then run `database/01-verify-database.sql`.
+
+Apply `database/05-notification-events-migration.sql` to an existing database before running the updated API. It adds a nullable notification event key with a filtered unique index and enables water reminder preferences without deleting existing notification or reminder data. Then run `database/01-verify-database.sql`.
 
 ## Daily start after initial setup
 

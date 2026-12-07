@@ -7,13 +7,18 @@ dist/
 .env
 .env.*
 !.env.example
+scripts/seed.env
 
 # .NET build output and local user files
 **/bin/
 **/obj/
+**/TestResults/
+**/artifacts/
 **/*.user
 **/*.suo
 **/appsettings.*.local.json
+**/appsettings.Development.json
+**/secrets.json
 
 # Editors / OS
 .vscode/

@@ -66,6 +66,7 @@ public sealed class Notification
     public int NotificationId { get; set; } public int UserId { get; set; }
     public string NotificationType { get; set; } = "Alert"; public string Title { get; set; } = ""; public string Message { get; set; } = "";
     public DateTime SentAt { get; set; } = DateTime.UtcNow; public bool IsRead { get; set; } public DateTime? ReadAt { get; set; }
+    public string? EventKey { get; set; }
 }
 
 public sealed class EmailVerificationCode
@@ -95,6 +96,10 @@ public sealed class Food
     public int FoodId { get; set; } public string FoodName { get; set; } = ""; public string? FoodCategory { get; set; }
     public decimal ServingWeightG { get; set; } public decimal CaloriesKcal { get; set; } public decimal ProteinG { get; set; } public decimal CarbsG { get; set; } public decimal FatG { get; set; }
     public string DataSource { get; set; } = "Manual"; public string? ExternalFoodId { get; set; } public string? Barcode { get; set; } public string? Brand { get; set; }
+    /// <summary>Raw ingredient list string (e.g. from USDA or PhilFCT). Used for ingredient-level allergy matching.</summary>
+    public string? Ingredients { get; set; }
+    /// <summary>Comma-separated confirmed allergens for this food (e.g. "Eggs, Milk / Dairy"). Populated for PhilFCT rows.</summary>
+    public string? CommonAllergens { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow; public DateTime? UpdatedAt { get; set; }
 }
 
@@ -110,6 +115,7 @@ public sealed class MealLog
     public int MealId { get; set; } public int UserId { get; set; } public int? ScanId { get; set; }
     public DateOnly MealDate { get; set; } public string MealType { get; set; } = "Lunch";
     public decimal TotalKcal { get; set; } public decimal TotalProteinG { get; set; } public decimal TotalCarbsG { get; set; } public decimal TotalFatG { get; set; }
+    public string? Notes { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow; public DateTime? UpdatedAt { get; set; }
     public ICollection<MealItem> Items { get; set; } = new List<MealItem>();
 }
@@ -124,7 +130,7 @@ public sealed class MealItem
 }
 
 public sealed class ScanDetectedFood { public int DetectedId { get; set; } public int ScanId { get; set; } public int FoodId { get; set; } public decimal EstimatedWeightG { get; set; } public decimal Quantity { get; set; } = 1; }
-public sealed class ExerciseLog { public int ExerciseId { get; set; } public int UserId { get; set; } public DateOnly LogDate { get; set; } public int ExerciseTypeId { get; set; } public int DurationMin { get; set; } public int? EstimatedKcal { get; set; } public string Status { get; set; } = "Completed"; }
+public sealed class ExerciseLog { public int ExerciseId { get; set; } public int UserId { get; set; } public DateOnly LogDate { get; set; } public int ExerciseTypeId { get; set; } public int DurationMin { get; set; } public int? EstimatedKcal { get; set; } public string Status { get; set; } = "Completed"; public string? Notes { get; set; } }
 
 public sealed class DailyLifestyleLog
 {
@@ -136,6 +142,6 @@ public sealed class DailyLifestyleLog
 }
 
 public sealed class WeightLog { public int WeightLogId { get; set; } public int UserId { get; set; } public DateOnly LogDate { get; set; } public decimal WeightKg { get; set; } }
-public sealed class DailySummary { public int SummaryId { get; set; } public int UserId { get; set; } public DateOnly SummaryDate { get; set; } public decimal TotalKcal { get; set; } public int? TargetKcalSnapshot { get; set; } public string? AdherenceStatus { get; set; } public bool IsOverTarget { get; set; } }
-public sealed class ProgressSummary { public int ProgressId { get; set; } public int UserId { get; set; } public string PeriodType { get; set; } = "Week"; public DateOnly PeriodStart { get; set; } public DateOnly PeriodEnd { get; set; } public decimal? AvgProteinPct { get; set; } public decimal? AvgCarbsPct { get; set; } public decimal? AvgFatPct { get; set; } }
+public sealed class DailySummary { public int SummaryId { get; set; } public int UserId { get; set; } public DateOnly SummaryDate { get; set; } public decimal TotalKcal { get; set; } public decimal TotalProteinG { get; set; } public decimal TotalCarbsG { get; set; } public decimal TotalFatG { get; set; } public int? TargetKcalSnapshot { get; set; } public string? AdherenceStatus { get; set; } public bool IsOverTarget { get; set; } }
+public sealed class ProgressSummary { public int ProgressId { get; set; } public int UserId { get; set; } public string PeriodType { get; set; } = "Week"; public DateOnly PeriodStart { get; set; } public DateOnly PeriodEnd { get; set; } public decimal? AvgKcal { get; set; } public decimal? AvgProteinPct { get; set; } public decimal? AvgCarbsPct { get; set; } public decimal? AvgFatPct { get; set; } }
 public sealed class UserStreak { public int StreakId { get; set; } public int UserId { get; set; } public int CurrentStreakDays { get; set; } public int LongestStreakDays { get; set; } public DateOnly? LastStreakDate { get; set; } public DateTime UpdatedAt { get; set; } = DateTime.UtcNow; }

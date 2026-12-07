@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { number } from '../../utils/formatters';
 
 const RANGES = [
@@ -6,6 +7,7 @@ const RANGES = [
   { label: 'Month', value: 'month' },
   { label: '3 Months', value: '3months' },
 ];
+const EMPTY_WEIGHT_TREND = [];
 
 function linePoints(rows = []) {
   const validRows = rows.filter((row) => Number(row.weightKg ?? row.weight ?? 0) > 0);
@@ -21,22 +23,54 @@ function linePoints(rows = []) {
   }).join(' ');
 }
 
-export function ProgressScreen({ goals, progressData, onLoadProgress }) {
+function ExerciseProgress({ data, rangeLabel }) {
+  if (!data) return <section className="progress-card exercise-progress-card"><div className="card-section-title"><b>Exercise Progress</b><span>{rangeLabel}</span></div><p className="empty-meal">Exercise history for this period will appear here once it is available.</p></section>;
+  const total = Number(data.totalMinutes ?? data.durationMinutes ?? 0);
+  const sessions = Number(data.sessions ?? data.workoutSessions ?? 0);
+  const goalMinutes = Number(data.goalMinutes ?? 0);
+  const goalPct = goalMinutes > 0 ? Math.round((total / goalMinutes) * 100) : null;
+  const daily = Array.isArray(data.daily) ? data.daily : [];
+  const maxDaily = Math.max(1, ...daily.map((d) => Number(d.minutes || 0)));
+  const breakdown = Array.isArray(data.breakdown) ? data.breakdown : [];
+  const breakdownTotal = breakdown.reduce((sum, row) => sum + Number(row.minutes || 0), 0);
+  const palette = ['green', 'blue', 'orange'];
+  return <>
+    <div className="exercise-progress-head"><h2>Exercise Progress</h2><small>{rangeLabel}</small></div>
+    <section className="progress-card exercise-kpis"><div><small>Exercise duration</small><strong>{number(total)} min</strong></div><div><small>Workout sessions</small><strong>{number(sessions)}</strong></div></section>
+    {goalPct !== null && <section className="progress-card"><div className="card-section-title"><b>Weekly exercise goal</b><span>{goalPct}%</span></div><p className="muted-small">{number(total)} / {number(goalMinutes)} min</p><i className="goal-track"><u style={{ width: `${Math.min(100, goalPct)}%` }}/></i></section>}
+    {daily.length > 0 && <section className="progress-card"><div className="card-section-title"><b>Workout Activity</b></div><p className="muted-small">Exercise duration · min</p><div className="workout-bars">{daily.map((d, i) => <div key={`${d.label}-${i}`}><small>{number(d.minutes || 0)}</small><i style={{ height: `${Math.max(3, (Number(d.minutes || 0) / maxDaily) * 100)}%` }}/><small>{d.label}</small></div>)}</div></section>}
+    {breakdown.length > 0 && <section className="progress-card"><div className="card-section-title"><b>Exercise Type Breakdown</b></div><p className="muted-small">Duration by activity type</p><div className="type-breakdown">{breakdown.map((row, i) => { const pct = breakdownTotal > 0 ? Math.round((Number(row.minutes || 0) / breakdownTotal) * 100) : 0; return <div key={row.type}><div><span><i className={palette[i % 3]}/>{row.type}</span><small>{number(row.minutes || 0)} min · {pct}%</small></div><i className={`type-track ${palette[i % 3]}`}><u style={{ width: `${pct}%` }}/></i></div>; })}</div></section>}
+  </>;
+}
+
+function WeightUpdateCard({ weight, onUpdate }) {
+  return <section className="progress-card weight-update-card" aria-labelledby="weight-update-title"><div><b id="weight-update-title">Weight check-in (optional)</b>
+    <p>{weight ? `Current weight on file: ${weight} kg.` : 'No weight on file yet.'} Weigh in whenever it suits you; there is no daily requirement.</p>
+    <small>Updating your weight in your profile adds a point to the Weight Trend chart. A separate daily weight log is not available yet.</small></div>
+    <button type="button" className="secondary-full" onClick={onUpdate}>Update weight</button></section>;
+}
+
+export function ProgressScreen({ goals, progressData, onLoadProgress, onBack, profile, onUpdateWeight }) {
   const [range, setRange] = useState('week');
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setError('');
-    Promise.resolve(onLoadProgress?.(range))
+    Promise.resolve()
+      .then(() => onLoadProgress?.(range))
       .catch((err) => { if (active) setError(err?.message || 'Progress data could not be loaded.'); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [range, onLoadProgress]);
+  function changeRange(value) {
+    if (value === range) return;
+    setLoading(true);
+    setError('');
+    setRange(value);
+  }
 
-  const weightTrend = progressData?.weightTrend ?? [];
+  const weightTrend = progressData?.weightTrend ?? EMPTY_WEIGHT_TREND;
   const adherence = progressData?.calorieAdherence ?? [];
   const macros = progressData?.averageMacros ?? null;
   const validWeightRows = weightTrend.filter((row) => Number(row.weightKg ?? row.weight ?? 0) > 0);
@@ -46,8 +80,8 @@ export function ProgressScreen({ goals, progressData, onLoadProgress }) {
   const macroPercent = (actual, target) => target > 0 ? Math.min(100, Math.round((Number(actual || 0) / Number(target)) * 100)) : 0;
 
   return <div className="main-screen progress-screen">
-    <div className="screen-title centered-title">Progress</div>
-    <div className="range-tabs">{RANGES.map((item) => <button key={item.value} className={range === item.value ? 'active' : ''} onClick={() => setRange(item.value)}>{item.label}</button>)}</div>
+    <header className="diary-head"><button type="button" className="back-button" onClick={onBack} aria-label="Go back"><ArrowLeft size={18}/></button><strong>Progress</strong><span/></header>
+    <div className="range-tabs">{RANGES.map((item) => <button key={item.value} className={range === item.value ? 'active' : ''} onClick={() => changeRange(item.value)}>{item.label}</button>)}</div>
     {error && <p className="food-search-message" role="alert">{error}</p>}
     {loading && <p className="muted-small" role="status">Loading your progress…</p>}
 
@@ -77,6 +111,7 @@ export function ProgressScreen({ goals, progressData, onLoadProgress }) {
       <p className="muted-small">Average daily intake from your saved diary.</p>
       {macros ? <div className="macro-donuts"><div><i className="donut protein"><b>{macroPercent(macros.proteinGrams, goals.protein)}%</b></i><small>Protein</small></div><div><i className="donut carbs"><b>{macroPercent(macros.carbohydrateGrams ?? macros.carbsGrams, goals.carbs)}%</b></i><small>Carbs</small></div><div><i className="donut fats"><b>{macroPercent(macros.fatGrams, goals.fat)}%</b></i><small>Fat</small></div></div> : <p className="empty-meal">Macro averages will appear after meals are recorded.</p>}
     </section>
-    {Number(progressData?.streakDays) > 0 && <div className="streak-card"><span>🔥</span><div><b>{progressData.streakDays}-Day Streak</b><small>Based on days with saved diary entries.</small></div></div>}
+    {onUpdateWeight && <WeightUpdateCard weight={profile?.weight} onUpdate={onUpdateWeight}/>}
+    <ExerciseProgress data={progressData?.exerciseProgress} rangeLabel={rangeLabel}/>
   </div>;
 }

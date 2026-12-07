@@ -107,6 +107,9 @@ public static class ApiSupport
         var row = await db.DailySummaries.SingleOrDefaultAsync(x => x.UserId == userId && x.SummaryDate == date, ct);
         if (row is null) { row = new DailySummary { UserId = userId, SummaryDate = date }; db.DailySummaries.Add(row); }
         row.TotalKcal = kcal;
+        row.TotalProteinG = totals?.Protein ?? 0m;
+        row.TotalCarbsG = totals?.Carbs ?? 0m;
+        row.TotalFatG = totals?.Fat ?? 0m;
         row.TargetKcalSnapshot = target?.DailyCalorieTargetKcal;
         row.IsOverTarget = target is not null && target.DailyCalorieTargetKcal > 0 && kcal > target.DailyCalorieTargetKcal;
         row.AdherenceStatus = target is null || target.DailyCalorieTargetKcal <= 0 ? null : row.IsOverTarget ? "Above target" : "On target";

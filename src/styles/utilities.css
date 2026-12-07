@@ -2,15 +2,15 @@
 
 .scan-error-box>span{width:42px;height:42px;border-radius:50%;background:#e8f7ef;color:#3d9c65;display:grid;place-items:center;font-weight:800;font-size:20px}
 
-.scan-error-box h2{font-size:12px;margin:0}
+.scan-error-box h2{font-size:14px;margin:0}
 
-.scan-error-box p{font-size:8px;color:#89968f;line-height:1.5;margin:0}
+.scan-error-box p{font-size:12px;color:#89968f;line-height:1.5;margin:0}
 
-.settings-card>p{font-size:8px;color:#849188;line-height:1.45;margin:0}
+.settings-card>p{font-size:12px;color:#849188;line-height:1.45;margin:0}
 
 .secondary-full.saved-home{height:40px}
 
-.toast-message{position:absolute;bottom:76px;left:17px;right:17px;z-index:10;min-height:38px;padding:9px 11px;background:#263a2e;color:#fff;border-radius:10px;box-shadow:0 7px 20px rgba(0,0,0,.15);font-size:9px;display:flex;align-items:center;gap:7px}
+.toast-message{position:absolute;bottom:76px;left:17px;right:17px;z-index:10;min-height:38px;padding:9px 11px;background:#263a2e;color:#fff;border-radius:10px;box-shadow:0 7px 20px rgba(0,0,0,.15);font-size:12px;display:flex;align-items:center;gap:7px}
 
 .toast-message svg{color:#77d4a2;flex:0 0 auto}
 
@@ -60,31 +60,41 @@
 
 .app-error-fallback h1{font-size:18px;margin:8px 0 0}
 
-.app-error-fallback p{max-width:290px;color:#7d8b82;font-size:12px;line-height:1.6}
+.app-error-fallback p{max-width:290px;color:#7d8b82;font-size:14px;line-height:1.6}
 
 .app-error-fallback button{min-height:42px;padding:0 22px;border:0;border-radius:22px;background:#08b982;color:#fff;font-weight:700}
 
-.food-search-message{margin:-5px 0 0;color:#7b8a80;font-size:9px;line-height:1.45}
+.food-search-message{margin:-5px 0 0;color:#7b8a80;font-size:12px;line-height:1.45}
 
 .food-search button.listening{background:#e8f7ef;color:#079e70;box-shadow:0 0 0 3px rgba(8,185,130,.12)}
 
+/* Search result — allergen warning banner */
+.result-allergen-warn{display:flex;align-items:flex-start;gap:5px;margin-top:5px;padding:6px 9px;border-radius:8px;background:#fff4e5;border:1.5px solid #e0912b;color:#6b3a00;font-size:12px;font-weight:600;line-height:1.4;text-align:left;width:100%}
+.result-allergen-warn svg{flex:0 0 auto;margin-top:1px;color:#c47600}
+.result-allergen-warn span{flex:1}
+/* Align the kcal + plus-button to the top when a warning banner is present */
+.food-results button.has-allergen{border-color:#e0912b;background:#fffaf4;align-items:flex-start}
+.food-results button.has-allergen:hover{background:#fff3e0}
+/* Keep the right-side controls vertically centred on the food name line, not the full button height */
+.food-results button.has-allergen>strong,.food-results button.has-allergen>svg{margin-top:3px}
 
 
 
 
 
 
-.manual-custom-toggle{align-self:flex-start;border:0;background:transparent;color:#328d54;font-size:10px;font-weight:700;padding:3px 0;text-align:left}
+
+.manual-custom-toggle{align-self:flex-start;border:0;background:transparent;color:#328d54;font-size:13px;font-weight:700;padding:3px 0;text-align:left}
 
 .custom-food-form{display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px;box-shadow:var(--shadow)}
 
 .custom-food-title{display:flex;flex-direction:column;gap:3px}
 
-.custom-food-title b{font-size:11px;color:var(--ink)}
+.custom-food-title b{font-size:13px;color:var(--ink)}
 
-.custom-food-title small{font-size:9px;color:var(--muted)}
+.custom-food-title small{font-size:12px;color:var(--muted)}
 
-.custom-food-form .field input{min-height:37px;width:100%;border:1px solid #e6ebe7;border-radius:9px;padding:8px 9px;color:#33473b;background:#fff;font-size:10px}
+.custom-food-form .field input{min-height:37px;width:100%;border:1px solid #e6ebe7;border-radius:9px;padding:8px 9px;color:#33473b;background:#fff;font-size:13px}
 
 .custom-food-macros{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 
@@ -92,28 +102,3 @@
 
 .custom-food-actions .secondary-full{height:42px}
 
-.session-warning {
-  position: relative;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 14px;
-  color: #6f4b00;
-  background: #fff4d6;
-  border-bottom: 1px solid #f1d58b;
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.session-warning button {
-  flex: 0 0 auto;
-  border: 0;
-  padding: 5px 8px;
-  border-radius: 8px;
-  background: #f6e5b5;
-  color: #5b3d00;
-  font: inherit;
-  font-weight: 700;
-}

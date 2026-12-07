@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OptiPath.Api.Data;
@@ -13,8 +14,10 @@ public static class ScanEndpoints
     {
         var scans = api.MapGroup("/meals").RequireAuthorization().WithTags("Meal scanning");
         scans.MapPost("/scan", async (IFormFile? image, [FromForm] string? source, [FromForm] bool aiConsent,
-            ClaimsPrincipal principal, AppDbContext db, AiFoodScanner scanner, CancellationToken ct) =>
+            ClaimsPrincipal principal, AppDbContext db, AiFoodScanner scanner,
+            ILoggerFactory loggerFactory, CancellationToken ct) =>
         {
+            var logger = loggerFactory.CreateLogger("OptiPath.MealScan");
             if (!aiConsent)
                 return Results.BadRequest(new { message = "Consent is required before sending a meal photo for AI food analysis." });
             if (image is null || image.Length == 0)
@@ -51,23 +54,62 @@ public static class ScanEndpoints
             db.MealScans.Add(scan);
             await db.SaveChangesAsync(ct);
 
+            IReadOnlyList<ScannedFoodResult> detections;
             try
             {
                 await using var stream = image.OpenReadStream();
-                var detections = await scanner.AnalyzeAsync(stream, mime, ct);
-                if (detections.Count == 0)
-                {
-                    scan.ScanStatus = "Failed";
-                    scan.ErrorMessage = "No foods were identified.";
-                    await db.SaveChangesAsync(ct);
-                    return Results.Ok(new
-                    {
-                        scanId = scan.ScanId,
-                        items = Array.Empty<object>(),
-                        message = "No clear food was identified. Try another image or add food manually."
-                    });
-                }
+                detections = await scanner.AnalyzeAsync(stream, mime, ct);
+            }
+            catch (HttpRequestException ex)
+            {
+                logger.LogWarning(ex, "AI food-analysis provider failed for scan {ScanId}.", scan.ScanId);
+                scan.ScanStatus = "Failed";
+                scan.ErrorMessage = "AI food-analysis request failed.";
+                await db.SaveChangesAsync(ct);
+                var status = ex.StatusCode == System.Net.HttpStatusCode.TooManyRequests
+                    ? StatusCodes.Status429TooManyRequests
+                    : StatusCodes.Status502BadGateway;
+                return Results.Problem(
+                    "OptiPath AI could not complete this scan. Your meal was not saved. Try again later or add food manually.",
+                    statusCode: status,
+                    title: "Meal scanner unavailable");
+            }
+            catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
+            {
+                logger.LogWarning(ex, "AI food-analysis provider timed out for scan {ScanId}.", scan.ScanId);
+                scan.ScanStatus = "Failed";
+                scan.ErrorMessage = "AI food-analysis request timed out.";
+                await db.SaveChangesAsync(ct);
+                return Results.Problem(
+                    "Meal scanning timed out. Try again or add food manually.",
+                    statusCode: StatusCodes.Status504GatewayTimeout,
+                    title: "Meal scan timed out");
+            }
+            catch (JsonException ex)
+            {
+                logger.LogWarning(ex, "AI food-analysis provider returned invalid JSON for scan {ScanId}.", scan.ScanId);
+                scan.ScanStatus = "Failed";
+                scan.ErrorMessage = "AI food-analysis response was invalid.";
+                await db.SaveChangesAsync(ct);
+                return Results.Problem(
+                    "The meal scanner returned an invalid response. Try again later or add food manually.",
+                    statusCode: StatusCodes.Status502BadGateway,
+                    title: "Meal scanner unavailable");
+            }
 
+            if (detections.Count == 0)
+            {
+                scan.ScanStatus = "Failed";
+                scan.ErrorMessage = "No foods were identified.";
+                await db.SaveChangesAsync(ct);
+                return Results.Problem(
+                    "No clear food was identified. Try another image or add food manually.",
+                    statusCode: StatusCodes.Status422UnprocessableEntity,
+                    title: "No food detected");
+            }
+
+            try
+            {
                 var output = new List<object>();
                 foreach (var detected in detections)
                 {
@@ -151,7 +193,9 @@ public static class ScanEndpoints
                         protein,
                         carbs,
                         fat,
-                        source = nutritionSource
+                        source = nutritionSource,
+                        ingredients   = foodRecord.Ingredients,
+                        commonAllergens = foodRecord.CommonAllergens
                     });
                 }
 
@@ -166,38 +210,10 @@ public static class ScanEndpoints
                     disclaimer = "Food recognition and portion sizes are estimates. PhilFCT values are used only when an exact verified food match exists. Review each food and serving before saving."
                 });
             }
-            catch (HttpRequestException ex)
+            catch (Exception ex)
             {
-                scan.ScanStatus = "Failed";
-                scan.ErrorMessage = "AI food-analysis request failed.";
-                await db.SaveChangesAsync(ct);
-                var status = ex.StatusCode == System.Net.HttpStatusCode.TooManyRequests
-                    ? StatusCodes.Status429TooManyRequests
-                    : StatusCodes.Status502BadGateway;
-                return Results.Problem(
-                    "OptiPath AI could not complete this scan. Your meal was not saved. Try again later or add food manually.",
-                    statusCode: status,
-                    title: "Meal scanner unavailable");
-            }
-            catch (TaskCanceledException) when (!ct.IsCancellationRequested)
-            {
-                scan.ScanStatus = "Failed";
-                scan.ErrorMessage = "AI food-analysis request timed out.";
-                await db.SaveChangesAsync(ct);
-                return Results.Problem(
-                    "Meal scanning timed out. Try again or add food manually.",
-                    statusCode: StatusCodes.Status504GatewayTimeout,
-                    title: "Meal scan timed out");
-            }
-            catch (Exception)
-            {
-                scan.ScanStatus = "Failed";
-                scan.ErrorMessage = "Meal analysis failed.";
-                await db.SaveChangesAsync(ct);
-                return Results.Problem(
-                    "The meal image could not be analyzed. Try another photo or use manual entry.",
-                    statusCode: StatusCodes.Status502BadGateway,
-                    title: "Meal scan failed");
+                logger.LogError(ex, "Failed while saving scan results for user {UserId}, scan {ScanId}.", userId, scan.ScanId);
+                throw;
             }
         }).DisableAntiforgery().RequireRateLimiting("MealScan");
 

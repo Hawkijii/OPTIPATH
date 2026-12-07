@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sumNutrition, scaleFoodServing, getCalorieStatus, calculateNutritionTargets } from '../src/features/nutrition/mealCalculations.js';
+import { sumNutrition, scaleFoodServing, getCalorieStatus, calculateNutritionTargets, removeNutritionItem } from '../src/features/nutrition/mealCalculations.js';
 
 test('sumNutrition totals each macro for diary entries', () => {
   const result = sumNutrition([
@@ -17,6 +17,16 @@ test('scaleFoodServing keeps a base value and multiplies selected servings', () 
   assert.equal(result.protein, 4.1);
   assert.equal(result.carbs, 42.3);
   assert.equal(result.fat, 0.5);
+});
+
+test('removing a scanned food keeps all other items and updates totals', () => {
+  const items = [
+    { id: 'rice', calories: 130, protein: 2.7, carbs: 28.2, fat: 0.3 },
+    { id: 'egg', calories: 78, protein: 6.3, carbs: 0.6, fat: 5.3 },
+  ];
+  const remaining = removeNutritionItem(items, 'rice');
+  assert.deepEqual(remaining, [items[1]]);
+  assert.deepEqual(sumNutrition(remaining), { calories: 78, protein: 6.3, carbs: 0.6, fat: 5.3 });
 });
 
 test('getCalorieStatus reports remaining calories and over-target status', () => {
