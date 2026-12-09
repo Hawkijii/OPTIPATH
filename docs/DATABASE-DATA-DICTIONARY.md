@@ -18,12 +18,12 @@ All tables are in the `dbo` schema. Primary keys are `INT IDENTITY(1,1)` unless 
 | EMAIL_VERIFICATION_CODE | Registration email-confirmation codes | `email_verification_id` PK, `user_id` FK, BCrypt-hashed six-digit code, expiry, attempt count, used state, created time |
 | PASSWORD_RESET_CODE | Email password-recovery sessions | `reset_id` PK, `user_id` FK, BCrypt-hashed verification code, SHA-256-hashed reset token, expiry, attempts, used/verified timestamps |
 | FEEDBACK | User feedback | `feedback_id` PK, `user_id` FK, topic, message, submitted time |
-| DATA_REQUEST | User data export/deletion request | `request_id` PK, `user_id` FK, type, included data/reason, status, requested time |
+| DATA_REQUEST | Legacy user data-request records | `request_id` PK, `user_id` FK, type, included data/reason, status, requested time; not used by the current direct-delete flow |
 | MEAL_SCAN | Food-photo scan session | `scan_id` PK, `user_id` FK, upload/camera source, optional private file path, status, provider, scanned time, error message |
 | MEAL_LOG | One saved meal event | `meal_id` PK, `user_id` FK, optional unique `scan_id` FK, date, meal type, total calories/macros, timestamps |
 | MEAL_ITEM | Foods/portions inside a meal | `meal_item_id` PK, `meal_id` FK, `food_id` FK, quantity, portion grams, food name and nutrient snapshots |
 | SCAN_DETECTED_FOOD | Candidate foods returned by a scan | `detected_id` PK, `scan_id` FK, `food_id` FK, estimated weight, quantity |
-| EXERCISE_LOG | User exercise entry | `exercise_id` PK, `user_id` FK, date, `exercise_type_id` FK, duration, estimated calories, status |
+| EXERCISE_LOG | User exercise entry | `exercise_id` PK, `user_id` FK, date, `exercise_type_id` FK, duration, estimated calories, `intensity_level`, `met_value`, `custom_activity_name`, status |
 | DAILY_LIFESTYLE_LOG | Daily steps/activity/hydration/sleep | `lifestyle_id` PK, `user_id` FK, date, metrics/goals, unique `(user_id, log_date)` |
 | WEIGHT_LOG | Weight history | `weight_log_id` PK, `user_id` FK, date, weight in kg |
 | DAILY_SUMMARY | Daily calorie snapshot | `summary_id` PK, `user_id` FK, date, total calories, target snapshot, adherence/over-target state, unique `(user_id, summary_date)` |

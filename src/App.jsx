@@ -7,6 +7,7 @@ import { sumNutrition } from './features/nutrition/mealCalculations';
 import { localDateKey } from './utils/date';
 import { ScreenRouter } from './pages/ScreenRouter';
 import { mapNotification } from './features/notifications/notificationUtils.js';
+import { ConnectionLoader } from './components/ui/ConnectionLoader.jsx';
 
 const EMPTY_PROFILE = {
   id: '', name: '', email: '', age: '', sex: '', height: '', weight: '', bmi: '',
@@ -17,7 +18,7 @@ const DEFAULT_UNITS = { energy: 'kcal', weight: 'kg', height: 'cm' };
 const DEFAULT_APPEARANCE = { theme: 'Light', text: 'Default', contrast: false, reduced: true };
 const DEFAULT_REMINDERS = { breakfast: false, lunch: false, dinner: false, activity: false, movement: false, calorie: false, hydration: false };
 const DEFAULT_PRIVACY = { showEmailOnProfile: true, includeMetricsInExport: false };
-const EMPTY_WELLNESS = { steps: 0, waterMl: 0, sleepMinutes: 0, movementBreaks: 0 };
+const EMPTY_WELLNESS = { steps: 0, stepGoal: 8000, waterMl: 0, sleepMinutes: 0, movementBreaks: 0, movementBreakGoal: 6 };
 
 function mapProfile(data = {}, identity = {}) {
   const firstName = data.firstName ?? identity.firstName ?? '';
@@ -72,9 +73,13 @@ function mapMeal(entry = {}) {
 function mapActivity(item = {}) {
   return {
     id: String(item.id ?? ''),
-    type: item.type ?? item.activityType ?? 'Activity',
+    activityType: item.type ?? item.activityType ?? 'Activity',
+    customActivityName: item.customActivityName ?? null,
+    type: item.customActivityName || item.type || item.activityType || 'Activity',
     durationMinutes: Number(item.durationMinutes ?? 0),
-    estimatedCalories: Number(item.estimatedCalories ?? 0),
+    estimatedCalories: item.estimatedCalories == null ? null : Number(item.estimatedCalories),
+    intensity: item.intensity ?? null,
+    metValue: item.metValue == null ? null : Number(item.metValue),
     steps: Number(item.steps ?? 0),
     date: item.date ?? '',
     notes: item.notes ?? '',
@@ -93,7 +98,6 @@ export default function App() {
   const [activity, setActivity] = useState([]);
   const [wellness, setWellness] = useState(EMPTY_WELLNESS);
   const [privacy, setPrivacy] = useState(DEFAULT_PRIVACY);
-  const [privacyRequests, setPrivacyRequests] = useState([]);
   const [progressData, setProgressData] = useState(null);
   const [prefs, setPrefs] = useState(DEFAULT_REMINDERS);
   const [units, setUnits] = useState(DEFAULT_UNITS);
@@ -140,7 +144,7 @@ export default function App() {
       setMeals([]);
       setNotifications([]);
       setActivity([]);
-      setWellness(EMPTY_WELLNESS); setPrivacyRequests([]);
+      setWellness(EMPTY_WELLNESS);
       setScreen('login');
       setActiveTab('home');
       setToast('Your session has expired. Please sign in again.');
@@ -160,7 +164,6 @@ export default function App() {
       () => api.preferences.get(),
       () => api.progress.get('week', Intl.DateTimeFormat().resolvedOptions().timeZone),
       () => api.wellness.get(todayKey),
-      () => api.privacy.deletionRequests(),
     ];
     const requests = [];
     for (let index = 0; index < workspaceRequests.length; index += 3) {
@@ -168,7 +171,7 @@ export default function App() {
       requests.push(...batch);
     }
     const warningMessages = [];
-    const [profileResult, goalsResult, mealsResult, notificationsResult, activityResult, preferencesResult, progressResult, wellnessResult, privacyRequestsResult] = requests;
+    const [profileResult, goalsResult, mealsResult, notificationsResult, activityResult, preferencesResult, progressResult, wellnessResult] = requests;
 
     if (profileResult.status === 'fulfilled') setProfile(mapProfile(profileResult.value, identity));
     else { setProfile(mapProfile(identity)); warningMessages.push(`Profile: ${profileResult.reason.message}`); }
@@ -209,8 +212,6 @@ export default function App() {
 
     if (wellnessResult.status === 'fulfilled') setWellness({ ...EMPTY_WELLNESS, ...(wellnessResult.value || {}) });
     else { setWellness(EMPTY_WELLNESS); warningMessages.push(`Daily wellness: ${wellnessResult.reason.message}`); }
-    if (privacyRequestsResult.status === 'fulfilled') setPrivacyRequests(privacyRequestsResult.value || []);
-    else { setPrivacyRequests([]); warningMessages.push(`Privacy requests: ${privacyRequestsResult.reason.message}`); }
 
     setWorkspaceWarnings(warningMessages);
     if (warningMessages.length) setToast('Signed in, but some account data could not be loaded. Check that the backend API is running and review its logs.');
@@ -369,7 +370,7 @@ export default function App() {
     try { await api.auth.logout(); }
     catch (error) { setToast(error.message || 'Signed out locally.'); authStorage.clear(); }
     finally {
-      setProfile(EMPTY_PROFILE); setGoals(EMPTY_GOALS); setMeals([]); setNotifications([]); setActivity([]); setWellness(EMPTY_WELLNESS); setPrivacyRequests([]);
+      setProfile(EMPTY_PROFILE); setGoals(EMPTY_GOALS); setMeals([]); setNotifications([]); setActivity([]); setWellness(EMPTY_WELLNESS);
       setScreen('login'); setActiveTab('home'); setBusy(false); setToast('You have been signed out.');
     }
   }
@@ -612,7 +613,11 @@ export default function App() {
       const result = await api.wellness.update({ date: localDateKey(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, ...payload });
       setWellness({ ...EMPTY_WELLNESS, ...result });
       setToast('Daily activity and wellness updated.');
-    } catch (error) { setToast(error.message || 'Unable to update daily wellness.'); }
+      return true;
+    } catch (error) {
+      setToast(error.message || 'Unable to update daily wellness.');
+      return false;
+    }
   }
 
   async function refreshNotifications() {
@@ -689,24 +694,96 @@ export default function App() {
   }
 
 
-  async function requestDeletion() {
-    const confirmed = window.confirm('Submit a request to delete your OptiPath account data?');
-    if (!confirmed) return;
-    try { await api.privacy.requestDeletion({ reason: 'Member requested account data deletion.' }); setPrivacyRequests(await api.privacy.deletionRequests()); setToast('Your data deletion request has been recorded.'); }
-    catch (error) { setToast(error.message || 'Unable to submit the deletion request.'); }
+  async function deleteAccount(payload) {
+    await api.privacy.deleteAccount(payload);
+
+    // The API has deleted this authenticated account. Clear its browser session and
+    // account-scoped UI state immediately; never try to call the normal logout route.
+    scanAbortRef.current?.abort();
+    scanAbortRef.current = null;
+    if (typeof scanImage === 'string' && scanImage.startsWith('blob:')) {
+      URL.revokeObjectURL(scanImage);
+    }
+    authStorage.clear();
+
+    setProfile(EMPTY_PROFILE);
+    setGoals(EMPTY_GOALS);
+    setMeals([]);
+    setNotifications([]);
+    setNotificationsError('');
+    setActivity([]);
+    setWellness(EMPTY_WELLNESS);
+    setPrivacy(DEFAULT_PRIVACY);
+    setPrefs(DEFAULT_REMINDERS);
+    setUnits(DEFAULT_UNITS);
+    setAppearance(DEFAULT_APPEARANCE);
+    setProgressData(null);
+    setWorkspaceWarnings([]);
+    setScanImage('');
+    setScanFile(null);
+    setPendingScanId(null);
+    setScanError('');
+    setReviewItems([]);
+    setSavedMeal(null);
+    setEditingMeal(null);
+    setPendingRegistration(null);
+    setPasswordResetToken('');
+    setScreen('login');
+    setActiveTab('home');
+    setToast('Your OptiPath account and personal data have been permanently deleted.');
+  }
+
+  async function refreshTodayActivity() {
+    const rows = await api.activity.list(localDateKey());
+    setActivity(rows.map(mapActivity));
   }
 
   async function addActivity(payload) {
     try {
       await api.activity.create({ ...payload, date: localDateKey(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });
       try {
-        const rows = await api.activity.list(localDateKey());
-        setActivity(rows.map(mapActivity));
-        setToast('Activity saved.');
+        await refreshTodayActivity();
+        setToast('Exercise saved.');
       } catch (refreshError) {
-        setToast(`Activity was saved, but the activity list could not refresh: ${refreshError.message}`);
+        setToast(`Exercise was saved, but the list could not refresh: ${refreshError.message}`);
       }
-    } catch (error) { setToast(error.message || 'Unable to save activity.'); }
+      return true;
+    } catch (error) {
+      setToast(error.message || 'Unable to save exercise.');
+      return false;
+    }
+  }
+
+  async function updateActivity(id, payload) {
+    try {
+      await api.activity.update(id, payload);
+      try {
+        await refreshTodayActivity();
+        setToast('Workout updated.');
+      } catch (refreshError) {
+        setToast(`Workout was updated, but the list could not refresh: ${refreshError.message}`);
+      }
+      return true;
+    } catch (error) {
+      setToast(error.message || 'Unable to update workout.');
+      return false;
+    }
+  }
+
+  async function deleteActivity(id) {
+    try {
+      await api.activity.delete(id);
+      try {
+        await refreshTodayActivity();
+        setToast('Workout deleted.');
+      } catch (refreshError) {
+        setToast(`Workout was deleted, but the list could not refresh: ${refreshError.message}`);
+      }
+      return true;
+    } catch (error) {
+      setToast(error.message || 'Unable to delete workout.');
+      return false;
+    }
   }
 
   const isAuth = ['login', 'signup', 'verify-email', 'email-verified', 'forgot-password', 'verify-code', 'reset-password'].includes(screen);
@@ -732,10 +809,10 @@ export default function App() {
     openManual={openManual} saveNewMeal={saveNewMeal} saveScanMeal={saveScanMeal}
     deleteMeal={deleteMeal} updateMeal={updateMeal} markRead={markRead} exportDiary={exportDiary} loadMealsForDate={refreshMeals}
     saveProfile={saveProfile} saveGoals={saveGoals} saveGoalsOnly={saveGoalsOnly} savePreferences={savePreferences}
-    logout={logout} activity={activity} addActivity={addActivity} workspaceWarnings={workspaceWarnings}
+    logout={logout} activity={activity} addActivity={addActivity} updateActivity={updateActivity} deleteActivity={deleteActivity} workspaceWarnings={workspaceWarnings}
     progressData={progressData} loadProgress={loadProgress}
-    submitFeedback={submitFeedback} requestDeletion={requestDeletion}
-    privacy={privacy} setPrivacy={setPrivacy} privacyRequests={privacyRequests} saveAppearance={saveAppearance} savePrivacy={savePrivacy}
+    submitFeedback={submitFeedback} deleteAccount={deleteAccount}
+    privacy={privacy} setPrivacy={setPrivacy} saveAppearance={saveAppearance} savePrivacy={savePrivacy}
     wellness={wellness} onUpdateWellness={updateWellness}
   />;
 
@@ -747,6 +824,6 @@ export default function App() {
   return <AppLayout noBottom={noBottom || isStandaloneWorkspace} showDesktopNav={!isAuth && !isOnboarding} theme={appearance.theme} contrast={appearance.contrast} textSize={appearance.text}
     activeTab={tabForScreen} onNavigate={navigate} isScanning={screen === 'scanning'} toast={toast}
     >
-    {busy && isAuth ? <div className="main-screen auth-loading" aria-live="polite">Connecting securely to OptiPath…</div> : page}
+    {busy && isAuth ? <ConnectionLoader message="Connecting to OptiPath" /> : page}
   </AppLayout>;
 }

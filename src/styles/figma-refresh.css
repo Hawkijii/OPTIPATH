@@ -536,3 +536,167 @@ input::placeholder,textarea::placeholder{color:#5b6b62;opacity:1}
 .profile-section-link{min-height:44px}
 .toggle.on i{transform:translateX(22px)}
 .serving-controls button,.entry-delete,.selected-food button{min-width:44px}
+
+/* ---------- Exercise and daily movement separation ---------- */
+.home-movement-card {
+  grid-area: movement;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 13px 14px;
+  border: 1px solid #e8ece8;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  text-align: left;
+}
+.home-movement-heading { display: flex; flex-direction: column; gap: 2px; }
+.home-movement-heading b { font-size: 13px; }
+.home-movement-heading small { color: var(--muted); font-size: 12px; }
+.home-movement-metrics { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; }
+.home-movement-metric { min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.home-movement-metric > span { display: flex; flex-direction: column; gap: 2px; }
+.home-movement-metric small { color: var(--muted); font-size: 12px; }
+.home-movement-metric b { color: var(--ink); font-size: 14px; font-weight: 800; }
+.home-movement-metric em { color: var(--muted); font-size: 12px; font-style: normal; font-weight: 500; }
+.home-movement-metric > i { display: block; width: 100%; height: 5px; border-radius: 99px; background: #edf1ed; overflow: hidden; }
+.home-movement-metric > i > u { display: block; height: 100%; border-radius: inherit; background: var(--green); text-decoration: none; }
+.home-activity-card { min-width: 0; gap: 12px; }
+.home-activity-copy { min-width: 0; }
+.home-activity-copy small.faint { line-height: 1.35; }
+.burn-ring { border-color: #398d58; }
+.burn-ring small { max-width: 52px; text-align: center; line-height: 1.05; }
+.home-activity-list { min-width: 0; }
+.home-activity-list button > span:last-child { min-width: 0; }
+.home-activity-list small { display: block; overflow-wrap: anywhere; }
+.activity-estimate-hint,
+.exercise-estimate-hint { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.add-exercise-button.compact { min-height: 40px; height: 40px; padding: 0 11px; white-space: nowrap; }
+
+/* ---------- Branded connection loader ---------- */
+.connection-loader {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  width: 100%;
+  padding: 24px;
+  background: var(--screen, #f7f9f7);
+}
+.connection-loader-card {
+  width: min(100%, 360px);
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  padding: 30px 22px;
+  border: 1px solid #e7eee8;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(39, 73, 50, .07);
+  text-align: center;
+}
+.connection-loader-card .logo-lockup { gap: 6px; }
+.connection-loader-card .logo-image { width: 64px; height: 64px; object-fit: contain; }
+.connection-loader-card .logo-word { font-size: 18px; letter-spacing: .5px; }
+.connection-loader-card .logo-subtitle { color: #586960; font-size: 12px; }
+.connection-loader-spinner {
+  width: 27px;
+  height: 27px;
+  border: 3px solid #dcebe0;
+  border-top-color: var(--green);
+  border-radius: 50%;
+  animation: optipath-connect-spin .85s linear infinite;
+}
+.connection-loader-card p { margin: 0; color: #1f3128; font-size: 15px; font-weight: 750; }
+.connection-loader-card > small { color: #586960; font-size: 12px; }
+@keyframes optipath-connect-spin { to { transform: rotate(360deg); } }
+
+/* ---------- Scanner image and analysis action: no crop, no clipped CTA ---------- */
+.scanner-screen { min-width: 0; max-width: 820px; }
+.scanner-frame { width: 100%; min-width: 0; box-sizing: border-box; }
+.scanner-frame.has-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: auto;
+  min-height: 220px;
+  max-height: none;
+  padding: 8px;
+  overflow: hidden;
+}
+.scanner-frame.has-image img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(52svh, 500px);
+  object-fit: contain;
+  flex: 0 1 auto;
+}
+.scan-privacy-notice,
+.scan-privacy-notice label,
+.scan-privacy-notice label span { min-width: 0; }
+.scan-privacy-notice label span { overflow-wrap: anywhere; }
+.scan-action-row { width: 100%; max-width: 460px; margin: 0 auto; min-width: 0; }
+.scan-action-row .primary-button { width: 100%; min-width: 0; white-space: normal; }
+.result-photo { width: 100%; min-width: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 8px; box-sizing: border-box; }
+.result-photo img { display: block; width: auto; max-width: 100%; height: auto; max-height: min(46svh, 360px); object-fit: contain; }
+
+.dark-mode .home-movement-card,
+.dark-mode .connection-loader-card { background: #223128; color: #edf4ef; border-color: #34483a; }
+.dark-mode .home-movement-heading b,
+.dark-mode .home-movement-metric b,
+.dark-mode .connection-loader-card p { color: #edf4ef; }
+.dark-mode .home-movement-heading small,
+.dark-mode .home-movement-metric small,
+.dark-mode .home-movement-metric em,
+.dark-mode .connection-loader-card > small { color: #b3c1b8; }
+
+@media (min-width: 1151px) {
+  .home-main { grid-template-areas: "head head" "greeting greeting" "calories activity-title" "macros activity" "actions movement" "alert list"; }
+  .home-main > .home-movement-card { align-self: start; }
+  .home-main > .daily-alert-card { align-self: start; }
+}
+@media (min-width: 900px) and (max-width: 1150px) {
+  .home-main { grid-template-columns: minmax(0,1fr); grid-template-areas: "head" "greeting" "calories" "macros" "actions" "activity-title" "activity" "movement" "list" "alert"; }
+}
+@media (max-width: 520px) {
+  .home-movement-metrics { gap: 9px; }
+  .home-movement-card { padding: 11px; }
+  .scanner-frame.has-image { min-height: 190px; }
+  .scanner-frame.has-image img { max-height: 44svh; }
+  .result-photo img { max-height: 38svh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .connection-loader-spinner { animation: none; border-top-color: var(--green); }
+}
+
+/* Exercise logging: intensity, custom activities and owner controls */
+.exercise-summary-detail{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;color:#586960;font-size:11px;font-weight:600}
+.exercise-row-copy{flex:1;min-width:0}
+.exercise-row-actions{display:flex;align-items:center;gap:5px;margin-left:auto}
+.exercise-row-actions button{width:30px;height:30px;display:grid;place-items:center;border:1px solid #dfe8e2;border-radius:8px;background:#fff;color:#486354;padding:0}
+.exercise-row-actions button:last-child{color:#a33b35}
+.exercise-row-actions button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.exercise-form-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.exercise-reference-note{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:9px;background:#f2f7f3;color:#2c7447;font-size:12px}
+.exercise-reference-note small{color:#586960;line-height:1.45}
+.exercise-estimate-hint{font-size:12px;line-height:1.45;color:#586960;margin:0}
+.exercise-form-error{font-size:12px;color:#a52824;margin:0}
+.wellness-save-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:8px}
+.wellness-save-actions .primary-button,.wellness-save-actions .secondary-full{width:100%;min-width:0}
+@media(max-width:380px){
+  .exercise-row{gap:7px}
+  .exercise-row-actions{gap:3px}
+  .exercise-row-actions button{width:28px;height:28px}
+  .exercise-summary-detail{font-size:10px}
+}
+.dark-mode .exercise-reference-note{background:#263b30;color:#a7d9b8}
+.dark-mode .exercise-reference-note small,.dark-mode .exercise-estimate-hint{color:#c3d1c7}
+.dark-mode .exercise-row-actions button{background:#223128;border-color:#405549;color:#d7e7dd}
+@media(min-width:460px){.exercise-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:380px){.exercise-kpis{grid-template-columns:1fr 1fr}.exercise-kpis>div:last-child{grid-column:1/-1}}

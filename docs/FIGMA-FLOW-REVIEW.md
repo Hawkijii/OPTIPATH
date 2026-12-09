@@ -28,7 +28,7 @@ The reference includes weight trend, calorie adherence, average macros, exercise
 - Edit Profile owns personal details. Email is read-only in the current profile editor because changing an account email requires a separate re-verification process.
 - Goals & Preferences owns the primary goal, diet preferences, and allergies/restrictions.
 - Settings owns reminders, units/targets, appearance/accessibility, privacy/data, and help/feedback.
-- Privacy export currently downloads user-owned data. Data deletion is recorded as a request; it is not automatically fulfilled by the current single-user-type project.
+- Privacy export downloads the authenticated user’s data. Account deletion is owner-initiated, requires the current password and the typed phrase `DELETE MY ACCOUNT`, and removes personal records from the active OptiPath database without an admin review step.
 - Reminder preferences can be stored, but a background scheduler/push-delivery service is not included yet.
 
 ## Consistency and accessibility checks

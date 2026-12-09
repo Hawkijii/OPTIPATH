@@ -1,6 +1,7 @@
 import { BackHeader, PrimaryButton, Toggle, Avatar, AllergyPicker } from '../../components/ui/index.jsx';
-import { useState } from 'react';
-import { Bell, ChevronRight, CircleHelp, Goal, LogOut, ShieldCheck, SlidersHorizontal, Sun } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Bell, ChevronRight, CircleHelp, Goal, LogOut, ShieldCheck, SlidersHorizontal, Sun, Trash2 } from 'lucide-react';
+import { DELETE_ACCOUNT_CONFIRMATION, isDeleteAccountConfirmationValid } from '../../features/privacy/accountDeletion.js';
 
 export function SettingsScreen({ onOpen, onBack }) {
   const groups = [
@@ -28,8 +29,138 @@ export function AppearanceScreen({ appearance, setAppearance, onBack, onSave }) 
   return <div className="main-screen settings-screen"><BackHeader title="Appearance & accessibility" onBack={onBack}/><p className="settings-intro">Choose how text and controls appear in OptiPath.</p><section className="settings-card"><b>Appearance</b><div className="choice-segment">{['Light','Dark','System'].map((v)=> <button key={v} className={appearance.theme===v ? 'selected' : ''} onClick={()=>setAppearance({...appearance,theme:v})}>{v}</button>)}</div><small className="muted-tiny">Current appearance: {appearance.theme}</small></section><section className="settings-card"><b>Text size</b><div className="choice-segment">{['Default','Large','Larger'].map((v)=> <button key={v} className={appearance.text===v ? 'selected' : ''} onClick={()=>setAppearance({...appearance,text:v})}>{v}</button>)}</div><div className="text-preview">Your daily nutrition<br/>Review meals and activities at a comfortable reading size.</div></section><section className="settings-card"><b>Accessibility preferences</b><div className="toggle-row"><span><b>High contrast</b><small>Stronger text and control borders</small></span><Toggle label="High contrast" checked={appearance.contrast} onChange={(v)=>setAppearance({...appearance,contrast:v})}/></div><div className="toggle-row"><span><b>Reduced motion</b><small>Prefer fewer motion effects</small></span><Toggle label="Reduced motion" checked={appearance.reduced} onChange={(v)=>setAppearance({...appearance,reduced:v})}/></div></section><div className="edit-actions"><button onClick={onBack}>Cancel</button><PrimaryButton onClick={onSave}>Save preferences</PrimaryButton></div></div>;
 }
 
-export function PrivacyScreen({ profile, privacy, setPrivacy, requests = [], onBack, onExport, onRequestDeletion, onSave }) {
-  return <div className="main-screen settings-screen"><BackHeader title="Privacy & data" onBack={onBack}/><p className="settings-intro">Review information and privacy choices.{requests.length === 0 ? ' No data request has been made.' : ''}</p><section className="settings-card"><b>Your information</b><div className="privacy-row"><span><strong>Profile</strong><small>{profile?.name || 'Account holder'} · Personal details and metrics</small></span></div><div className="privacy-row"><span><strong>Nutrition</strong><small>Food logs, diet choices and daily targets</small></span></div><div className="privacy-row"><span><strong>Daily activity</strong><small>Walking / strength, steps, movement breaks, hydration and sleep.</small></span></div></section><section className="settings-card"><b>Privacy choices</b><div className="toggle-row"><span><b>Show email on Profile</b><small>Display your email in the profile summary</small></span><Toggle label="Show email on Profile" checked={!!privacy.showEmailOnProfile} onChange={(v)=>setPrivacy({...privacy,showEmailOnProfile:v})}/></div><div className="toggle-row"><span><b>Include metrics in data export</b><small>Weight, height, and activity level</small></span><Toggle label="Include metrics in data export" checked={!!privacy.includeMetricsInExport} onChange={(v)=>setPrivacy({...privacy,includeMetricsInExport:v})}/></div></section><section className="settings-card"><b>Data management</b><button className="privacy-row" onClick={onExport}><span><strong>Export my data</strong><small>Download a JSON copy of your account, nutrition, and activity records</small></span><ChevronRight size={14}/></button><button className="privacy-row" onClick={onRequestDeletion}><span><strong>Request account deletion</strong><small>Submit a request for review; data is not deleted automatically</small></span><ChevronRight size={14}/></button></section>{requests.length > 0 && <section className="settings-card"><b>Your privacy request history</b>{requests.map((item)=><div className="privacy-row" key={item.id}><span><strong>{item.status}</strong><small>{item.reason} · {new Date(item.createdAt ?? item.createdAtUtc).toLocaleDateString()}</small></span></div>)}</section>}<div className="edit-actions"><button onClick={onBack}>Cancel</button><PrimaryButton onClick={onSave}>Save preferences</PrimaryButton></div></div>;
+function DeleteAccountDialog({ onClose, onConfirm }) {
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [confirmationText, setConfirmationText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const passwordRef = useRef(null);
+  const dialogRef = useRef(null);
+  const busyRef = useRef(busy);
+  busyRef.current = busy;
+  const canSubmit = currentPassword.length > 0
+    && isDeleteAccountConfirmationValid(confirmationText)
+    && !busy;
+
+  useEffect(() => {
+    passwordRef.current?.focus();
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape' && !busyRef.current) {
+        onClose();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = dialogRef.current?.querySelectorAll('input:not(:disabled), button:not(:disabled)');
+      if (!focusable?.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
+
+  async function submit(event) {
+    event.preventDefault();
+    setError('');
+    if (!currentPassword) {
+      setError('Enter your current password to verify account ownership.');
+      return;
+    }
+    if (!isDeleteAccountConfirmationValid(confirmationText)) {
+      setError(`Type ${DELETE_ACCOUNT_CONFIRMATION} exactly to continue.`);
+      return;
+    }
+
+    setBusy(true);
+    try {
+      await onConfirm({ currentPassword, confirmationText: DELETE_ACCOUNT_CONFIRMATION });
+    } catch (submitError) {
+      setError(submitError?.message || 'Unable to delete your account. Please try again.');
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="account-delete-overlay" onMouseDown={(event) => {
+      if (event.target === event.currentTarget && !busy) onClose();
+    }}>
+      <section ref={dialogRef} className="account-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-account-title" aria-describedby="delete-account-description">
+        <div className="account-delete-icon"><Trash2 size={21} aria-hidden="true"/></div>
+        <h2 id="delete-account-title">Delete your OptiPath account?</h2>
+        <p id="delete-account-description">This permanently deletes your account and its personal records from the active OptiPath database, including your profile, meals, scans, nutrition targets, workouts, progress, notifications, and preferences. This action cannot be undone.</p>
+        <p className="account-delete-backup-note">Download your data first if you want to keep a copy. Database backups and third-party service logs may remain until their normal retention periods expire.</p>
+        <form onSubmit={submit}>
+          <label className="account-delete-field">
+            <span>Current password</span>
+            <input ref={passwordRef} type="password" autoComplete="current-password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} placeholder="Enter your current password" required disabled={busy}/>
+          </label>
+          <label className="account-delete-field">
+            <span>Type <strong>{DELETE_ACCOUNT_CONFIRMATION}</strong> to confirm</span>
+            <input type="text" autoComplete="off" spellCheck="false" value={confirmationText} onChange={(event) => setConfirmationText(event.target.value)} placeholder={DELETE_ACCOUNT_CONFIRMATION} required disabled={busy}/>
+          </label>
+          {error && <p className="account-delete-error" role="alert">{error}</p>}
+          <div className="account-delete-actions">
+            <button type="button" className="account-delete-cancel" onClick={onClose} disabled={busy}>Keep my account</button>
+            <button type="submit" className="account-delete-confirm" disabled={!canSubmit}>{busy ? 'Deleting…' : 'Delete permanently'}</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  );
+}
+
+export function PrivacyScreen({ profile, privacy, setPrivacy, onBack, onExport, onDeleteAccount, onSave }) {
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const deleteTriggerRef = useRef(null);
+
+  function closeDeleteDialog() {
+    setDeleteDialogOpen(false);
+    window.requestAnimationFrame(() => deleteTriggerRef.current?.focus());
+  }
+
+  return (
+    <div className="main-screen settings-screen">
+      <BackHeader title="Privacy & data" onBack={onBack}/>
+      <p className="settings-intro">Review the information OptiPath stores and manage your privacy choices.</p>
+      <section className="settings-card">
+        <b>Your information</b>
+        <div className="privacy-row"><span><strong>Profile</strong><small>{profile?.name || 'Account holder'} · Personal details and metrics</small></span></div>
+        <div className="privacy-row"><span><strong>Nutrition</strong><small>Food logs, diet choices and daily targets</small></span></div>
+        <div className="privacy-row"><span><strong>Daily activity</strong><small>Workouts, steps, movement breaks, hydration and sleep</small></span></div>
+      </section>
+      <section className="settings-card">
+        <b>Privacy choices</b>
+        <div className="toggle-row">
+          <span><b>Show email on Profile</b><small>Display your email in the profile summary</small></span>
+          <Toggle label="Show email on Profile" checked={!!privacy.showEmailOnProfile} onChange={(value) => setPrivacy({ ...privacy, showEmailOnProfile: value })}/>
+        </div>
+        <div className="toggle-row">
+          <span><b>Include metrics in data export</b><small>Weight, height, BMI, and activity level</small></span>
+          <Toggle label="Include metrics in data export" checked={!!privacy.includeMetricsInExport} onChange={(value) => setPrivacy({ ...privacy, includeMetricsInExport: value })}/>
+        </div>
+      </section>
+      <section className="settings-card">
+        <b>Data management</b>
+        <button type="button" className="privacy-row" onClick={onExport}>
+          <span><strong>Export my data</strong><small>Download a JSON copy of your account, nutrition, and activity records</small></span>
+          <ChevronRight size={14}/>
+        </button>
+        <button ref={deleteTriggerRef} type="button" className="privacy-row account-delete-row" onClick={() => setDeleteDialogOpen(true)}>
+          <span><strong>Delete my account</strong><small>Permanently delete your account and its personal records. This cannot be undone.</small></span>
+          <Trash2 size={16} aria-hidden="true"/>
+        </button>
+      </section>
+      <div className="edit-actions"><button onClick={onBack}>Cancel</button><PrimaryButton onClick={onSave}>Save preferences</PrimaryButton></div>
+      {deleteDialogOpen && <DeleteAccountDialog onClose={closeDeleteDialog} onConfirm={onDeleteAccount}/>}
+    </div>
+  );
 }
 
 export function HelpScreen({ onBack, onSubmitFeedback }) {

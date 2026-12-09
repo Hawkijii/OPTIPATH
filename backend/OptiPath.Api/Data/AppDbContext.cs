@@ -166,6 +166,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         });
         modelBuilder.Entity<ExerciseLog>(e => {
             e.Property(x => x.Status).HasMaxLength(15);
+            e.Property(x => x.IntensityLevel).HasMaxLength(20);
+            e.Property(x => x.MetValue).HasPrecision(4, 1);
+            e.Property(x => x.CustomActivityName).HasMaxLength(80);
             e.Property(x => x.Notes).HasMaxLength(200);
             e.HasIndex(x => new { x.UserId, x.LogDate });
         });

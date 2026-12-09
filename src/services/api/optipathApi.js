@@ -214,6 +214,8 @@ export const api = {
   activity: {
     list: (date) => request(`/activity${queryDate(date)}`),
     create: (payload) => request('/activity', { method: 'POST', body: payload }),
+    update: (id, payload) => request(`/activity/${encodeURIComponent(id)}`, { method: 'PUT', body: payload }),
+    delete: (id) => request(`/activity/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   },
 
   wellness: {
@@ -243,8 +245,7 @@ export const api = {
   privacy: {
     exportData: () => request('/privacy/data-export', { responseType: 'blob' }),
     export: () => request('/privacy/data-export', { responseType: 'blob' }),
-    requestDeletion: (payload) => request('/privacy/data-deletion-requests', { method: 'POST', body: payload }),
-    deletionRequests: () => request('/privacy/data-deletion-requests'),
+    deleteAccount: (payload) => request('/privacy/delete-account', { method: 'POST', body: payload }),
   },
 
   system: {
