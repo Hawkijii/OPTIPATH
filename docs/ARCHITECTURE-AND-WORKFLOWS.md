@@ -51,8 +51,9 @@ React owns presentation and input state. The API owns validation, authentication
 
 ### Daily activity and progress
 
-- Exercise sessions are saved in `EXERCISE_LOG` and reference `EXERCISE_TYPE`.
-- Steps, hydration, movement breaks and sleep are saved in one `DAILY_LIFESTYLE_LOG` per day.
+- Exercise sessions are saved in `EXERCISE_LOG` and reference `EXERCISE_TYPE`. Each supported workout stores its intensity and MET snapshot so the backend can estimate exercise energy from the latest saved weight and duration. Users can add, edit and delete their own workout entries.
+- A custom `Other` activity name is stored on the user's exercise row; it is not added as a shared catalogue entry and does not receive an unsupported calorie estimate.
+- Steps, hydration, movement breaks and sleep are saved in one `DAILY_LIFESTYLE_LOG` per day. They remain separate from structured exercise sessions to avoid double counting.
 - Weight measurements are saved in `WEIGHT_LOG`.
 - Progress charts are computed from saved records and `DAILY_SUMMARY`.
 
@@ -71,5 +72,5 @@ React owns presentation and input state. The API owns validation, authentication
 
 - Background reminder scheduler and push notifications.
 - Live USDA/Open Food Facts catalogue sync and live barcode-provider integration.
-- Admin processing for data-deletion requests (current one-user-type scope records the request only).
+- Owner-confirmed account deletion from Privacy & data; no admin/reviewer role is required. The old `DATA_REQUEST` table remains only for legacy request records and is deleted with its owner account.
 - Production cloud deployment, storage and email provider configuration.

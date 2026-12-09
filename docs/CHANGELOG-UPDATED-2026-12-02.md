@@ -44,7 +44,7 @@
 - Connected the saved `Show email on Profile` preference to the profile summary.
 - Made profile edits a local draft until Save succeeds, so Cancel no longer leaves unsaved values in the main profile state.
 - Export now saves the currently selected metrics preference before downloading and uses a safer temporary download link.
-- Clarified reminders, calorie check-ins, export, and deletion-request copy so the interface does not imply an unimplemented scheduler or automatic deletion.
+- Privacy & data now offers owner-confirmed account deletion with current-password re-authentication and a typed confirmation phrase. The backend deletes account-owned records in a transaction and removes unreferenced AI-estimate catalogue rows. The export-metrics preference now also excludes profile measurements when disabled.
 - Added a desktop-only workspace layer with a wider sidebar, stronger typography, wider cards/forms, and page-specific grids. The original under-600px phone layout remains governed by the existing mobile styles.
 - Removed a production service-worker registration that pointed to a file not present in the package. Kept Vite on strict port 5173 to match the API CORS allowlist.
 - Added a SQL Server copy-only backup script, separate-database restore rehearsal, integrity/schema verification, GitHub push guide, and a truthful known-limitations page.

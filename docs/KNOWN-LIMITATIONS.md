@@ -6,7 +6,7 @@ This list is intentional. It prevents a project reviewer or tester from mistakin
 
 - Email/password account registration, one-time email verification, sign-in, sign-out, and password reset.
 - BCrypt password/code hashing and JWT-protected user endpoints.
-- User profile, nutrition targets, meal entry/edit/delete, activity and wellness logging, notifications, progress summaries, feedback, and personal JSON export.
+- User profile, nutrition targets, meal entry/edit/delete, exercise add/edit/delete, activity and wellness logging, notifications, progress summaries, feedback, and personal JSON export.
 - Optional AI food-image analysis. Detected foods and quantities must be reviewed before saving.
 - SQL Server database creation, verification, and migration from the earlier OptiPath schema.
 - Local user preference storage for appearance, units, reminders, and privacy choices.
@@ -21,12 +21,13 @@ This list is intentional. It prevents a project reviewer or tester from mistakin
 
 ## Not implemented as automated services
 
+- Exercise energy is a reference-based MET estimate for the listed activities and chosen effort levels; it is not a direct measurement. `Other` activities can be named and saved but do not receive a calorie estimate. AI activity matching and wearable integration are not included.
 - Reminder toggles are saved as preferences, but there is no background scheduler delivering timed push, email, or SMS reminders.
-- Account deletion submits a pending request. It does not automatically erase the account or related data; there is no separate reviewer/admin interface in this user-only scope.
+- Account deletion is owner-initiated and permanently removes the account and associated personal rows from the active OptiPath database after current-password verification and typed confirmation. Existing database backups and external provider logs are outside the endpoint and follow their own retention policies.
 - Food-name search uses the local SQL food catalogue. Barcode lookup checks saved local food records; it is not a live external barcode database.
 - The app does not include an operator-facing backup/restore screen. SQL Server backup/restore is a developer/database-operator procedure documented under `docs/BACKUP-AND-RECOVERY-GUIDE.md`.
 - The current backup procedure is full copy-only backup plus a separate-database restore test. It does not provide point-in-time recovery or automated backup retention.
 
 ## Scope for the project demonstration
 
-Use a synthetic test account and demonstrate the implemented flows above. Explain the configuration requirements and known limitations when asked. Do not describe reminders as scheduled notifications, deletion as automatic, barcode search as externally connected, or backup/restore as tested until the team has executed the relevant procedures successfully.
+Use a synthetic test account and demonstrate the implemented flows above. Explain the configuration requirements and known limitations when asked. Do not describe reminders as scheduled notifications, barcode search as externally connected, or backup/restore as tested until the team has executed the relevant procedures successfully. Account deletion applies to active OptiPath database records; do not claim that historical database backups or third-party provider logs are immediately erased.

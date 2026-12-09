@@ -74,14 +74,15 @@ The API stores a BCrypt hash of the six-digit verification code and a SHA-256 ha
 | POST | `/meals/scan` | Analyze image using configured OptiPath AI service; returns a review draft only |
 | GET | `/nutrition/foods/search?q=rice` | Search local `FOOD` catalogue |
 | GET | `/nutrition/barcodes/{barcode}` | Lookup a barcode already stored in local `FOOD` catalogue |
-| GET / POST | `/activity` | Read or add exercise entries for a date |
+| GET / POST | `/activity` | Read or add exercise entries for a date; POST accepts `type`, `durationMinutes`, optional activity-specific `intensity`, optional `customActivityName` for `Other`, and notes |
+| PUT / DELETE | `/activity/{id}` | Update or delete one workout owned by the authenticated user; estimates are recalculated by the backend on update |
 | GET / PATCH | `/notifications`, `/notifications/{id}/read` | List owned notifications and mark read |
 | GET / PUT | `/wellness` | Read/update one daily lifestyle record |
 | GET / PUT | `/preferences` | Read/update units, appearance, privacy, and reminder switches |
 | GET | `/progress?range=week\|month\|3months` | Read weight/adherence/macro/streak summaries |
 | POST | `/feedback` | Submit feedback |
-| GET | `/privacy/data-export` | Download user-owned data as JSON |
-| POST / GET | `/privacy/data-deletion-requests` | Create/list a user's deletion requests |
+| GET | `/privacy/data-export` | Download the authenticated user’s data as JSON; weight, height, BMI, TDEE, activity level and metric histories are included only when the export-metrics preference is enabled |
+| POST | `/privacy/delete-account` | Permanently delete the authenticated user’s account and personal records; requires `currentPassword` and `confirmationText: "DELETE MY ACCOUNT"` |
 | GET | `/health` | API + database connectivity check (public) |
 
 ## Meal logging contract
@@ -128,4 +129,9 @@ Run the API in Development and open `https://localhost:7001/swagger`. Click **Au
 - Barcode lookup works only for barcodes already stored in `FOOD`; it is not a live barcode-provider integration.
 - Reminder preferences are stored in `REMINDER`; timed delivery/scheduler/push notification service is not included yet.
 - AI food-image scanning is optional and requires a backend key/quota. If disabled/unavailable, manual food entry is the fallback.
-- Deletion requests are saved to `DATA_REQUEST`, but there is no admin review interface in the one-user-type scope.
+- Account deletion is immediate after owner re-authentication and typed confirmation. The endpoint manually deletes meal rows before scans to satisfy the `MEAL_LOG.scan_id` `NO ACTION` foreign key, then deletes `USER_ACCOUNT` so its personal rows cascade. Existing `DATA_REQUEST` rows are legacy records and cascade away with the account.
+
+
+## Exercise logging contract
+
+The activity catalogue and MET references are defined by the backend exercise estimator. The UI offers only the intensity levels available for the selected activity. `Other` requires a custom activity name and is saved without a calorie estimate until a reliable catalogue match is available. The API ignores client-supplied calorie estimates and calculates from its selected MET reference, duration, and latest saved user weight. GET returns the stored intensity and MET snapshot so past estimates remain explainable if references change later.

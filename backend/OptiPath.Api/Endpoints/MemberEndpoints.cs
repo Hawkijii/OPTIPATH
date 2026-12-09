@@ -1,5 +1,8 @@
 using System.Security.Claims;
+using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using OptiPath.Api.Data;
 using OptiPath.Api.Domain;
@@ -264,40 +267,169 @@ public static class MemberEndpoints
         {
             if (!DateOnly.TryParse(date, out var selectedDate)) selectedDate = DateOnly.FromDateTime(DateTime.UtcNow);
             var userId = principal.UserId();
-            var exercises = await (from x in db.ExerciseLogs.AsNoTracking()
-                                   join t in db.ExerciseTypes.AsNoTracking() on x.ExerciseTypeId equals t.ExerciseTypeId
-                                   where x.UserId == userId && x.LogDate == selectedDate
-                                   orderby x.ExerciseId
-                                   select new { id = x.ExerciseId.ToString(), type = t.TypeName, durationMinutes = x.DurationMin,
-                                       estimatedCalories = x.EstimatedKcal ?? 0, steps = 0, date = x.LogDate.ToString("yyyy-MM-dd"), notes = x.Status }).ToListAsync(ct);
-            var lifestyle = await db.DailyLifestyleLogs.AsNoTracking().SingleOrDefaultAsync(x => x.UserId == userId && x.LogDate == selectedDate, ct);
-            if (lifestyle?.Steps > 0)
-                return Results.Ok(exercises.Cast<object>().Append(new { id = $"steps-{lifestyle.LifestyleId}", type = "Daily steps", durationMinutes = lifestyle.ActiveTimeMin ?? 0, estimatedCalories = 0, steps = lifestyle.Steps ?? 0, date = selectedDate.ToString("yyyy-MM-dd"), notes = "Daily lifestyle log" }));
+            // Exercise logs only. Steps and movement breaks come from GET /wellness.
+            var rows = await (from x in db.ExerciseLogs.AsNoTracking()
+                              join t in db.ExerciseTypes.AsNoTracking() on x.ExerciseTypeId equals t.ExerciseTypeId
+                              where x.UserId == userId && x.LogDate == selectedDate
+                              orderby x.ExerciseId descending
+                              select new
+                              {
+                                  id = x.ExerciseId.ToString(),
+                                  storedType = t.TypeName,
+                                  customActivityName = x.CustomActivityName,
+                                  durationMinutes = x.DurationMin,
+                                  estimatedCalories = x.EstimatedKcal,
+                                  intensity = x.IntensityLevel,
+                                  metValue = x.MetValue,
+                                  date = x.LogDate.ToString("yyyy-MM-dd"),
+                                  notes = x.Notes
+                              }).ToListAsync(ct);
+            // Older versions stored free-text activity names as global exercise types.
+            // Normalize those legacy rows into the current per-user Other activity fields.
+            var exercises = rows.Select(row =>
+            {
+                var canonicalType = ExerciseEstimator.CanonicalActivityName(row.storedType);
+                var isLegacyCustomType = canonicalType == "Other" &&
+                    !string.Equals(row.storedType, "Other", StringComparison.OrdinalIgnoreCase);
+                return new
+                {
+                    id = row.id,
+                    type = canonicalType,
+                    customActivityName = row.customActivityName ?? (isLegacyCustomType ? row.storedType : null),
+                    durationMinutes = row.durationMinutes,
+                    estimatedCalories = row.estimatedCalories,
+                    intensity = row.intensity,
+                    metValue = row.metValue,
+                    date = row.date,
+                    notes = row.notes
+                };
+            }).ToList();
             return Results.Ok(exercises);
         });
 
         member.MapPost("/activity", async (ActivityRequest request, ClaimsPrincipal principal, AppDbContext db, CancellationToken ct) =>
         {
-            if (request.DurationMinutes <= 0 || request.DurationMinutes > 1440) return Results.ValidationProblem(new Dictionary<string, string[]> { ["durationMinutes"] = ["Enter a duration from 1 to 1,440 minutes."] });
+            if (request.DurationMinutes <= 0 || request.DurationMinutes > 1440)
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["durationMinutes"] = ["Enter a duration from 1 to 1,440 minutes."] });
+
+            var requestedName = string.IsNullOrWhiteSpace(request.Type) ? "Walking" : request.Type.Trim();
+            if (!ExerciseEstimator.TryResolveReference(requestedName, request.Intensity,
+                    out var canonicalName, out var normalizedIntensity, out var metReference))
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["intensity"] = ["Choose an effort level available for this activity."] });
+
+            var customName = canonicalName == "Other" ? request.CustomActivityName?.Trim() : null;
+            if (canonicalName == "Other" && string.IsNullOrWhiteSpace(customName))
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["customActivityName"] = ["Enter the name of your activity when you choose Other."] });
+            if (customName?.Length > 80)
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["customActivityName"] = ["Activity name must be 80 characters or fewer."] });
+
             var timeZone = NotificationAutomation.ResolveTimeZone(request.TimeZone);
             var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone));
             if (!DateOnly.TryParse(request.Date, out var logDate)) logDate = today;
-            var name = string.IsNullOrWhiteSpace(request.Type) ? "Walking" : request.Type.Trim();
-            var exerciseType = await db.ExerciseTypes.SingleOrDefaultAsync(x => x.TypeName == name, ct);
-            if (exerciseType is null) { exerciseType = new ExerciseType { TypeName = name.Length > 40 ? name[..40] : name }; db.ExerciseTypes.Add(exerciseType); await db.SaveChangesAsync(ct); }
+            var userId = principal.UserId();
+
             await using var transaction = await db.Database.BeginTransactionAsync(ct);
-            var row = new ExerciseLog { UserId = principal.UserId(), LogDate = logDate, ExerciseTypeId = exerciseType.ExerciseTypeId, DurationMin = request.DurationMinutes, EstimatedKcal = Math.Max(0, request.EstimatedCalories ?? 0), Status = "Completed" };
-            db.ExerciseLogs.Add(row);
-            if (request.Steps.HasValue)
+            var exerciseType = await db.ExerciseTypes.SingleOrDefaultAsync(x => x.TypeName == canonicalName, ct);
+            if (exerciseType is null)
             {
-                var lifestyle = await db.DailyLifestyleLogs.SingleOrDefaultAsync(x => x.UserId == row.UserId && x.LogDate == logDate, ct);
-                if (lifestyle is null) { lifestyle = new DailyLifestyleLog { UserId = row.UserId, LogDate = logDate }; db.DailyLifestyleLogs.Add(lifestyle); }
-                lifestyle.Steps = Math.Max(0, request.Steps.Value);
+                exerciseType = new ExerciseType { TypeName = canonicalName };
+                db.ExerciseTypes.Add(exerciseType);
+                await db.SaveChangesAsync(ct);
             }
+
+            var latestWeightKg = await db.WeightLogs.AsNoTracking()
+                .Where(x => x.UserId == userId)
+                .OrderByDescending(x => x.LogDate)
+                .ThenByDescending(x => x.WeightLogId)
+                .Select(x => (decimal?)x.WeightKg)
+                .FirstOrDefaultAsync(ct);
+            var estimatedCalories = ExerciseEstimator.EstimateCalories(metReference, latestWeightKg, request.DurationMinutes);
+            var note = request.Notes?.Trim();
+            if (note?.Length > 200) note = note[..200];
+
+            var row = new ExerciseLog
+            {
+                UserId = userId,
+                LogDate = logDate,
+                ExerciseTypeId = exerciseType.ExerciseTypeId,
+                DurationMin = request.DurationMinutes,
+                EstimatedKcal = estimatedCalories,
+                IntensityLevel = normalizedIntensity,
+                MetValue = metReference?.MetValue,
+                CustomActivityName = customName,
+                Status = "Completed",
+                Notes = string.IsNullOrWhiteSpace(note) ? null : note
+            };
+            db.ExerciseLogs.Add(row);
             await db.SaveChangesAsync(ct);
-            await NotificationAutomation.PrepareForUserAsync(db, row.UserId, request.TimeZone, DateTime.UtcNow, ct);
+            await NotificationAutomation.PrepareForUserAsync(db, userId, request.TimeZone, DateTime.UtcNow, ct);
             await transaction.CommitAsync(ct);
-            return Results.Created($"/api/activity?date={logDate:yyyy-MM-dd}", new { id = row.ExerciseId, message = "Activity saved." });
+            return Results.Created($"/api/activity?date={logDate:yyyy-MM-dd}", new
+            {
+                id = row.ExerciseId,
+                message = "Exercise saved.",
+                estimatedCalories = row.EstimatedKcal,
+                intensity = row.IntensityLevel,
+                metValue = row.MetValue
+            });
+        });
+
+        member.MapPut("/activity/{id:int}", async (int id, UpdateActivityRequest request, ClaimsPrincipal principal, AppDbContext db, CancellationToken ct) =>
+        {
+            if (request.DurationMinutes <= 0 || request.DurationMinutes > 1440)
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["durationMinutes"] = ["Enter a duration from 1 to 1,440 minutes."] });
+
+            var userId = principal.UserId();
+            var row = await db.ExerciseLogs.SingleOrDefaultAsync(x => x.ExerciseId == id && x.UserId == userId, ct);
+            if (row is null) return Results.NotFound();
+
+            var requestedName = string.IsNullOrWhiteSpace(request.Type) ? "Walking" : request.Type.Trim();
+            if (!ExerciseEstimator.TryResolveReference(requestedName, request.Intensity,
+                    out var canonicalName, out var normalizedIntensity, out var metReference))
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["intensity"] = ["Choose an effort level available for this activity."] });
+
+            var customName = canonicalName == "Other" ? request.CustomActivityName?.Trim() : null;
+            if (canonicalName == "Other" && string.IsNullOrWhiteSpace(customName))
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["customActivityName"] = ["Enter the name of your activity when you choose Other."] });
+            if (customName?.Length > 80)
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["customActivityName"] = ["Activity name must be 80 characters or fewer."] });
+
+            var exerciseType = await db.ExerciseTypes.SingleOrDefaultAsync(x => x.TypeName == canonicalName, ct);
+            if (exerciseType is null)
+            {
+                exerciseType = new ExerciseType { TypeName = canonicalName };
+                db.ExerciseTypes.Add(exerciseType);
+                await db.SaveChangesAsync(ct);
+            }
+
+            var latestWeightKg = await db.WeightLogs.AsNoTracking()
+                .Where(x => x.UserId == userId)
+                .OrderByDescending(x => x.LogDate)
+                .ThenByDescending(x => x.WeightLogId)
+                .Select(x => (decimal?)x.WeightKg)
+                .FirstOrDefaultAsync(ct);
+            var note = request.Notes?.Trim();
+            if (note?.Length > 200) note = note[..200];
+
+            row.ExerciseTypeId = exerciseType.ExerciseTypeId;
+            row.DurationMin = request.DurationMinutes;
+            row.IntensityLevel = normalizedIntensity;
+            row.MetValue = metReference?.MetValue;
+            row.CustomActivityName = customName;
+            row.EstimatedKcal = ExerciseEstimator.EstimateCalories(metReference, latestWeightKg, request.DurationMinutes);
+            row.Notes = string.IsNullOrWhiteSpace(note) ? null : note;
+            await db.SaveChangesAsync(ct);
+            return Results.Ok(new { message = "Exercise updated.", estimatedCalories = row.EstimatedKcal });
+        });
+
+        member.MapDelete("/activity/{id:int}", async (int id, ClaimsPrincipal principal, AppDbContext db, CancellationToken ct) =>
+        {
+            var userId = principal.UserId();
+            var row = await db.ExerciseLogs.SingleOrDefaultAsync(x => x.ExerciseId == id && x.UserId == userId, ct);
+            if (row is null) return Results.NotFound();
+            db.ExerciseLogs.Remove(row);
+            await db.SaveChangesAsync(ct);
+            return Results.NoContent();
         });
 
         member.MapGet("/notifications", async (string? timeZone, ClaimsPrincipal principal, AppDbContext db, CancellationToken ct) =>
@@ -343,9 +475,9 @@ public static class MemberEndpoints
         {
             if (!DateOnly.TryParse(date, out var selectedDate)) selectedDate = DateOnly.FromDateTime(DateTime.UtcNow);
             var row = await db.DailyLifestyleLogs.AsNoTracking().SingleOrDefaultAsync(x => x.UserId == principal.UserId() && x.LogDate == selectedDate, ct);
-            return Results.Ok(new { date = selectedDate.ToString("yyyy-MM-dd"), steps = row?.Steps ?? 0,
+            return Results.Ok(new { date = selectedDate.ToString("yyyy-MM-dd"), steps = row?.Steps ?? 0, stepGoal = row?.StepGoal ?? 8000,
                 waterMl = (row?.HydrationGlasses ?? 0) * (row?.GlassSizeMl ?? 250), sleepMinutes = (int)Math.Round((row?.SleepHours ?? 0) * 60),
-                movementBreaks = row?.MovementBreaksDone ?? 0 });
+                movementBreaks = row?.MovementBreaksDone ?? 0, movementBreakGoal = row?.MovementBreakGoal ?? 6 });
         });
         member.MapPut("/wellness", async (WellnessRequest request, ClaimsPrincipal principal, AppDbContext db, CancellationToken ct) =>
         {
@@ -363,7 +495,7 @@ public static class MemberEndpoints
             await db.SaveChangesAsync(ct);
             await NotificationAutomation.PrepareForUserAsync(db, userId, request.TimeZone, DateTime.UtcNow, ct);
             await transaction.CommitAsync(ct);
-            return Results.Ok(new { date = selectedDate.ToString("yyyy-MM-dd"), steps = row.Steps ?? 0, waterMl = (row.HydrationGlasses ?? 0) * (row.GlassSizeMl ?? 250), sleepMinutes = (int)Math.Round((row.SleepHours ?? 0) * 60), movementBreaks = row.MovementBreaksDone ?? 0 });
+            return Results.Ok(new { date = selectedDate.ToString("yyyy-MM-dd"), steps = row.Steps ?? 0, stepGoal = row.StepGoal ?? 8000, waterMl = (row.HydrationGlasses ?? 0) * (row.GlassSizeMl ?? 250), sleepMinutes = (int)Math.Round((row.SleepHours ?? 0) * 60), movementBreaks = row.MovementBreaksDone ?? 0, movementBreakGoal = row.MovementBreakGoal ?? 6 });
         });
 
         member.MapGet("/preferences", async (ClaimsPrincipal principal, AppDbContext db, CancellationToken ct) =>
@@ -465,7 +597,7 @@ public static class MemberEndpoints
             var exerciseLogs = await db.ExerciseLogs.AsNoTracking()
                 .Where(x => x.UserId == userId && x.LogDate >= from && x.LogDate <= today)
                 .Join(db.ExerciseTypes.AsNoTracking(), e => e.ExerciseTypeId, t => t.ExerciseTypeId,
-                      (e, t) => new { e.LogDate, e.DurationMin, e.EstimatedKcal, TypeName = t.TypeName })
+                      (e, t) => new { e.LogDate, e.DurationMin, e.EstimatedKcal, e.CustomActivityName, TypeName = t.TypeName })
                 .ToListAsync(ct);
             var totalExerciseMinutes = exerciseLogs.Sum(x => x.DurationMin);
             var totalExerciseCalories = exerciseLogs.Sum(x => x.EstimatedKcal ?? 0);
@@ -479,13 +611,16 @@ public static class MemberEndpoints
                     minutes = g.Sum(x => x.DurationMin)
                 }).ToList();
             var typeBreakdown = exerciseLogs
-                .GroupBy(x => x.TypeName)
+                .GroupBy(x => x.CustomActivityName ?? x.TypeName)
                 .Select(g => new { type = g.Key, minutes = g.Sum(x => x.DurationMin) })
                 .OrderByDescending(x => x.minutes).ToList();
             var exerciseProgress = new
             {
                 totalMinutes    = totalExerciseMinutes,
-                sessions        = exerciseLogs.Select(x => x.LogDate).Distinct().Count(),
+                sessions        = exerciseLogs.Count,
+                estimatedCalories = totalExerciseCalories,
+                estimatedSessionCount = exerciseLogs.Count(x => x.EstimatedKcal.HasValue && x.EstimatedKcal.Value > 0),
+                unestimatedSessionCount = exerciseLogs.Count(x => !x.EstimatedKcal.HasValue || x.EstimatedKcal.Value <= 0),
                 goalMinutes     = 0,   // no exercise goal stored yet — placeholder
                 daily           = dailyExercise,
                 breakdown       = typeBreakdown
@@ -511,31 +646,106 @@ public static class MemberEndpoints
             return Results.Created($"/api/feedback/{row.FeedbackId}", new { id = row.FeedbackId, message = "Feedback submitted." });
         });
 
-        member.MapPost("/privacy/data-deletion-requests", async (DataDeletionRequest request, ClaimsPrincipal principal, AppDbContext db, CancellationToken ct) =>
+        member.MapPost("/privacy/delete-account", async (DeleteAccountRequest request, ClaimsPrincipal principal, AppDbContext db, CancellationToken ct) =>
         {
-            var row = new DataRequest { UserId = principal.UserId(), RequestType = "Deletion", IncludedData = request.Reason?.Trim(), RequestStatus = "Pending" };
-            db.DataRequests.Add(row); await db.SaveChangesAsync(ct);
-            return Results.Accepted($"/api/privacy/data-deletion-requests/{row.RequestId}", new { id = row.RequestId, status = row.RequestStatus, message = "Your deletion request has been recorded." });
-        });
-        member.MapGet("/privacy/data-deletion-requests", async (ClaimsPrincipal principal, AppDbContext db, CancellationToken ct) =>
-        {
-            var rows = await db.DataRequests.AsNoTracking().Where(x => x.UserId == principal.UserId() && x.RequestType == "Deletion")
-                .OrderByDescending(x => x.RequestedAt).Select(x => new { id = x.RequestId, reason = x.IncludedData, status = x.RequestStatus, createdAt = x.RequestedAt }).ToListAsync(ct);
-            return Results.Ok(rows);
-        });
+            const string requiredConfirmation = "DELETE MY ACCOUNT";
+            var confirmation = request.ConfirmationText?.Trim();
+            if (!string.Equals(confirmation, requiredConfirmation, StringComparison.OrdinalIgnoreCase))
+                return Results.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    ["confirmationText"] = [$"Type {requiredConfirmation} exactly to confirm account deletion."]
+                });
+
+            var currentPassword = request.CurrentPassword ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(currentPassword) || Encoding.UTF8.GetByteCount(currentPassword) > 72)
+                return Results.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    ["currentPassword"] = ["Enter your current password (maximum 72 UTF-8 bytes)."]
+                });
+
+            var userId = principal.UserId();
+            await using var transaction = await db.Database.BeginTransactionAsync(ct);
+            var account = await db.UserAccounts.AsNoTracking()
+                .SingleOrDefaultAsync(x => x.UserId == userId && x.IsActive, ct);
+            if (account is null)
+                return Results.NotFound(new { message = "This account no longer exists." });
+
+            // The current project uses email/password authentication. Re-authenticate the
+            // account owner in addition to requiring the explicit typed confirmation phrase.
+            if (!string.Equals(account.AuthProvider, "Email", StringComparison.OrdinalIgnoreCase))
+                return Results.Conflict(new { message = "Re-authentication for this sign-in provider is not available in this build." });
+
+            if (!BCrypt.Net.BCrypt.Verify(currentPassword, account.PasswordHash))
+                // 403 keeps the valid signed-in session intact so the user can retry the password.
+                return Results.Json(new { code = "INVALID_CURRENT_PASSWORD", message = "Your current password is incorrect." }, statusCode: StatusCodes.Status403Forbidden);
+
+            // Record the Food IDs referenced by this account before deleting its meal and
+            // scan rows. FOOD is a shared catalogue without an owner column in this schema.
+            var accountFoodIds = await db.MealItems
+                .Where(item => item.Meal != null && item.Meal.UserId == userId)
+                .Select(item => item.FoodId)
+                .Union(
+                    from detected in db.ScanDetectedFoods
+                    join scan in db.MealScans on detected.ScanId equals scan.ScanId
+                    where scan.UserId == userId
+                    select detected.FoodId)
+                .Distinct()
+                .ToListAsync(ct);
+
+            // SQL Server has MEAL_LOG.scan_id -> MEAL_SCAN configured as NO ACTION to
+            // avoid multiple cascade paths. Delete user-owned meal rows first (their items
+            // cascade), then scans (their detected-food rows cascade), before deleting USER_ACCOUNT.
+            await db.MealLogs.Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
+            await db.MealScans.Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
+
+            // Remove only this account's now-unreferenced AI Estimate / User entry foods.
+            // Keep any catalogue item still referenced by another account, and never delete
+            // seeded/shared Manual, Demo, or PhilFCT catalogue rows.
+            if (accountFoodIds.Count > 0)
+            {
+                await db.Foods
+                    .Where(food => accountFoodIds.Contains(food.FoodId)
+                        && (food.DataSource == "AI Estimate" || food.DataSource == "User entry")
+                        && !db.MealItems.Any(item => item.FoodId == food.FoodId)
+                        && !db.ScanDetectedFoods.Any(detected => detected.FoodId == food.FoodId))
+                    .ExecuteDeleteAsync(ct);
+            }
+
+            var deletedAccounts = await db.UserAccounts.Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
+            if (deletedAccounts != 1)
+            {
+                await transaction.RollbackAsync(ct);
+                return Results.Conflict(new { message = "The account could not be deleted. No account data was committed as deleted." });
+            }
+
+            await transaction.CommitAsync(ct);
+            return Results.Ok(new
+            {
+                message = "Your OptiPath account and associated personal records were permanently deleted from the active database."
+            });
+        }).RequireRateLimiting("SensitiveAuth");
+
         member.MapGet("/privacy/data-export", async (ClaimsPrincipal principal, AppDbContext db, CancellationToken ct) =>
         {
             var userId = principal.UserId();
             var account = await db.UserAccounts.AsNoTracking().SingleAsync(x => x.UserId == userId, ct);
-            var profile = await ApiSupport.ProfileDtoAsync(db, account, ct);
+            var settings = await db.UserSettings.AsNoTracking().SingleOrDefaultAsync(x => x.UserId == userId, ct);
+            var includeMetrics = settings?.IncludeMetricsInExport ?? false;
+            var profileNode = JsonSerializer.SerializeToNode(
+                await ApiSupport.ProfileDtoAsync(db, account, ct),
+                new JsonSerializerOptions(JsonSerializerDefaults.Web)) as JsonObject;
+            if (!includeMetrics && profileNode is not null)
+            {
+                // The export preference applies to current profile measurements as well as histories.
+                foreach (var field in new[] { "heightCm", "weightKg", "bmi", "tdeeKcal", "activityLevel" })
+                    profileNode.Remove(field);
+            }
             var meals = await db.MealLogs.AsNoTracking().Where(x => x.UserId == userId).Include(x => x.Items).OrderBy(x => x.MealDate).ToListAsync(ct);
             var targets = await db.NutritionTargets.AsNoTracking().SingleOrDefaultAsync(x => x.UserId == userId, ct);
-            var settings = await db.UserSettings.AsNoTracking().SingleOrDefaultAsync(x => x.UserId == userId, ct);
             var reminders = await db.Reminders.AsNoTracking().Where(x => x.UserId == userId).ToListAsync(ct);
             var notifications = await db.Notifications.AsNoTracking().Where(x => x.UserId == userId).OrderBy(x => x.SentAt).ToListAsync(ct);
             var feedback = await db.Feedback.AsNoTracking().Where(x => x.UserId == userId).OrderBy(x => x.SubmittedAt).ToListAsync(ct);
             var requests = await db.DataRequests.AsNoTracking().Where(x => x.UserId == userId).OrderBy(x => x.RequestedAt).ToListAsync(ct);
-            var includeMetrics = settings?.IncludeMetricsInExport ?? false;
             var weights = includeMetrics ? await db.WeightLogs.AsNoTracking().Where(x => x.UserId == userId).OrderBy(x => x.LogDate).ToListAsync(ct) : null;
             var lifestyle = includeMetrics ? await db.DailyLifestyleLogs.AsNoTracking().Where(x => x.UserId == userId).OrderBy(x => x.LogDate).ToListAsync(ct) : null;
             var exercises = includeMetrics ? await db.ExerciseLogs.AsNoTracking().Where(x => x.UserId == userId).OrderBy(x => x.LogDate).ToListAsync(ct) : null;
@@ -544,7 +754,7 @@ public static class MemberEndpoints
             var scans = await db.MealScans.AsNoTracking().Where(x => x.UserId == userId).OrderBy(x => x.ScannedAt).Select(x => new { x.ScanId, x.ImageSource, x.ScanStatus, x.Provider, x.ScannedAt, x.ErrorMessage }).ToListAsync(ct);
             var scanIds = scans.Select(x => x.ScanId).ToArray();
             var detectedFoods = await db.ScanDetectedFoods.AsNoTracking().Where(x => scanIds.Contains(x.ScanId)).ToListAsync(ct);
-            var export = new { exportedAtUtc = DateTime.UtcNow, profile, nutritionTargets = targets, settings, reminders, notifications, meals, scans, detectedFoods, exerciseLogs = exercises, dailySummaries, progressSummaries, feedback, dataRequests = requests, includeMetricsInExport = includeMetrics, weightHistory = weights, dailyLifestyle = lifestyle };
+            var export = new { exportedAtUtc = DateTime.UtcNow, profile = profileNode, nutritionTargets = targets, settings, reminders, notifications, meals, scans, detectedFoods, exerciseLogs = exercises, dailySummaries, progressSummaries, feedback, dataRequests = requests, includeMetricsInExport = includeMetrics, weightHistory = weights, dailyLifestyle = lifestyle };
             return Results.File(JsonSerializer.SerializeToUtf8Bytes(export, new JsonSerializerOptions(JsonSerializerDefaults.Web) { WriteIndented = true }), "application/json", $"optipath-data-{DateTime.UtcNow:yyyyMMdd}.json");
         });
 

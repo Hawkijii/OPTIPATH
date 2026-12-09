@@ -12,7 +12,7 @@
 | Sensitive data | Verification/reset codes and tokens stored as hashes; raw scan image processed in memory | Define a retention policy and protect database backups/logs. |
 | API keys | .NET User Secrets for local Development | Use managed secret storage in deployment; never commit keys. |
 | Notifications | In-app notification records and read state | Reminder scheduling/push delivery is not included. |
-| Data requests | Export endpoint and deletion-request record | A deletion request is recorded; fulfilment workflow still needs owner action. |
+| Account deletion | JWT-authenticated owner endpoint; current-password recheck plus typed `DELETE MY ACCOUNT` confirmation; deletion runs in a SQL transaction | Active OptiPath account records are deleted from the database. Database backups and third-party service logs follow their separate retention policies and are not erased by this endpoint. |
 
 ## Local development
 

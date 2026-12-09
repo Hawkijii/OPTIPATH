@@ -17,7 +17,7 @@ The ERD represents the User-only nutrition-tracking process. The initial group d
 | USER_ACCOUNT | EMAIL_VERIFICATION_CODE | 1 : 0..* | An account may receive multiple verification codes over time; old codes are invalidated when a new one is issued. |
 | USER_ACCOUNT | PASSWORD_RESET_CODE | 1 : 0..* | An account may request several password-reset codes over time. |
 | USER_ACCOUNT | FEEDBACK | 1 : 0..* | An account may submit several feedback messages. |
-| USER_ACCOUNT | DATA_REQUEST | 1 : 0..* | An account may submit several export/deletion requests. |
+| USER_ACCOUNT | DATA_REQUEST | 1 : 0..* | Legacy data-request rows from the earlier request-only flow; rows are removed with their account. |
 | USER_ACCOUNT | MEAL_SCAN | 1 : 0..* | An account may run several meal scans. |
 | USER_ACCOUNT | MEAL_LOG | 1 : 0..* | An account may log several meals. |
 | MEAL_SCAN | MEAL_LOG | 1 : 0..1 | A confirmed meal may originate from one scan; manual meals have no scan. |
@@ -51,6 +51,6 @@ The ERD represents the User-only nutrition-tracking process. The initial group d
 ## SQL Server-specific notes
 
 - The unique index on `MEAL_LOG.scan_id` is filtered to non-NULL values. SQL Server unique constraints treat NULL differently from MySQL; a regular unique constraint would allow only one NULL scan ID.
-- `MEAL_LOG.scan_id` uses `NO ACTION` to avoid SQL Server cascade-path problems. Deletion is not performed from normal member endpoints.
+- `MEAL_LOG.scan_id` uses `NO ACTION` to avoid SQL Server cascade-path problems. Owner-initiated account deletion therefore removes that user’s `MEAL_LOG` rows first (cascading to `MEAL_ITEM`), then `MEAL_SCAN` rows (cascading to `SCAN_DETECTED_FOOD`), and finally `USER_ACCOUNT` in one transaction. Other user-owned rows cascade from `USER_ACCOUNT`; shared catalogue rows are not deleted unless an AI-estimate row has become unreferenced.
 - The API does not create database tables at startup. Apply the supplied SQL script first; it is the schema source of truth.
 - Existing installations must apply `database/03-email-verification-migration.sql` once. The migration adds the verification table and marks accounts that existed before this feature as verified; it does not drop or truncate existing data.

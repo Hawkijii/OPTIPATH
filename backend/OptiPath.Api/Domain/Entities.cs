@@ -130,7 +130,20 @@ public sealed class MealItem
 }
 
 public sealed class ScanDetectedFood { public int DetectedId { get; set; } public int ScanId { get; set; } public int FoodId { get; set; } public decimal EstimatedWeightG { get; set; } public decimal Quantity { get; set; } = 1; }
-public sealed class ExerciseLog { public int ExerciseId { get; set; } public int UserId { get; set; } public DateOnly LogDate { get; set; } public int ExerciseTypeId { get; set; } public int DurationMin { get; set; } public int? EstimatedKcal { get; set; } public string Status { get; set; } = "Completed"; public string? Notes { get; set; } }
+public sealed class ExerciseLog
+{
+    public int ExerciseId { get; set; }
+    public int UserId { get; set; }
+    public DateOnly LogDate { get; set; }
+    public int ExerciseTypeId { get; set; }
+    public int DurationMin { get; set; }
+    public int? EstimatedKcal { get; set; }
+    public string? IntensityLevel { get; set; }
+    public decimal? MetValue { get; set; }
+    public string? CustomActivityName { get; set; }
+    public string Status { get; set; } = "Completed";
+    public string? Notes { get; set; }
+}
 
 public sealed class DailyLifestyleLog
 {
