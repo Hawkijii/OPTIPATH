@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { number } from '../../utils/formatters';
 import { Avatar, BackHeader, PrimaryButton, AllergyPicker } from '../../components/ui/index.jsx';
-import { ProfilePhotoAvatar } from '../../features/profile/ProfilePhotoAvatar.jsx';
+import { ProfilePhotoAvatar, useProfilePhoto } from '../../features/profile/ProfilePhotoAvatar.jsx';
 import { Bell, ChevronRight, Settings, ShieldCheck } from 'lucide-react';
 import { formatEnergy, formatHeight, formatWeight, heightToCm, heightToInput, weightToInput, weightToKg } from '../../features/settings/unitConversions.js';
 import { useUnits } from '../../features/settings/useUnits.js';

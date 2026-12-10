@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Avatar } from '../../components/ui/Avatar.jsx';
 import { api } from '../../services/api/optipathApi.js';
 
-export function ProfilePhotoAvatar({ name, large = false, onError }) {
+export function useProfilePhoto(onError) {
   const [photoUrl, setPhotoUrl] = useState('');
 
   useEffect(() => {
@@ -21,5 +21,10 @@ export function ProfilePhotoAvatar({ name, large = false, onError }) {
     };
   }, [onError]);
 
+  return photoUrl;
+}
+
+export function ProfilePhotoAvatar({ name, large = false, onError }) {
+  const photoUrl = useProfilePhoto(onError);
   return <Avatar large={large} name={name} photo={photoUrl}/>;
 }
