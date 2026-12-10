@@ -1,4 +1,5 @@
 import { AuthScreen } from './auth/AuthPages.jsx';
+import { WelcomeScreen } from './auth/WelcomeScreen.jsx';
 import { BmiScreen, GoalScreen, DietScreen } from './onboarding/OnboardingPages.jsx';
 import { HomeScreen, NotificationsScreen, AlertScreen, ActivityScreen } from './dashboard/DashboardPages.jsx';
 import { DiaryScreen, EditMealScreen, ManualEntryScreen, SavedScreen } from './diary/DiaryPages.jsx';
@@ -12,6 +13,7 @@ import { formatEnergy } from '../features/settings/unitConversions.js';
 export function ScreenRouter(props) {
   const { screen, setScreen, profile, setProfile, goals, meals, notifications, prefs, setPrefs, units, appearance, setAppearance, scanImage, onFile, onAnalyze, reviewItems, setReviewItems, savedMeal, editingMeal, manualDefaultMeal, previousScreen, settingsReturn, setToast, navigate, login, beginSignup, forgotPassword, verifyResetCode, resetPassword, verifyEmailCode, resendEmailVerification, completeBmi, finishOnboarding, openManual, saveNewMeal, saveScanMeal, deleteMeal, updateMeal, markRead, exportDiary, activity, progressData, loadProgress } = props;
 
+  if (screen === 'welcome') return <WelcomeScreen onContinue={() => setScreen('login')} />;
   if (['login', 'signup', 'verify-email', 'email-verified', 'forgot-password', 'verify-code', 'reset-password'].includes(screen)) {
     return <AuthScreen screen={screen} setScreen={setScreen} initialEmail={props.pendingRegistration?.email || profile?.email || ''} onLogin={login} onBeginSignup={beginSignup} onForgotPassword={forgotPassword} onVerifyCode={verifyResetCode} onResetPassword={resetPassword} onVerifyEmail={verifyEmailCode} onResendVerification={resendEmailVerification} onContinueAfterVerification={props.continueAfterVerification} verificationNotice={props.verificationNotice} />;
   }

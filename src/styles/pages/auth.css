@@ -65,3 +65,355 @@
 .recovery-foot button:disabled{opacity:.45;cursor:not-allowed}
 .auth-form .field-control input{min-width:0}
 .auth-screen .logo-subtitle{max-width:230px}
+
+
+/* First-open welcome screen: calm full-bleed hero with a full-page food texture. */
+.screen-content:has(.welcome-screen) {
+  padding: 0 !important;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #f6f9f2;
+}
+
+.app-viewport:has(.welcome-screen),
+.app-main-column:has(.welcome-screen) {
+  background: #f6f9f2;
+}
+
+.welcome-screen {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  width: 100%;
+  min-height: 100svh;
+  padding: 0;
+  overflow: hidden;
+  color: #1e3a2a;
+  background: #f4f8ef;
+}
+
+/* The Home food hero now textures the entire welcome page, not just the model area. */
+.welcome-screen::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  background-image: url('/optipath-food-hero.webp');
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  opacity: .34;
+}
+
+/* Soft wash keeps the text crisp while allowing the food image to read across the page. */
+.welcome-screen::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg,
+      rgba(250, 252, 247, .86) 0%,
+      rgba(250, 252, 247, .78) 34%,
+      rgba(248, 251, 245, .58) 62%,
+      rgba(246, 250, 242, .42) 100%),
+    radial-gradient(ellipse at 55% 52%, rgba(255, 255, 255, .08), transparent 56%);
+}
+
+.welcome-shell {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 1760px);
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: clamp(28px, 3.2vw, 56px) clamp(28px, 6vw, 108px) clamp(28px, 3.6vw, 58px);
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.welcome-brand {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 54px;
+}
+
+.welcome-brand .logo-lockup.compact { gap: 13px; }
+.welcome-brand .logo-lockup.compact .logo-mark.logo-image {
+  width: 50px;
+  height: 50px;
+}
+.welcome-brand .logo-lockup.compact .logo-word {
+  color: #1d402d;
+  font-size: 20px;
+  font-weight: 850;
+  letter-spacing: .085em;
+}
+
+.welcome-layout {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(390px, .86fr) minmax(0, 1.14fr);
+  align-items: center;
+  gap: clamp(20px, 2.1vw, 40px);
+  min-height: 0;
+  padding-top: clamp(8px, 1vh, 18px);
+}
+
+.welcome-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  order: 1;
+  min-width: 0;
+  max-width: 700px;
+  gap: 19px;
+  padding: 0;
+  transform: translateY(-1vh);
+}
+
+.welcome-copy h1 {
+  max-width: 700px;
+  margin: 0;
+  color: #1b3b29;
+  font-family: Manrope, sans-serif;
+  font-size: clamp(58px, 5.15vw, 90px);
+  font-weight: 850;
+  letter-spacing: -.062em;
+  line-height: 1.015;
+  text-wrap: balance;
+}
+
+.welcome-copy p {
+  margin: 0 0 12px;
+  color: #526f5e;
+  font-size: clamp(19px, 1.55vw, 24px);
+  font-weight: 550;
+  line-height: 1.5;
+}
+
+.welcome-continue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: min(100%, 300px);
+  min-height: 62px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 16px;
+  color: #063b27;
+  background: linear-gradient(110deg, #2fc58a 0%, #62dba9 100%);
+  box-shadow: 0 12px 28px rgba(36, 160, 103, .19);
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+}
+
+.welcome-continue:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px rgba(36, 160, 103, .23);
+  filter: saturate(1.04);
+}
+
+.welcome-continue:active { transform: translateY(0) scale(.99); }
+.welcome-continue:focus-visible { outline: 3px solid rgba(23, 151, 91, .32); outline-offset: 4px; }
+
+.welcome-art {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  order: 2;
+  width: 100%;
+  height: min(84svh, 900px);
+  min-width: 0;
+  min-height: 0;
+  overflow: visible;
+}
+
+/* Background photography is page-wide; the original transparent model stays in front. */
+.welcome-art::before { content: none; display: none; }
+
+.welcome-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 940px;
+  object-fit: contain;
+  object-position: center;
+  transform: scale(1.07);
+  filter: drop-shadow(0 18px 24px rgba(39, 84, 52, .11));
+}
+
+.dark-mode .screen-content:has(.welcome-screen),
+.dark-mode .app-viewport:has(.welcome-screen),
+.dark-mode .app-main-column:has(.welcome-screen) {
+  background: #0d1b13;
+}
+
+.dark-mode .welcome-screen {
+  color: #eff8f1;
+  background: #0d1b13;
+}
+
+.dark-mode .welcome-screen::before { opacity: .13; }
+.dark-mode .welcome-screen::after {
+  background: linear-gradient(90deg,
+    rgba(8, 22, 14, .91) 0%,
+    rgba(8, 22, 14, .82) 38%,
+    rgba(8, 22, 14, .68) 68%,
+    rgba(8, 22, 14, .58) 100%);
+}
+.dark-mode .welcome-brand .logo-word,
+.dark-mode .welcome-copy h1 { color: #eff8f1; }
+.dark-mode .welcome-copy p { color: #b0c8b8; }
+
+/* Tablet: keep the model centered and the action comfortably below it. */
+@media (min-width: 600px) and (max-width: 899px) {
+  .screen-content:has(.welcome-screen) { padding: 0 !important; }
+  .welcome-screen::before { background-position: 70% center; opacity: .28; }
+  .welcome-screen::after {
+    background: linear-gradient(180deg, rgba(250, 252, 247, .66), rgba(248, 251, 245, .76));
+  }
+  .welcome-shell {
+    width: 100%;
+    min-height: 100svh;
+    padding: 24px 30px 30px;
+  }
+  .welcome-brand { justify-content: center; min-height: 52px; }
+  .welcome-brand .logo-lockup.compact .logo-mark.logo-image { width: 46px; height: 46px; }
+  .welcome-brand .logo-lockup.compact .logo-word { font-size: 18px; }
+  .welcome-layout {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding-top: 4px;
+  }
+  .welcome-art {
+    order: 1;
+    flex: 0 1 auto;
+    width: 100%;
+    height: clamp(350px, 47svh, 520px);
+  }
+  .welcome-art img { width: min(100%, 620px); max-width: 620px; transform: scale(1.07); }
+  .welcome-copy {
+    order: 2;
+    align-items: center;
+    max-width: 100%;
+    gap: 10px;
+    padding: 0 4px 8px;
+    text-align: center;
+    transform: none;
+  }
+  .welcome-copy h1 { max-width: 100%; font-size: clamp(42px, 5.8vw, 58px); }
+  .welcome-copy p { margin: 0 0 8px; font-size: 18px; }
+  .welcome-continue { width: min(100%, 390px); }
+}
+
+/* Phone: centered, slightly larger model with the same full-page food texture. */
+@media (max-width: 599px) {
+  .screen-content:has(.welcome-screen) {
+    padding: 0 !important;
+    overflow-y: auto;
+  }
+  .welcome-screen {
+    min-height: 100svh;
+    padding: 0;
+    background: #f6f9f2;
+  }
+  .welcome-screen::before {
+    background-position: 74% center;
+    background-size: cover;
+    opacity: .27;
+  }
+  .welcome-screen::after {
+    background: linear-gradient(180deg,
+      rgba(250, 252, 247, .70) 0%,
+      rgba(248, 251, 245, .64) 48%,
+      rgba(246, 250, 242, .74) 100%);
+  }
+  .welcome-shell {
+    width: 100%;
+    min-height: 100svh;
+    padding: max(16px, env(safe-area-inset-top, 0px)) 17px max(20px, env(safe-area-inset-bottom, 0px));
+    overflow: hidden;
+  }
+  .welcome-brand { justify-content: center; min-height: 50px; }
+  .welcome-brand .logo-lockup.compact { gap: 10px; }
+  .welcome-brand .logo-lockup.compact .logo-mark.logo-image { width: 43px; height: 43px; }
+  .welcome-brand .logo-lockup.compact .logo-word { font-size: 17px; letter-spacing: .075em; }
+  .welcome-layout {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    padding-top: 0;
+  }
+  .welcome-art {
+    order: 1;
+    flex: 0 0 auto;
+    width: 100%;
+    height: clamp(360px, 54svh, 500px);
+    max-height: 500px;
+    min-height: 310px;
+    margin: 0 auto 2px;
+  }
+  .welcome-art img {
+    width: min(118%, 540px);
+    max-width: none;
+    height: 100%;
+    transform: scale(1.13);
+  }
+  .welcome-copy {
+    order: 2;
+    align-items: center;
+    max-width: 100%;
+    gap: 9px;
+    padding: 0 3px 7px;
+    text-align: center;
+    transform: none;
+  }
+  .welcome-copy h1 {
+    max-width: 440px;
+    font-size: clamp(32px, 8vw, 42px);
+    letter-spacing: -.052em;
+    line-height: 1.08;
+  }
+  .welcome-copy p { margin: 0 0 8px; font-size: 16px; }
+  .welcome-continue { width: min(100%, 400px); min-height: 57px; border-radius: 15px; font-size: 17px; }
+}
+
+@media (max-width: 360px) {
+  .welcome-shell { padding-left: 13px; padding-right: 13px; }
+  .welcome-art { height: clamp(320px, 49svh, 400px); min-height: 290px; }
+  .welcome-art img { transform: scale(1.08); }
+  .welcome-copy h1 { font-size: 30px; }
+}
+
+@media (max-height: 680px) and (max-width: 599px) {
+  .welcome-shell { padding-top: max(10px, env(safe-area-inset-top, 0px)); padding-bottom: 12px; }
+  .welcome-brand { min-height: 43px; }
+  .welcome-art { height: 42svh; min-height: 235px; }
+  .welcome-copy { gap: 6px; }
+  .welcome-copy p { margin-bottom: 4px; }
+  .welcome-continue { min-height: 52px; }
+}

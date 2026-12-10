@@ -92,7 +92,7 @@ function mapActivity(item = {}) {
 }
 
 export default function App() {
-  const [screen, setScreen] = useState('login');
+  const [screen, setScreen] = useState('welcome');
   const [activeTab, setActiveTab] = useState('home');
   const [profile, setProfile] = useState(EMPTY_PROFILE);
   const [goals, setGoals] = useState(EMPTY_GOALS);
@@ -880,7 +880,7 @@ export default function App() {
     }
   }
 
-  const isAuth = ['login', 'signup', 'verify-email', 'email-verified', 'forgot-password', 'verify-code', 'reset-password'].includes(screen);
+  const isAuth = ['welcome', 'login', 'signup', 'verify-email', 'email-verified', 'forgot-password', 'verify-code', 'reset-password'].includes(screen);
   const isStandaloneWorkspace = false;
   const isOnboarding = ['bmi', 'goal-selection', 'diet-preference'].includes(screen);
   const noBottom = isAuth || isOnboarding || screen === 'notifications';
