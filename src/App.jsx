@@ -8,10 +8,12 @@ import { localDateKey } from './utils/date';
 import { ScreenRouter } from './pages/ScreenRouter';
 import { mapNotification } from './features/notifications/notificationUtils.js';
 import { ConnectionLoader } from './components/ui/ConnectionLoader.jsx';
+import { UnitsProvider } from './features/settings/UnitsProvider.jsx';
 
 const EMPTY_PROFILE = {
   id: '', name: '', email: '', age: '', sex: '', height: '', weight: '', bmi: '',
   goal: 'Maintain', diet: ['Balanced'], restrictions: '', activity: '',
+  profilePhoto: '',
 };
 const EMPTY_GOALS = { calories: 0, protein: 0, carbs: 0, fat: 0 };
 const DEFAULT_UNITS = { energy: 'kcal', weight: 'kg', height: 'cm' };
@@ -37,6 +39,7 @@ function mapProfile(data = {}, identity = {}) {
     diet: Array.isArray(data.dietPreferences ?? data.diet) ? (data.dietPreferences ?? data.diet) : ((data.dietPreferences ?? data.diet) ? [data.dietPreferences ?? data.diet] : EMPTY_PROFILE.diet),
     restrictions: data.allergies ?? data.restrictions ?? '',
     activity: data.activityLevel ?? data.activity ?? '',
+    profilePhoto: data.profilePhoto ?? identity.profilePhoto ?? '',
   };
 }
 
@@ -541,20 +544,57 @@ export default function App() {
     } catch (error) { setToast(error.message || 'Unable to update this food entry.'); }
   }
 
-  async function saveProfile(nextProfile = profile) {
+  async function saveProfile(nextProfile = profile, photoChanges = {}) {
     try {
       const firstName = String(nextProfile.name || '').trim().split(/\s+/)[0] || '';
       const lastName = String(nextProfile.name || '').trim().split(/\s+/).slice(1).join(' ');
       const result = await api.profile.update({
         firstName, lastName, age: Number(nextProfile.age) || null, sex: nextProfile.sex,
         heightCm: Number(nextProfile.height) || null, weightKg: Number(nextProfile.weight) || null,
-        email: nextProfile.email, activityLevel: nextProfile.activity, goalType: nextProfile.goal,
+        activityLevel: nextProfile.activity, goalType: nextProfile.goal,
         dietPreferences: nextProfile.diet || [], allergies: nextProfile.restrictions || '',
       });
-      setProfile(mapProfile(result, nextProfile));
+      let profileData = result;
+      if (photoChanges.photoFile) {
+        const savedPhoto = await api.profile.uploadPhoto(photoChanges.photoFile);
+        profileData = { ...result, profilePhoto: savedPhoto?.profilePhoto ?? result.profilePhoto };
+      } else if (photoChanges.removePhoto) {
+        await api.profile.removePhoto();
+        profileData = { ...result, profilePhoto: '' };
+      }
+      setProfile(mapProfile(profileData, nextProfile));
       setToast('Profile updated.');
       setScreen('profile');
-    } catch (error) { setToast(error.message || 'Unable to update your profile.'); }
+      return true;
+    } catch (error) {
+      setToast(error.message || 'Unable to update your profile.');
+      return false;
+    }
+  }
+
+  async function requestEmailChange(email) {
+    try {
+      const result = await api.auth.requestEmailChange(email);
+      setToast(result.message || 'Check the new email address for a verification code.');
+      return true;
+    } catch (error) {
+      setToast(error.message || 'Unable to request an email change.');
+      return false;
+    }
+  }
+
+  async function verifyEmailChange(email, code) {
+    try {
+      const result = await api.auth.verifyEmailChange(email, code);
+      const user = authStorage.getUser() || {};
+      authStorage.setUser({ ...user, email: result.email });
+      setProfile((current) => ({ ...current, email: result.email }));
+      setToast(result.message || 'Email updated and verified.');
+      return true;
+    } catch (error) {
+      setToast(error.message || 'Unable to verify the new email address.');
+      return false;
+    }
   }
 
   async function saveGoals() {
@@ -580,14 +620,46 @@ export default function App() {
     } catch (error) { setToast(error.message || 'Unable to save preferences.'); }
   }
 
-  async function saveGoalsOnly() {
-    try {
-      const [goalResult] = await Promise.all([
-        api.goals.update({ dailyCalorieTarget: Number(goals.calories), proteinTargetGrams: Number(goals.protein), carbohydrateTargetGrams: Number(goals.carbs), fatTargetGrams: Number(goals.fat) }),
-        api.preferences.update({ units, appearance, privacy }),
-      ]);
-      setGoals(mapGoals(goalResult)); setToast('Nutrition targets and units saved.'); setScreen('settings');
-    } catch (error) { setToast(error.message || 'Unable to save nutrition targets.'); }
+  async function saveGoalsOnly(nextUnits = units, nextGoals = goals) {
+    const changedUnits = Object.fromEntries(Object.entries(nextUnits).filter(([key, value]) => value !== units[key]));
+    const targetsChanged = ['calories', 'protein', 'carbs', 'fat'].some((key) => Number(nextGoals[key]) !== Number(goals[key]));
+    if (!Object.keys(changedUnits).length && !targetsChanged) {
+      setToast('No changes to apply.');
+      setScreen('settings');
+      return;
+    }
+
+    const targetPayload = {
+      dailyCalorieTarget: Number(nextGoals.calories),
+      proteinTargetGrams: Number(nextGoals.protein),
+      carbohydrateTargetGrams: Number(nextGoals.carbs),
+      fatTargetGrams: Number(nextGoals.fat),
+    };
+    const [savedPreferences, savedTargets] = await Promise.all([
+      Object.keys(changedUnits).length
+        ? api.preferences.update({ units: changedUnits })
+        : Promise.resolve(null),
+      targetsChanged ? api.goals.update(targetPayload) : Promise.resolve(null),
+    ]);
+
+    if (Object.keys(changedUnits).length) {
+      const savedUnits = savedPreferences?.units || (await api.preferences.get())?.units;
+      if (!savedUnits || Object.entries(changedUnits).some(([key, value]) => savedUnits[key] !== value)) {
+        throw new Error('The server did not confirm saving your unit preferences. Please try again.');
+      }
+      setUnits({ ...units, ...savedUnits });
+    }
+
+    if (targetsChanged) {
+      const confirmedGoals = mapGoals(savedTargets);
+      if (['calories', 'protein', 'carbs', 'fat'].some((key) => confirmedGoals[key] !== Number(nextGoals[key]))) {
+        throw new Error('The server did not confirm saving all nutrition targets. Please try again.');
+      }
+      setGoals(confirmedGoals);
+    }
+
+    setToast('Units and nutrition targets saved.');
+    setScreen('settings');
   }
 
   async function saveAppearance() {
@@ -600,11 +672,13 @@ export default function App() {
     } catch (error) { setToast(error.message || 'Unable to save appearance preferences.'); }
   }
 
-  async function savePrivacy() {
+  async function savePrivacy(nextPrivacy = privacy) {
+    const savedPrivacy = { ...DEFAULT_PRIVACY, ...nextPrivacy };
     try {
-      await api.preferences.update({ privacy, appearance, units, reminders: prefs });
+      await api.preferences.update({ privacy: savedPrivacy, appearance, units, reminders: prefs });
+      setPrivacy(savedPrivacy);
       setToast('Privacy preferences saved.');
-      setScreen('settings');
+      setScreen(settingsReturn || 'settings');
     } catch (error) { setToast(error.message || 'Unable to save privacy preferences.'); }
   }
 
@@ -670,10 +744,12 @@ export default function App() {
     }
   }
 
-  async function exportDiary() {
+  async function exportDiary(nextPrivacy = privacy) {
+    const exportPrivacy = { ...DEFAULT_PRIVACY, ...nextPrivacy };
     try {
       // Persist the current export preference first so the downloaded file reflects the visible toggle state.
-      await api.preferences.update({ privacy, appearance, units, reminders: prefs });
+      await api.preferences.update({ privacy: exportPrivacy, appearance, units, reminders: prefs });
+      setPrivacy(exportPrivacy);
       const blob = await api.privacy.exportData();
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
@@ -791,8 +867,9 @@ export default function App() {
   const isOnboarding = ['bmi', 'goal-selection', 'diet-preference'].includes(screen);
   const noBottom = isAuth || isOnboarding || screen === 'notifications';
 
-  const page = <ScreenRouter
+  const page = <UnitsProvider value={units}><ScreenRouter
     screen={screen} setScreen={setScreen} profile={profile} setProfile={setProfile} pendingRegistration={pendingRegistration} busy={busy}
+    requestEmailChange={requestEmailChange} verifyEmailChange={verifyEmailChange}
     goals={goals} setGoals={setGoals} meals={meals} notifications={notifications} prefs={prefs} setPrefs={setPrefs}
     notificationsError={notificationsError} notificationsLoading={notificationsLoading} refreshNotifications={refreshNotifications}
     dismissNotification={dismissNotification} openNotifications={openNotifications}
@@ -814,7 +891,7 @@ export default function App() {
     submitFeedback={submitFeedback} deleteAccount={deleteAccount}
     privacy={privacy} setPrivacy={setPrivacy} saveAppearance={saveAppearance} savePrivacy={savePrivacy}
     wellness={wellness} onUpdateWellness={updateWellness}
-  />;
+  /></UnitsProvider>;
 
   const tabForScreen = ['home', 'diary', 'scan', 'progress', 'profile'].includes(screen) ? screen
     : (['review', 'scanning', 'scan-error'].includes(screen) ? 'scan' : screen === 'manual-entry' ? 'diary'

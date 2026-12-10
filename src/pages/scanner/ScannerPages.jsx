@@ -4,6 +4,8 @@ import { sumNutrition } from '../../features/nutrition/mealCalculations';
 import { prepareScanFile } from '../../utils/imageUpload.js';
 import { AllergenNotice } from '../../features/allergies/AllergenNotice.jsx';
 import { BackHeader, PrimaryButton } from '../../components/ui/index.jsx';
+import { formatEnergy } from '../../features/settings/unitConversions.js';
+import { useUnits } from '../../features/settings/useUnits.js';
 import { ArrowLeft, Camera, Check, Minus, Plus, ScanLine, Sparkles, Sun, Upload, TriangleAlert } from 'lucide-react';
 
 export function ScannerScreen({ imageUrl, onFile, onAnalyze, onManual }) {
@@ -74,6 +76,7 @@ export function ScanErrorScreen({ message, imageUrl, onBack, onRetry, onChoose, 
 }
 
 export function ReviewScreen({ items, setItems, imageUrl, allergies = '', busy = false, onCancel, onSave }) {
+  const units = useUnits();
   const totals = sumNutrition(items);
   const title = items.map((f) => f.name).filter(Boolean).join(', ') || 'Scanned meal';
   function update(id, diff) { setItems(items.flatMap((f) => { if (f.id !== id) return [f]; const next = f.servings + diff; if (next <= 0) return []; const servings = Math.min(5, next); return [{ ...f, servings, calories: Math.round(f.baseCalories * servings), protein: Math.round(f.baseProtein * servings), carbs: Math.round(f.baseCarbs * servings), fat: Math.round(f.baseFat * servings) }]; })); }
@@ -82,11 +85,11 @@ export function ReviewScreen({ items, setItems, imageUrl, allergies = '', busy =
     {imageUrl && <div className="result-photo"><img src={imageUrl} alt="The meal you scanned"/><span className="result-chip"><Check size={13} aria-hidden="true"/> Analysis complete</span></div>}
     <div className="result-title"><h2>{title}</h2><p>{items.length} detected {items.length === 1 ? 'food' : 'foods'} · review before saving</p></div>
     <AllergenNotice foods={items.map((f) => f.name)} allergies={allergies}/>
-    <section className="result-nutrition" aria-label="Estimated nutrition"><div className="result-total"><span><small>Estimated nutrition</small><b>Total calories</b></span><strong>{number(totals.calories)}<em>kcal</em></strong></div>
+    <section className="result-nutrition" aria-label="Estimated nutrition"><div className="result-total"><span><small>Estimated nutrition</small><b>Total energy</b></span><strong>{formatEnergy(totals.calories, units.energy)}</strong></div>
       <div className="result-macros"><span><strong>{number(totals.protein)} g</strong><small><i className="blue"/>Protein</small></span><span><strong>{number(totals.carbs)} g</strong><small><i className="orange"/>Carbs</small></span><span><strong>{number(totals.fat)} g</strong><small><i className="red"/>Fats</small></span></div></section>
     <p className="result-note">AI estimates may vary. Review the food and portions before adding to your diary.</p>
     <h3 className="small-label">Review &amp; adjust portions</h3>
-    {items.map((f) => <div className="detected-food" key={f.id}><div><b>{f.name}</b><small>{f.serving} · {f.category} · {number(f.calories)} kcal</small><small className="nutrition-source">{f.source}</small></div><div className="detected-food-actions"><div className="serving-controls"><button type="button" onClick={() => update(f.id, -0.5)} aria-label={`Decrease portion of ${f.name}`}><Minus size={14}/></button><span aria-label={`${f.servings} servings`}>{f.servings}x</span><button type="button" onClick={() => update(f.id, 0.5)} aria-label={`Increase portion of ${f.name}`}><Plus size={14}/></button></div><button type="button" className="remove-detected-food" onClick={() => remove(f.id)} aria-label={`Remove ${f.name}`} title={`Remove ${f.name}`}>×</button></div></div>)}
+    {items.map((f) => <div className="detected-food" key={f.id}><div><b>{f.name}</b><small>{f.serving} · {f.category} · {formatEnergy(f.calories, units.energy)}</small><small className="nutrition-source">{f.source}</small></div><div className="detected-food-actions"><div className="serving-controls"><button type="button" onClick={() => update(f.id, -0.5)} aria-label={`Decrease portion of ${f.name}`}><Minus size={14}/></button><span aria-label={`${f.servings} servings`}>{f.servings}x</span><button type="button" onClick={() => update(f.id, 0.5)} aria-label={`Increase portion of ${f.name}`}><Plus size={14}/></button></div><button type="button" className="remove-detected-food" onClick={() => remove(f.id)} aria-label={`Remove ${f.name}`} title={`Remove ${f.name}`}>×</button></div></div>)}
     <div className="review-actions"><button type="button" onClick={onCancel} disabled={busy}>Cancel</button><PrimaryButton onClick={() => onSave(totals)} disabled={!items.length || busy}><Check size={16} aria-hidden="true"/> {busy ? 'Saving…' : 'Add to Diary'}</PrimaryButton></div>
   </div>;
 }

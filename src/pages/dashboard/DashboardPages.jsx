@@ -6,9 +6,12 @@ import { DAILY_MOVEMENT_GOALS, summarizeDailyMovement, summarizeExerciseSessions
 import { getCalorieStatus, sumNutrition } from '../../features/nutrition/mealCalculations';
 import { EXERCISE_CATALOGUE, getDefaultExerciseIntensity, getExerciseDefinition } from '../../features/exercise/exerciseCatalogue.js';
 import { BackHeader, CalorieRing, Logo, MacroCard, PrimaryButton, TagSmall } from '../../components/ui/index.jsx';
+import { energyToDisplay, formatEnergy } from '../../features/settings/unitConversions.js';
+import { useUnits } from '../../features/settings/useUnits.js';
 import { Activity, Bell, Camera, ChevronRight, Footprints, Moon, Plus, Utensils, X, Droplet, Minus, BellRing, TriangleAlert, Trophy, Pencil, Dumbbell, Trash2 } from 'lucide-react';
 
 export function HomeScreen({ profile, goals, meals, notifications, activity = [], wellness = {}, progressData, onNavigate, onOpenAlert, onOpenNotifications, onQuickAdd, onOpenActivity }) {
+  const units = useUnits();
   const today = localDateKey();
   const totals = sumNutrition(meals.filter((m) => m.date === today));
   const targetConfigured = Number(goals.calories) > 0;
@@ -22,13 +25,13 @@ export function HomeScreen({ profile, goals, meals, notifications, activity = []
   const activityCalories = exerciseSummary.estimatedCalories;
   return <div className="main-screen home-main"><div className="home-top"><Logo compact/><button className="icon-button notification-button" onClick={onOpenNotifications} aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}><Bell size={19}/>{unread > 0 && <i className="notification-badge">{unread > 9 ? '9+' : unread}</i>}</button></div>
     <div className="greeting"><div><h1>{timeGreeting}, {(profile.name || 'there').split(' ')[0]}</h1><p>Let's reach your nutrition goals today!</p></div><div className="goal-tags"><span>{profile.goal === 'Maintain' ? '⚖️ Maintain' : profile.goal === 'Weight Loss' ? '🔥 Weight Loss' : profile.goal === 'Muscle Gain' ? '💪 Muscle Gain' : 'Set a goal'}</span><span>🥗 {profile.diet?.[0] || 'No diet preference'}</span>{Number(progressData?.streakDays) > 0 && <span className="streak-pill"><span aria-hidden="true">🔥</span> {progressData.streakDays}-day streak</span>}</div></div>
-    <section className="home-calorie-card"><CalorieRing value={totals.calories} goal={goals.calories}/><p className={over ? 'over-text' : 'remaining-text'}>{!targetConfigured ? 'Set your daily calorie target' : over ? `${number(Math.abs(remaining))} kcal over target` : `${number(remaining)} kcal left`} <span>{targetConfigured ? `· ${number(goals.calories)} kcal target` : '· No target saved yet'}</span></p></section>
+    <section className="home-calorie-card"><CalorieRing value={totals.calories} goal={goals.calories}/><p className={over ? 'over-text' : 'remaining-text'}>{!targetConfigured ? 'Set your daily calorie target' : over ? `${formatEnergy(Math.abs(remaining), units.energy)} over target` : `${formatEnergy(remaining, units.energy)} left`} <span>{targetConfigured ? `· ${formatEnergy(goals.calories, units.energy)} target` : '· No target saved yet'}</span></p></section>
     <div className="macro-grid"><MacroCard name="Protein" value={totals.protein} target={goals.protein} color="blue"/><MacroCard name="Carbs" value={totals.carbs} target={goals.carbs} color="orange"/><MacroCard name="Fat" value={totals.fat} target={goals.fat} color="red"/></div>
     <div className="quick-actions"><button className="quick-add" onClick={() => onQuickAdd('manual')}><Plus size={16}/> Add Food</button><button className="quick-scan" onClick={() => onNavigate('scan')}><Camera size={16}/> Scan Meal</button></div>
     <div className="section-title-row"><h2>Daily activity</h2><button onClick={onOpenActivity}>View all <ChevronRight size={13}/></button></div>
     <button type="button" className="home-activity-card" onClick={onOpenActivity} aria-label="Open exercise log">
       <span className="home-activity-copy"><small>Exercise sessions</small><strong>{exerciseMinutes} min</strong><small>{exerciseSummary.sessionCount} {exerciseSummary.sessionCount === 1 ? 'session' : 'sessions'} logged</small><small className="faint">{exerciseSummary.sessionCount === 0 ? 'Log a workout to see estimated energy' : `${exerciseSummary.estimatedSessionCount} of ${exerciseSummary.sessionCount} sessions estimated`}</small></span>
-      <span className="burn-ring"><b>{exerciseSummary.estimatedSessionCount ? number(activityCalories) : '—'}</b><small>est. kcal burned</small></span>
+      <span className="burn-ring"><b>{exerciseSummary.estimatedSessionCount ? formatEnergy(activityCalories, units.energy) : '—'}</b><small>estimated energy burned</small></span>
     </button>
     <button type="button" className="home-movement-card" onClick={onOpenActivity} aria-label="Open daily movement and wellness tracking">
       <span className="home-movement-heading"><b>Daily movement</b><small>Tracked separately from workouts</small></span>
@@ -37,7 +40,7 @@ export function HomeScreen({ profile, goals, meals, notifications, activity = []
         <span className="home-movement-metric"><span><small>Movement breaks</small><b>{movementSummary.movementBreaks} <em>/ {number(movementSummary.movementBreakGoal)}</em></b></span><i><u style={{ width: `${movementSummary.movementBreaksPercent}%` }}/></i></span>
       </span>
     </button>
-    {activity.length > 0 && <div className="home-activity-list">{activity.slice(0, 3).map((row) => <button type="button" key={row.id} onClick={onOpenActivity}><span className="activity-icon mint"><Footprints size={14}/></span><span><b>{row.type}</b><small>{row.durationMinutes ? `${row.durationMinutes} min · ` : ''}{row.intensity ? `${row.intensity} effort · ` : ''}{row.estimatedCalories == null || row.estimatedCalories <= 0 ? 'No estimate available' : `~${number(row.estimatedCalories)} kcal estimated`}</small></span></button>)}</div>}
+    {activity.length > 0 && <div className="home-activity-list">{activity.slice(0, 3).map((row) => <button type="button" key={row.id} onClick={onOpenActivity}><span className="activity-icon mint"><Footprints size={14}/></span><span><b>{row.type}</b><small>{row.durationMinutes ? `${row.durationMinutes} min · ` : ''}{row.intensity ? `${row.intensity} effort · ` : ''}{row.estimatedCalories == null || row.estimatedCalories <= 0 ? 'No estimate available' : `~${formatEnergy(row.estimatedCalories, units.energy)} estimated`}</small></span></button>)}</div>}
     <button className={`daily-alert-card ${over ? 'over' : ''}`} onClick={onOpenAlert}><span className="activity-icon mint"><BellRing size={16}/></span><span><b>Daily calorie check-in</b><small>Review your saved food intake against your daily goal.</small></span><span className="alert-state">{!targetConfigured ? 'No target' : over ? 'Over target' : 'On track'}</span></button>
   </div>;
 }
@@ -74,11 +77,12 @@ export function NotificationsScreen({ items, error = '', loading = false, onBack
 }
 
 export function AlertScreen({ meals, goals, onBack, onDiary }) {
+  const units = useUnits();
   const today = localDateKey();
   const total = meals.filter((m) => m.date === today).reduce((a,m)=>a+m.calories,0);
   const targetConfigured = Number(goals.calories) > 0;
   const over = targetConfigured ? Math.max(0,total-goals.calories) : 0;
-  return <div className="main-screen calorie-alert-screen"><BackHeader title="Daily calorie check-in" onBack={onBack}/><div className="alert-detail-icon" aria-hidden="true">♧</div><h2 className="alert-detail-title">Your daily check-in</h2><p className="alert-detail-date">Today, {new Date().toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short'})}</p><section className="alert-notice"><span aria-hidden="true">♧</span><div><b>Daily calorie check-in</b><small>Today</small><h3>{!targetConfigured ? 'Your daily target is not set yet.' : over ? `You're ${number(over)} kcal over today.` : 'Your daily check-in is ready.'}</h3><p>{!targetConfigured ? 'Choose a daily food target in your profile to compare your intake.' : over ? 'One day does not define your progress. Keep your usual routine and take a look at your diary.' : 'Review your saved meals and daily nutrition progress.'}</p></div></section><section className="alert-total"><b>Daily calorie tracker</b><TagSmall>{!targetConfigured ? 'No target' : over ? 'Over target' : 'On track'}</TagSmall><div className="alert-total-row"><CalorieRing value={total} goal={goals.calories}/><div><strong>{number(total)}</strong><small>kcal consumed</small><b>{targetConfigured ? `${number(goals.calories)} kcal` : 'Not set'}</b><small>Daily food target</small>{targetConfigured && <em>{over ? `${number(over)} kcal over target` : `${number(Math.max(0, goals.calories - total))} kcal remaining`}</em>}</div></div></section><PrimaryButton onClick={onDiary}>Review diary</PrimaryButton></div>;
+  return <div className="main-screen calorie-alert-screen"><BackHeader title="Daily calorie check-in" onBack={onBack}/><div className="alert-detail-icon" aria-hidden="true">♧</div><h2 className="alert-detail-title">Your daily check-in</h2><p className="alert-detail-date">Today, {new Date().toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short'})}</p><section className="alert-notice"><span aria-hidden="true">♧</span><div><b>Daily calorie check-in</b><small>Today</small><h3>{!targetConfigured ? 'Your daily target is not set yet.' : over ? `You're ${formatEnergy(over, units.energy)} over today.` : 'Your daily check-in is ready.'}</h3><p>{!targetConfigured ? 'Choose a daily food target in your profile to compare your intake.' : over ? 'One day does not define your progress. Keep your usual routine and take a look at your diary.' : 'Review your saved meals and daily nutrition progress.'}</p></div></section><section className="alert-total"><b>Daily calorie tracker</b><TagSmall>{!targetConfigured ? 'No target' : over ? 'Over target' : 'On track'}</TagSmall><div className="alert-total-row"><CalorieRing value={total} goal={goals.calories}/><div><strong>{number(energyToDisplay(total, units.energy))}</strong><small>{units.energy === 'kJ' ? 'kJ' : 'kcal'} consumed</small><b>{targetConfigured ? formatEnergy(goals.calories, units.energy) : 'Not set'}</b><small>Daily food target</small>{targetConfigured && <em>{over ? `${formatEnergy(Math.max(0, total - goals.calories), units.energy)} over target` : `${formatEnergy(Math.max(0, goals.calories - total), units.energy)} remaining`}</em>}</div></div></section><PrimaryButton onClick={onDiary}>Review diary</PrimaryButton></div>;
 }
 
 const HABIT_TARGETS = { steps: DAILY_MOVEMENT_GOALS.steps, breaks: DAILY_MOVEMENT_GOALS.movementBreaks, glasses: 8, sleepHours: 8 };
@@ -96,6 +100,7 @@ function Stepper({ label, goalText, display, onMinus, onPlus, icon: Icon, pendin
 }
 
 export function ActivityScreen({ activity = [], wellness = {}, onBack, onAdd, onUpdate, onDelete, onUpdateWellness }) {
+  const units = useUnits();
   const [showExerciseForm, setShowExerciseForm] = useState(false);
   const [editingExerciseId, setEditingExerciseId] = useState(null);
   const [type, setType] = useState('Walking');
@@ -231,7 +236,7 @@ export function ActivityScreen({ activity = [], wellness = {}, onBack, onAdd, on
 
     <section className="activity-card exercise-summary">
       <div><small>Exercise duration</small><strong>{number(exerciseSummary.totalMinutes)} min</strong></div>
-      <div><small>Estimated calories burned</small><strong>{exerciseSummary.estimatedSessionCount ? `~${number(exerciseSummary.estimatedCalories)} kcal` : '—'}</strong></div>
+      <div><small>Estimated energy burned</small><strong>{exerciseSummary.estimatedSessionCount ? `~${formatEnergy(exerciseSummary.estimatedCalories, units.energy)}` : '—'}</strong></div>
       <div className="exercise-summary-detail">
         <span>{exerciseSummary.sessionCount} {exerciseSummary.sessionCount === 1 ? 'workout' : 'workouts'} logged</span>
         <span>{exerciseSummary.estimatedSessionCount} of {exerciseSummary.sessionCount} estimated</span>
@@ -247,7 +252,7 @@ export function ActivityScreen({ activity = [], wellness = {}, onBack, onAdd, on
           <div className="exercise-row-copy">
             <b>{row.customActivityName || row.type}</b>
             <small>{row.durationMinutes} min{row.intensity ? ` · ${row.intensity} effort` : ''}{row.metValue ? ` · ${Number(row.metValue).toFixed(1)} MET` : ''}</small>
-            <small>{row.estimatedCalories == null || row.estimatedCalories <= 0 ? 'No estimate available for this activity' : `~${number(row.estimatedCalories)} kcal estimated`}{row.notes ? ` · ${row.notes}` : ''}</small>
+            <small>{row.estimatedCalories == null || row.estimatedCalories <= 0 ? 'No estimate available for this activity' : `~${formatEnergy(row.estimatedCalories, units.energy)} estimated`}{row.notes ? ` · ${row.notes}` : ''}</small>
           </div>
           <div className="exercise-row-actions">
             <button type="button" aria-label={`Edit ${row.customActivityName || row.type}`} title="Edit workout" onClick={() => openEditExerciseForm(row)}><Pencil size={14}/></button>

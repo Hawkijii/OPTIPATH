@@ -9,6 +9,8 @@ import { findPossibleAllergens, hasSavedAllergies } from '../../features/allergi
 import { searchNutritionFoods } from '../../services/nutrition/foodLookupService';
 import { scaleFoodServing, sumNutrition } from '../../features/nutrition/mealCalculations';
 import { CustomFoodForm } from '../../features/nutrition/components/CustomFoodForm.jsx';
+import { energyToDisplay, formatEnergy } from '../../features/settings/unitConversions.js';
+import { useUnits } from '../../features/settings/useUnits.js';
 import { ArrowLeft, CalendarDays, Check, ChevronLeft, ChevronRight, Plus, Search, TriangleAlert, X, Mic, Minus } from 'lucide-react';
 
 const MEAL_ICONS = { Breakfast: '🍳', Lunch: '🍲', Dinner: '🐟', Snacks: '🍎' };
@@ -40,6 +42,7 @@ function DiaryCalendar({ selectedDate, loggedDates, onPick, onClose }) {
 }
 
 export function DiaryScreen({ meals, goals, onDateChange, onAdd, onEdit, onDelete, onDetails, onBack }) {
+  const units = useUnits();
   const [selectedDate, setSelectedDate] = useState(today);
   const [calendarOpen, setCalendarOpen] = useState(false);
   useEffect(() => { onDateChange?.(selectedDate); }, [selectedDate, onDateChange]);
@@ -56,15 +59,16 @@ export function DiaryScreen({ meals, goals, onDateChange, onAdd, onEdit, onDelet
   return <div className="main-screen diary-screen">
     <header className="diary-head"><button type="button" className="back-button" onClick={onBack} aria-label="Go back"><ArrowLeft size={18}/></button><strong>Food Diary</strong><button type="button" className="calendar-button" onClick={() => setCalendarOpen(true)} aria-label="Open calendar"><CalendarDays size={16}/></button></header>
     <div className="date-nav"><button type="button" onClick={() => setSelectedDate(shiftKey(selectedDate, -1))} aria-label="Previous day"><ChevronLeft size={16}/></button><b>{dateLong}</b><button type="button" onClick={() => setSelectedDate(shiftKey(selectedDate, 1))} aria-label="Next day"><ChevronRight size={16}/></button></div>
-    <section className="diary-summary"><CalorieRing value={total} goal={goals.calories}/><div><b>Daily Calorie Tracker</b><p>{goal > 0 ? (remaining >= 0 ? `${number(remaining)} kcal remaining` : `${number(Math.abs(remaining))} kcal over target`) : `${number(total)} kcal consumed`}</p><small>{parseKey(selectedDate).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</small><div className="summary-lines">{macro('Protein', dailyTotals.protein, goals.protein, 'blue')}{macro('Carbs', dailyTotals.carbs, goals.carbs, 'orange')}{macro('Fat', dailyTotals.fat, goals.fat, 'red')}</div></div></section>
-    {groups.map((group) => { const entries = current.filter((m) => m.meal === group); const subtotal = entries.reduce((a, m) => a + m.calories, 0); return <section className="meal-group" key={group}><div className="meal-group-head"><div><span className="meal-glyph">{MEAL_ICONS[group]}</span><b>{group}</b></div><strong>{subtotal ? `${number(subtotal)} kcal` : '—'}</strong></div>
-      {entries.length ? <ul className="meal-items">{entries.map((m) => <li className="diary-entry" key={m.id}><button className="entry-info" onClick={() => onDetails(m)}><b>{m.name}</b><small>{m.serving}{m.time ? ` · ${m.time}` : ''}</small></button><strong>{number(m.calories)} <small>kcal</small></strong><button className="entry-edit" onClick={() => onEdit(m)} aria-label={`Edit ${m.name}`}>Edit</button><button className="entry-delete" onClick={() => onDelete(m.id, m.date)} aria-label={`Delete ${m.name}`}><X size={13}/></button></li>)}</ul> : <p className="empty-meal">No {group.toLowerCase()} logged yet.</p>}
+    <section className="diary-summary"><CalorieRing value={total} goal={goals.calories}/><div><b>Daily Calorie Tracker</b><p>{goal > 0 ? (remaining >= 0 ? `${formatEnergy(remaining, units.energy)} remaining` : `${formatEnergy(Math.abs(remaining), units.energy)} over target`) : `${formatEnergy(total, units.energy)} consumed`}</p><small>{parseKey(selectedDate).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</small><div className="summary-lines">{macro('Protein', dailyTotals.protein, goals.protein, 'blue')}{macro('Carbs', dailyTotals.carbs, goals.carbs, 'orange')}{macro('Fat', dailyTotals.fat, goals.fat, 'red')}</div></div></section>
+    {groups.map((group) => { const entries = current.filter((m) => m.meal === group); const subtotal = entries.reduce((a, m) => a + m.calories, 0); return <section className="meal-group" key={group}><div className="meal-group-head"><div><span className="meal-glyph">{MEAL_ICONS[group]}</span><b>{group}</b></div><strong>{subtotal ? formatEnergy(subtotal, units.energy) : '—'}</strong></div>
+      {entries.length ? <ul className="meal-items">{entries.map((m) => <li className="diary-entry" key={m.id}><button className="entry-info" onClick={() => onDetails(m)}><b>{m.name}</b><small>{m.serving}{m.time ? ` · ${m.time}` : ''}</small></button><strong>{formatEnergy(m.calories, units.energy)}</strong><button className="entry-edit" onClick={() => onEdit(m)} aria-label={`Edit ${m.name}`}>Edit</button><button className="entry-delete" onClick={() => onDelete(m.id, m.date)} aria-label={`Delete ${m.name}`}><X size={13}/></button></li>)}</ul> : <p className="empty-meal">No {group.toLowerCase()} logged yet.</p>}
       <button className="add-to-meal" onClick={() => onAdd(group, selectedDate)}><Plus size={14}/> Add {group.toLowerCase()}</button></section>; })}
     <PrimaryButton className="diary-log-button" onClick={() => onAdd('Breakfast', selectedDate)}><Plus size={16}/> Log Meal</PrimaryButton>
   </div>;
 }
 
 export function EditMealScreen({ meal: entry, onBack, onSave, onDelete }) {
+  const units = useUnits();
   const [meal, setMeal] = useState(entry.meal || 'Lunch');
   const [servings, setServings] = useState(Number(entry.servings || 1));
   const [busy, setBusy] = useState(false);
@@ -75,9 +79,9 @@ export function EditMealScreen({ meal: entry, onBack, onSave, onDelete }) {
   return <div className="main-screen edit-meal-screen"><BackHeader title="Edit Meal" onBack={onBack}/>
     <p className="edit-meal-intro">Update your logged meal.</p>
     <div className="two-fields"><label className="field"><span>Meal</span><select value={meal} onChange={(e) => setMeal(e.target.value)}><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snacks</option></select></label><label className="field"><span>Date</span><input value={dateLabel} readOnly aria-readonly="true"/></label></div>
-    <section className="meal-total-card"><div><small>Meal total</small><strong>{number(item.calories)}<em>kcal</em></strong></div><span><b>{number(item.protein)} g</b><small>Protein</small></span><span><b>{number(item.carbs)} g</b><small>Carbs</small></span><span><b>{number(item.fat)} g</b><small>Fat</small></span></section>
+    <section className="meal-total-card"><div><small>Meal total</small><strong>{formatEnergy(item.calories, units.energy)}</strong></div><span><b>{number(item.protein)} g</b><small>Protein</small></span><span><b>{number(item.carbs)} g</b><small>Carbs</small></span><span><b>{number(item.fat)} g</b><small>Fat</small></span></section>
     <div className="foods-head"><b>Foods</b><small>1 item</small></div>
-    <section className="edit-food-card"><div className="edit-food-head"><div><b>{item.name}</b><small>{number(item.calories)} kcal</small></div></div><div className="edit-food-controls"><div className="stepper-controls"><button type="button" onClick={() => adjust(-0.5)} aria-label={`Decrease ${item.name}`}><Minus size={12}/></button><output>{servings}</output><button type="button" onClick={() => adjust(0.5)} aria-label={`Increase ${item.name}`}><Plus size={12}/></button></div><span className="unit-chip">{item.serving || 'serving'}</span></div></section>
+    <section className="edit-food-card"><div className="edit-food-head"><div><b>{item.name}</b><small>{formatEnergy(item.calories, units.energy)}</small></div></div><div className="edit-food-controls"><div className="stepper-controls"><button type="button" onClick={() => adjust(-0.5)} aria-label={`Decrease ${item.name}`}><Minus size={12}/></button><output>{servings}</output><button type="button" onClick={() => adjust(0.5)} aria-label={`Increase ${item.name}`}><Plus size={12}/></button></div><span className="unit-chip">{item.serving || 'serving'}</span></div></section>
     <p className="sync-note">Changes will update your diary.</p>
     <PrimaryButton onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Save Changes'}</PrimaryButton>
     <button type="button" className="delete-meal" onClick={() => onDelete(entry.id, entry.date)}>Delete Meal</button>
@@ -85,6 +89,7 @@ export function EditMealScreen({ meal: entry, onBack, onSave, onDelete }) {
 }
 
 export function ManualEntryScreen({ onAdd, onBack, editing, defaultMeal = 'Lunch', allergies = '' }) {
+  const units = useUnits();
   const [query, setQuery] = useState(editing?.name || '');
   const [submittedQuery, setSubmittedQuery] = useState(editing?.name || '');
   const [searchRequest, setSearchRequest] = useState(0);
@@ -176,20 +181,21 @@ export function ManualEntryScreen({ onAdd, onBack, editing, defaultMeal = 'Lunch
             <TriangleAlert size={13} aria-hidden="true"/>
             <span>{buildWarningMessage(allergenHits, hasIngredients)}</span>
           </span>}        </span>
-        <strong>{f.calories} kcal</strong><Plus size={15}/>
+        <strong>{formatEnergy(f.calories, units.energy)}</strong><Plus size={15}/>
       </button>;
     })}{searchState === 'ready' && results.length === 0 && <p>No matching food found. Try a different name.</p>}</div>}
     <button type="button" className="manual-custom-toggle" onClick={() => setShowCustomFood((value) => !value)}>{showCustomFood ? 'Close manual food entry' : "Can't find your food? Enter nutrition manually"}</button>
     {showCustomFood && <CustomFoodForm onAdd={addCustomFood} onCancel={() => setShowCustomFood(false)}/>}
     <div className="manual-meal-row"><label>Selected foods <span>{selected.length}</span></label><select aria-label="Meal" value={meal} onChange={(e) => setMeal(e.target.value)}><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snacks</option></select></div>
-    {selected.length > 0 ? <div className="selected-food-list">{selected.map((f) => <div className="selected-food" key={f.id}><span className="food-dot">🥗</span><div><b>{f.name}</b><small>{f.serving} · {Number(f.servings || 1)} serving(s)</small><AllergenBadge name={f.name} allergies={allergies} ingredients={f.ingredients ?? null} commonAllergens={f.commonAllergens ?? null}/></div><strong>{number(f.calories)} kcal</strong><span className="serving-controls"><button aria-label={`Decrease ${f.name}`} onClick={() => adjustSelected(f.id, -0.5)}><Minus size={12}/></button><button aria-label={`Increase ${f.name}`} onClick={() => adjustSelected(f.id, 0.5)}><Plus size={12}/></button></span><button aria-label={`Remove ${f.name}`} onClick={() => setSelected(selected.filter((x) => x.id !== f.id))}><X size={14}/></button></div>)}</div> : <div className="manual-empty">Search and select a food to add it to your meal.</div>}
+    {selected.length > 0 ? <div className="selected-food-list">{selected.map((f) => <div className="selected-food" key={f.id}><span className="food-dot">🥗</span><div><b>{f.name}</b><small>{f.serving} · {Number(f.servings || 1)} serving(s)</small><AllergenBadge name={f.name} allergies={allergies} ingredients={f.ingredients ?? null} commonAllergens={f.commonAllergens ?? null}/></div><strong>{formatEnergy(f.calories, units.energy)}</strong><span className="serving-controls"><button aria-label={`Decrease ${f.name}`} onClick={() => adjustSelected(f.id, -0.5)}><Minus size={12}/></button><button aria-label={`Increase ${f.name}`} onClick={() => adjustSelected(f.id, 0.5)}><Plus size={12}/></button></span><button aria-label={`Remove ${f.name}`} onClick={() => setSelected(selected.filter((x) => x.id !== f.id))}><X size={14}/></button></div>)}</div> : <div className="manual-empty">Search and select a food to add it to your meal.</div>}
     {selected.length > 0 && <AllergenNotice foods={selected.map((f) => ({ name: f.name, ingredients: f.ingredients ?? null, commonAllergens: f.commonAllergens ?? null }))} allergies={allergies}/>}
-    <div className="review-summary manual-nutrition"><b>Estimated nutrition</b><div className="nutrition-values"><span><strong>{number(totals.calories)}</strong><small>kcal</small></span><span><strong>{number(totals.protein)}g</strong><small>Protein</small></span><span><strong>{number(totals.carbs)}g</strong><small>Carbs</small></span><span><strong>{number(totals.fat)}g</strong><small>Fat</small></span></div></div>
+    <div className="review-summary manual-nutrition"><b>Estimated nutrition</b><div className="nutrition-values"><span><strong>{number(Math.round(energyToDisplay(totals.calories, units.energy)))}</strong><small>{units.energy}</small></span><span><strong>{number(totals.protein)}g</strong><small>Protein</small></span><span><strong>{number(totals.carbs)}g</strong><small>Carbs</small></span><span><strong>{number(totals.fat)}g</strong><small>Fat</small></span></div></div>
     <PrimaryButton className="wide-bottom-button" disabled={!selected.length} onClick={() => onAdd(selected, meal, totals)}><Check size={15}/> Add to Diary</PrimaryButton>
   </div>;
 }
 
 export function SavedScreen({ savedMeal, onDiary, onHome, onAddAnother }) {
+  const units = useUnits();
   const items = savedMeal?.items || [];
   const totals = savedMeal?.totals || {};
   const meal = savedMeal?.meal || 'meal';
@@ -202,7 +208,7 @@ export function SavedScreen({ savedMeal, onDiary, onHome, onAddAnother }) {
     <p className="saved-copy">Your food has been logged for {String(meal).toLowerCase()}.<br/>Every entry helps you stay on track.</p>
     <section className="saved-card"><small className="saved-label">{String(meal).toUpperCase()} · {isToday ? 'TODAY' : dateLabel.toUpperCase()}</small>
       {items.length === 1 ? <><b>{items[0].name}</b><span className="saved-serving">{items[0].serving}</span></> : <><b>{items.length} foods</b><span className="saved-serving">{items.map((f) => f.name).join(', ')}</span></>}
-      <div className="saved-macros"><span><strong className="green">{number(totals.calories || 0)}</strong><small>kcal</small></span><span><strong>{number(totals.protein || 0)} g</strong><small>Protein</small></span><span><strong>{number(totals.carbs || 0)} g</strong><small>Carbs</small></span><span><strong>{number(totals.fat || 0)} g</strong><small>Fat</small></span></div>
+      <div className="saved-macros"><span><strong className="green">{number(energyToDisplay(totals.calories || 0, units.energy))}</strong><small>{units.energy}</small></span><span><strong>{number(totals.protein || 0)} g</strong><small>Protein</small></span><span><strong>{number(totals.carbs || 0)} g</strong><small>Carbs</small></span><span><strong>{number(totals.fat || 0)} g</strong><small>Fat</small></span></div>
     </section>
     <p className="saved-note">Saved with your exact serving and nutrition.</p>
     <PrimaryButton onClick={onDiary}>View Diary</PrimaryButton>

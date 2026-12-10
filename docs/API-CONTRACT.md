@@ -17,6 +17,8 @@ The API uses one normal account type. There is no `role` claim and no Admin/Gues
 | POST | `/auth/register` | Create an unverified email/password account, profile and initial nutrition records; send a six-digit email-verification code |
 | POST | `/auth/email-verification/verify-code` | Verify a registration code and mark the account email as verified |
 | POST | `/auth/email-verification/resend` | Invalidate prior active verification codes and send a new code (60-second cooldown) |
+| POST | `/auth/email-change/request` | Request a verification code for a new sign-in email (protected) |
+| POST | `/auth/email-change/verify` | Verify a code and update the authenticated account's sign-in email (protected) |
 | POST | `/auth/login` | Verify BCrypt password, require verified email, and return JWT |
 | GET | `/auth/me` | Return current authenticated user's profile **(protected)** |
 | POST | `/auth/logout` | Increment token version and invalidate this user's issued tokens **(protected)** |
@@ -68,6 +70,7 @@ The API stores a BCrypt hash of the six-digit verification code and a SHA-256 ha
 | Method | Route | Purpose |
 |---|---|---|
 | GET / PUT | `/profile` | Read/update profile and latest weight |
+| GET / POST / DELETE | `/profile/photo` | Read, upload (multipart `image`, JPG/JPEG/PNG/WebP, up to 5 MB), or remove the authenticated user's profile picture |
 | GET / PUT | `/goals` | Read/update daily calorie and macro targets |
 | GET / POST | `/meals` | List a date's diary items / create a confirmed meal |
 | PUT / DELETE | `/meals/items/{id}` | Update or delete one owned meal item |
@@ -78,12 +81,14 @@ The API stores a BCrypt hash of the six-digit verification code and a SHA-256 ha
 | PUT / DELETE | `/activity/{id}` | Update or delete one workout owned by the authenticated user; estimates are recalculated by the backend on update |
 | GET / PATCH | `/notifications`, `/notifications/{id}/read` | List owned notifications and mark read |
 | GET / PUT | `/wellness` | Read/update one daily lifestyle record |
-| GET / PUT | `/preferences` | Read/update units, appearance, privacy, and reminder switches |
+| GET / PUT | `/preferences` | Read/update units, appearance, privacy, and reminder switches; PUT may include `targets` to atomically save unit selections with nutrition targets |
 | GET | `/progress?range=week\|month\|3months` | Read weight/adherence/macro/streak summaries |
 | POST | `/feedback` | Submit feedback |
 | GET | `/privacy/data-export` | Download the authenticated user’s data as JSON; weight, height, BMI, TDEE, activity level and metric histories are included only when the export-metrics preference is enabled |
 | POST | `/privacy/delete-account` | Permanently delete the authenticated user’s account and personal records; requires `currentPassword` and `confirmationText: "DELETE MY ACCOUNT"` |
 | GET | `/health` | API + database connectivity check (public) |
+
+`PUT /preferences` merges supplied unit keys. Its optional `targets` object uses `dailyCalorieTarget` (kcal), `proteinTargetGrams`, `carbohydrateTargetGrams`, and `fatTargetGrams`; these are saved with the unit settings in one request.
 
 ## Meal logging contract
 

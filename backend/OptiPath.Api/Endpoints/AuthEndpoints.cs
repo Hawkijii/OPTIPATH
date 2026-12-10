@@ -1,4 +1,5 @@
 using System.Net;
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -211,6 +212,99 @@ public static class AuthEndpoints
             await db.SaveChangesAsync(ct);
             return Results.Ok(new { message = "Email verified successfully." });
         }).AllowAnonymous().RequireRateLimiting("SensitiveAuth");
+
+        auth.MapPost("/email-change/request", async (EmailAddressRequest request, ClaimsPrincipal principal, AppDbContext db,
+            ResendEmailService emailSender, IHostEnvironment environment, ILoggerFactory loggerFactory, CancellationToken ct) =>
+        {
+            var userId = principal.UserId();
+            var account = await db.UserAccounts.SingleOrDefaultAsync(x => x.UserId == userId && x.IsActive, ct);
+            if (account is null) return Results.NotFound();
+            if (!account.EmailVerified) return Results.Forbid();
+
+            var email = NormalizeEmail(request.Email);
+            if (!IsValidEmail(email))
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["email"] = ["Enter a valid email address (maximum 255 characters)."] });
+            if (string.Equals(email, account.Email, StringComparison.OrdinalIgnoreCase))
+                return Results.Ok(new { email = account.Email, unchanged = true, message = "This is already your current email address." });
+            if (await db.UserAccounts.AnyAsync(x => x.UserId != userId && x.Email == email, ct))
+                return Results.Conflict(new { code = "EMAIL_EXISTS", message = "An account with this email already exists." });
+            if (!emailSender.IsConfigured && !environment.IsDevelopment())
+                return Results.Problem("Email verification is temporarily unavailable. Please try again later.", statusCode: StatusCodes.Status503ServiceUnavailable);
+
+            var now = DateTime.UtcNow;
+            var latest = await db.EmailVerificationCodes.Where(x => x.UserId == userId)
+                .OrderByDescending(x => x.CreatedAt).FirstOrDefaultAsync(ct);
+            if (latest is not null && latest.CreatedAt > now.Subtract(ResendCooldown))
+            {
+                var remaining = Math.Max(1, (int)Math.Ceiling((latest.CreatedAt + ResendCooldown - now).TotalSeconds));
+                return Results.Json(new { message = "Wait before requesting another verification code.", retryAfterSeconds = remaining },
+                    statusCode: StatusCodes.Status429TooManyRequests);
+            }
+
+            var activeCodes = await db.EmailVerificationCodes.Where(x => x.UserId == userId && !x.IsUsed).ToListAsync(ct);
+            foreach (var activeCode in activeCodes) activeCode.IsUsed = true;
+            var code = GenerateSixDigitCode();
+            db.EmailVerificationCodes.Add(new EmailVerificationCode
+            {
+                UserId = userId,
+                VerificationCodeHash = ApiSupport.HashVerificationCode($"{email}\n{code}"),
+                ExpiresAt = now.Add(CodeLifetime),
+                Attempts = 0,
+                CreatedAt = now
+            });
+            await db.SaveChangesAsync(ct);
+
+            var emailSent = await SendOrLogCodeAsync(emailSender, environment,
+                loggerFactory.CreateLogger("OptiPath.EmailChange"), email, code, isVerification: true, ct);
+            return Results.Ok(new
+            {
+                email,
+                message = emailSent
+                    ? "A verification code was sent to your new email address."
+                    : "The request was saved, but the verification email could not be sent. Check the email settings or try again later.",
+                deliveryStatus = emailSent ? (emailSender.IsConfigured ? "sent" : "development-console") : "pending",
+                expiresInSeconds = (int)CodeLifetime.TotalSeconds
+            });
+        }).RequireAuthorization().RequireRateLimiting("SensitiveAuth");
+
+        auth.MapPost("/email-change/verify", async (VerifyEmailCodeRequest request, ClaimsPrincipal principal, AppDbContext db, CancellationToken ct) =>
+        {
+            var userId = principal.UserId();
+            var account = await db.UserAccounts.SingleOrDefaultAsync(x => x.UserId == userId && x.IsActive, ct);
+            if (account is null) return Results.NotFound();
+            if (!account.EmailVerified) return Results.Forbid();
+
+            var email = NormalizeEmail(request.Email);
+            var code = (request.Code ?? "").Trim();
+            if (!IsValidEmail(email))
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["email"] = ["Enter a valid email address."] });
+            if (!IsSixDigitCode(code))
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["code"] = ["Enter the 6-digit verification code."] });
+            if (string.Equals(email, account.Email, StringComparison.OrdinalIgnoreCase))
+                return Results.Ok(new { email = account.Email, message = "This is already your current email address." });
+            if (await db.UserAccounts.AnyAsync(x => x.UserId != userId && x.Email == email, ct))
+                return Results.Conflict(new { code = "EMAIL_EXISTS", message = "An account with this email already exists." });
+
+            var now = DateTime.UtcNow;
+            var verification = await db.EmailVerificationCodes
+                .Where(x => x.UserId == userId && !x.IsUsed && x.ExpiresAt > now)
+                .OrderByDescending(x => x.CreatedAt).FirstOrDefaultAsync(ct);
+            if (verification is null || verification.Attempts >= MaxCodeAttempts) return InvalidCodeResult();
+            if (!ApiSupport.VerifyVerificationCode(verification.VerificationCodeHash, $"{email}\n{code}"))
+            {
+                verification.Attempts++;
+                if (verification.Attempts >= MaxCodeAttempts) verification.IsUsed = true;
+                await db.SaveChangesAsync(ct);
+                return InvalidCodeResult();
+            }
+
+            verification.IsUsed = true;
+            account.Email = email;
+            account.EmailVerified = true;
+            account.UpdatedAt = now;
+            await db.SaveChangesAsync(ct);
+            return Results.Ok(new { email = account.Email, message = "Email updated and verified successfully." });
+        }).RequireAuthorization().RequireRateLimiting("SensitiveAuth");
 
         auth.MapPost("/login", async (LoginRequest request, AppDbContext db, TokenService tokens, CancellationToken ct) =>
         {

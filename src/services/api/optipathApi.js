@@ -57,7 +57,7 @@ export const authStorage = {
 
 async function request(path, options = {}) {
   const {
-    method = 'GET', body, json, headers = {}, signal, responseType = 'json', auth = true,
+    method = 'GET', body, json, headers = {}, signal, responseType = 'json', auth = true, cache,
   } = options;
   const payload = json !== undefined ? json : body;
   const requestHeaders = new Headers(headers);
@@ -80,7 +80,7 @@ async function request(path, options = {}) {
   let response;
   try {
     response = await fetch(`${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`, {
-      method, headers: requestHeaders, body: requestBody, signal,
+      method, headers: requestHeaders, body: requestBody, signal, cache,
     });
   } catch (error) {
     if (error?.name === 'AbortError') throw error;
@@ -141,6 +141,8 @@ export const api = {
       return request('/auth/email-verification/verify-code', { method: 'POST', body: payload, auth: false });
     },
     resendEmailVerification: (email) => request('/auth/email-verification/resend', { method: 'POST', body: { email: asEmail(email) }, auth: false }),
+    requestEmailChange: (email) => request('/auth/email-change/request', { method: 'POST', body: { email: asEmail(email) } }),
+    verifyEmailChange: (email, code) => request('/auth/email-change/verify', { method: 'POST', body: { email: asEmail(email), code: String(code ?? '').trim() } }),
     async login(payload) {
       const result = await request('/auth/login', { method: 'POST', body: payload, auth: false });
       if (!result?.token) throw new Error('The API did not return an access token.');
@@ -178,6 +180,13 @@ export const api = {
   profile: {
     get: () => request('/profile'),
     update: (payload) => request('/profile', { method: 'PUT', body: payload }),
+    photo: () => request('/profile/photo', { responseType: 'blob', cache: 'no-store' }),
+    uploadPhoto: (file) => {
+      const form = new FormData();
+      form.append('image', file);
+      return request('/profile/photo', { method: 'POST', body: form });
+    },
+    removePhoto: () => request('/profile/photo', { method: 'DELETE' }),
   },
 
   goals: {

@@ -27,6 +27,7 @@ public sealed record UpdateActivityRequest(string? Type, int DurationMinutes, st
 public sealed record WellnessRequest(string? Date, int? Steps, int? WaterMl, int? SleepMinutes, int? MovementBreaks, string? TimeZone = null);
 public sealed record PreferencesRequest(
     Dictionary<string, bool>? Reminders, Dictionary<string, string>? Units,
-    Dictionary<string, JsonElement>? Appearance, Dictionary<string, bool>? Privacy);
+    Dictionary<string, JsonElement>? Appearance, Dictionary<string, bool>? Privacy,
+    NutritionTargetRequest? Targets = null);
 public sealed record FeedbackRequest(string? Topic, string? Message);
 public sealed record DeleteAccountRequest(string? CurrentPassword, string? ConfirmationText);

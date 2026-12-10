@@ -2,11 +2,13 @@ import { BackHeader, PrimaryButton, Toggle, Avatar, AllergyPicker } from '../../
 import { useEffect, useRef, useState } from 'react';
 import { Bell, ChevronRight, CircleHelp, Goal, LogOut, ShieldCheck, SlidersHorizontal, Sun, Trash2 } from 'lucide-react';
 import { DELETE_ACCOUNT_CONFIRMATION, isDeleteAccountConfirmationValid } from '../../features/privacy/accountDeletion.js';
+import { energyToDisplay, energyToKcal, formatHeight, formatWeight } from '../../features/settings/unitConversions.js';
+import { useUnits } from '../../features/settings/useUnits.js';
 
 export function SettingsScreen({ onOpen, onBack }) {
   const groups = [
     { title: 'ACCOUNT', rows: [{ id: 'goals-settings', icon: Goal, title: 'Goals & preferences', desc: 'Nutrition goals and diet choices' }] },
-    { title: 'EXPERIENCE', rows: [{ id: 'reminders', icon: Bell, title: 'Reminders', desc: 'Meal and daily activity reminders' }, { id: 'units', icon: SlidersHorizontal, title: 'Units & targets', desc: 'kcal, kg, cm, and macro goals' }, { id: 'appearance', icon: Sun, title: 'Appearance & accessibility', desc: 'Theme, text size, and display preferences' }] },
+    { title: 'EXPERIENCE', rows: [{ id: 'reminders', icon: Bell, title: 'Reminders', desc: 'Meal and daily activity reminders' }, { id: 'units', icon: SlidersHorizontal, title: 'Units & targets', desc: 'Energy, weight, height, and macro goals' }, { id: 'appearance', icon: Sun, title: 'Appearance & accessibility', desc: 'Theme, text size, and display preferences' }] },
     { title: 'PRIVACY & SUPPORT', rows: [{ id: 'privacy', icon: ShieldCheck, title: 'Privacy & data', desc: 'Review data and privacy choices' }, { id: 'help', icon: CircleHelp, title: 'Help & feedback', desc: 'Get support or share feedback' }, { id: 'logout', icon: LogOut, title: 'Log Out', desc: 'Sign out of your account' }] },
   ];
   return <div className="main-screen settings-screen settings-home-screen"><BackHeader title="Settings" onBack={onBack}/><p className="settings-intro">Make OptiPath work for you.</p>{groups.map((g) => <section className="settings-group" key={g.title}><small>{g.title}</small>{g.rows.map((r) => <button key={r.id} className="settings-row" onClick={() => onOpen(r.id)}><span className="settings-icon"><r.icon size={16}/></span><span><b>{r.title}</b><small>{r.desc}</small></span><ChevronRight size={15}/></button>)}</section>)}<p className="version-note">OPTIPATH · VERSION 1.0</p></div>;
@@ -21,8 +23,101 @@ export function RemindersScreen({ prefs, setPrefs, onBack, onSave }) {
   return <div className="main-screen settings-screen"><BackHeader title="Reminders" onBack={onBack}/><p className="settings-intro">Choose which meal and activity reminders you want to keep as preferences.</p><section className="settings-card"><b>Meal reminders</b>{rows.slice(0,3).map((r)=> <div className="toggle-row" key={r.id}><span><b>{r.title}</b><small>{r.desc}</small></span><Toggle label={r.title} checked={!!prefs[r.id]} onChange={(v)=>setPrefs({...prefs,[r.id]:v})}/></div>)}</section><section className="settings-card"><b>Daily activity reminders</b>{rows.slice(3).map((r)=> <div className="toggle-row" key={r.id}><span><b>{r.title}</b><small>{r.desc}</small></span><Toggle label={r.title} checked={!!prefs[r.id]} onChange={(v)=>setPrefs({...prefs,[r.id]:v})}/></div>)}</section><p className="muted-tiny">In-app reminders are saved to your notification center. Push and email delivery are not available in this build.</p><PrimaryButton className="settings-save" onClick={onSave}>Save preferences</PrimaryButton></div>;
 }
 
-export function UnitsScreen({ units, setUnits, goals, setGoals, onBack, onSave }) {
-  return <div className="main-screen settings-screen"><BackHeader title="Units & targets" onBack={onBack}/><p className="settings-intro">Set display units and review your nutrition targets.</p><section className="settings-card"><b>Units</b>{[{id:'energy',label:'Energy',a:'kcal',b:'kJ'},{id:'weight',label:'Weight',a:'kg',b:'lb'},{id:'height',label:'Height',a:'cm',b:'ft / in'}].map((r) => <div className="unit-row" key={r.id}><span>{r.label}</span><div><button className={units[r.id] === r.a ? 'selected' : ''} onClick={()=>setUnits({...units,[r.id]:r.a})}>{r.a}</button><button className={units[r.id] === r.b ? 'selected' : ''} onClick={()=>setUnits({...units,[r.id]:r.b})}>{r.b}</button></div></div>)}</section><section className="settings-card"><b>Daily food target</b><label className="field"><span>Food calories per day</span><div className="field-control"><input type="number" value={goals.calories} onChange={(e)=>setGoals({...goals,calories:Number(e.target.value)})}/><small>kcal</small></div></label><p className="muted-tiny">Activity calories are tracked separately and do not increase this food target.</p></section><section className="settings-card"><b>Daily macro targets</b><div className="three-inputs">{['protein','carbs','fat'].map((k)=> <label className="field" key={k}><span>{k[0].toUpperCase()+k.slice(1)}</span><div className="field-control"><input type="number" value={goals[k]} onChange={(e)=>setGoals({...goals,[k]:Number(e.target.value)})}/><small>g</small></div></label>)}</div></section><PrimaryButton className="settings-save" onClick={onSave}>Save changes</PrimaryButton></div>;
+export function UnitsScreen({ units, goals, onBack, onSave }) {
+  const [draftUnits, setDraftUnits] = useState(() => ({ ...units }));
+  const [draftGoals, setDraftGoals] = useState(() => ({
+    calories: String(Math.round(energyToDisplay(goals.calories, units.energy))),
+    protein: String(goals.protein),
+    carbs: String(goals.carbs),
+    fat: String(goals.fat),
+  }));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const unitRows = [
+    { id: 'energy', label: 'Energy', options: [['kcal', 'kcal'], ['kJ', 'kJ']] },
+    { id: 'weight', label: 'Weight', options: [['kg', 'kg'], ['lb', 'lb']] },
+    { id: 'height', label: 'Height', options: [['cm', 'cm'], ['ft/in', 'ft / in']] },
+  ];
+  const targetFields = [
+    { id: 'calories', label: 'Daily food energy', unit: draftUnits.energy, max: draftUnits.energy === 'kJ' ? 41840 : 10000 },
+    { id: 'protein', label: 'Protein', unit: 'g', max: 1000 },
+    { id: 'carbs', label: 'Carbs', unit: 'g', max: 2000 },
+    { id: 'fat', label: 'Fat', unit: 'g', max: 1000 },
+  ];
+
+  function changeUnit(id, value) {
+    if (id === 'energy' && value !== draftUnits.energy && draftGoals.calories.trim() !== '' && Number.isInteger(Number(draftGoals.calories))) {
+      const currentKcal = energyToKcal(draftGoals.calories, draftUnits.energy);
+      setDraftGoals((current) => ({ ...current, calories: String(Math.round(energyToDisplay(currentKcal, value))) }));
+    }
+    setDraftUnits((current) => ({ ...current, [id]: value }));
+    setError('');
+  }
+
+  function updateTarget(id, value) {
+    setDraftGoals((current) => ({ ...current, [id]: value }));
+    setError('');
+  }
+
+  async function applyChanges() {
+    const rawValues = Object.fromEntries(targetFields.map(({ id }) => [id, draftGoals[id].trim()]));
+    const nextGoals = {
+      calories: Math.round(energyToKcal(rawValues.calories, draftUnits.energy)),
+      protein: Number(rawValues.protein),
+      carbs: Number(rawValues.carbs),
+      fat: Number(rawValues.fat),
+    };
+    const goalIds = ['calories', 'protein', 'carbs', 'fat'];
+    const rawGoalNumbers = Object.fromEntries(goalIds.map((id) => [id, Number(rawValues[id])]));
+    const invalidField = targetFields.find(({ id, max }) => {
+      if (rawValues[id] === '') return true;
+      const currentDisplayValue = id === 'calories'
+        ? String(Math.round(energyToDisplay(goals.calories, draftUnits.energy)))
+        : String(goals[id]);
+      const inputChanged = rawValues[id] !== currentDisplayValue;
+      return inputChanged && (!Number.isInteger(rawGoalNumbers[id]) || rawGoalNumbers[id] < 0 || rawGoalNumbers[id] > max);
+    });
+    if (invalidField) {
+      setError(`${invalidField.label} must be a whole number between 0 and ${invalidField.max} ${invalidField.unit}.`);
+      return;
+    }
+
+    setBusy(true);
+    setError('');
+    try {
+      await onSave(draftUnits, nextGoals);
+    } catch (saveError) {
+      setError(saveError.message || 'Unable to apply units and targets. Your changes are still available to retry.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <div className="main-screen settings-screen">
+    <BackHeader title="Units & targets" onBack={onBack}/>
+    <p className="settings-intro">Set display units and review your nutrition targets.</p>
+    <section className="settings-card">
+      <b>Units</b>
+      {unitRows.map((row) => <div className="unit-row" key={row.id}>
+        <span>{row.label}</span>
+        <div>{row.options.map(([value, label]) => <button type="button" key={value} className={draftUnits[row.id] === value ? 'selected' : ''} aria-pressed={draftUnits[row.id] === value} disabled={busy} onClick={() => changeUnit(row.id, value)}>{label}</button>)}</div>
+      </div>)}
+    </section>
+    <section className="settings-card">
+      <b>Daily food target</b>
+      <label className="field"><span>Food energy per day</span><div className="field-control"><input type="number" min="0" max={targetFields[0].max} step="1" value={draftGoals.calories} onChange={(event) => updateTarget('calories', event.target.value)} disabled={busy}/><small>{draftUnits.energy}</small></div></label>
+      <p className="muted-tiny">Activity energy is tracked separately and does not increase this food target.</p>
+    </section>
+    <section className="settings-card">
+      <b>Daily macro targets</b>
+      <div className="three-inputs">{targetFields.slice(1).map(({ id, label, max }) => <label className="field" key={id}><span>{label}</span><div className="field-control"><input type="number" min="0" max={max} step="1" value={draftGoals[id]} onChange={(event) => updateTarget(id, event.target.value)} disabled={busy}/><small>g</small></div></label>)}</div>
+    </section>
+    {error && <p className="food-search-message" role="alert">{error}</p>}
+    <div className="edit-actions">
+      <button type="button" onClick={onBack} disabled={busy}>Cancel</button>
+      <PrimaryButton onClick={applyChanges} disabled={busy}>{busy ? 'Applying…' : 'Apply Changes'}</PrimaryButton>
+    </div>
+  </div>;
 }
 
 export function AppearanceScreen({ appearance, setAppearance, onBack, onSave }) {
@@ -116,22 +211,37 @@ function DeleteAccountDialog({ onClose, onConfirm }) {
   );
 }
 
-export function PrivacyScreen({ profile, privacy, setPrivacy, onBack, onExport, onDeleteAccount, onSave }) {
+export function PrivacyScreen({ profile, privacy, onBack, onExport, onDeleteAccount, onSave }) {
+  const units = useUnits();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const deleteTriggerRef = useRef(null);
+  const [draftPrivacy, setDraftPrivacy] = useState(() => ({ showEmailOnProfile: true, includeMetricsInExport: false, ...privacy }));
 
   function closeDeleteDialog() {
     setDeleteDialogOpen(false);
     window.requestAnimationFrame(() => deleteTriggerRef.current?.focus());
   }
 
+  function updatePrivacy(field, value) {
+    setDraftPrivacy((current) => ({ ...current, [field]: value }));
+  }
+
+  const profileDetails = [
+    profile?.name,
+    profile?.email,
+    profile?.age ? `${profile.age} years` : null,
+    profile?.height ? formatHeight(profile.height, units.height) : null,
+    profile?.weight ? formatWeight(profile.weight, units.weight) : null,
+    profile?.bmi ? `BMI ${profile.bmi}` : null,
+  ].filter(Boolean).join(' · ');
+
   return (
-    <div className="main-screen settings-screen">
+    <div className="main-screen settings-screen privacy-data-screen">
       <BackHeader title="Privacy & data" onBack={onBack}/>
       <p className="settings-intro">Review the information OptiPath stores and manage your privacy choices.</p>
       <section className="settings-card">
         <b>Your information</b>
-        <div className="privacy-row"><span><strong>Profile</strong><small>{profile?.name || 'Account holder'} · Personal details and metrics</small></span></div>
+        <div className="privacy-row"><span><strong>Profile</strong><small>{profileDetails || 'Personal details and metrics'}</small></span></div>
         <div className="privacy-row"><span><strong>Nutrition</strong><small>Food logs, diet choices and daily targets</small></span></div>
         <div className="privacy-row"><span><strong>Daily activity</strong><small>Workouts, steps, movement breaks, hydration and sleep</small></span></div>
       </section>
@@ -139,16 +249,16 @@ export function PrivacyScreen({ profile, privacy, setPrivacy, onBack, onExport, 
         <b>Privacy choices</b>
         <div className="toggle-row">
           <span><b>Show email on Profile</b><small>Display your email in the profile summary</small></span>
-          <Toggle label="Show email on Profile" checked={!!privacy.showEmailOnProfile} onChange={(value) => setPrivacy({ ...privacy, showEmailOnProfile: value })}/>
+          <Toggle label="Show email on Profile" checked={!!draftPrivacy.showEmailOnProfile} onChange={(value) => updatePrivacy('showEmailOnProfile', value)}/>
         </div>
         <div className="toggle-row">
           <span><b>Include metrics in data export</b><small>Weight, height, BMI, and activity level</small></span>
-          <Toggle label="Include metrics in data export" checked={!!privacy.includeMetricsInExport} onChange={(value) => setPrivacy({ ...privacy, includeMetricsInExport: value })}/>
+          <Toggle label="Include metrics in data export" checked={!!draftPrivacy.includeMetricsInExport} onChange={(value) => updatePrivacy('includeMetricsInExport', value)}/>
         </div>
       </section>
       <section className="settings-card">
         <b>Data management</b>
-        <button type="button" className="privacy-row" onClick={onExport}>
+        <button type="button" className="privacy-row" onClick={() => onExport(draftPrivacy)}>
           <span><strong>Export my data</strong><small>Download a JSON copy of your account, nutrition, and activity records</small></span>
           <ChevronRight size={14}/>
         </button>
@@ -157,7 +267,7 @@ export function PrivacyScreen({ profile, privacy, setPrivacy, onBack, onExport, 
           <Trash2 size={16} aria-hidden="true"/>
         </button>
       </section>
-      <div className="edit-actions"><button onClick={onBack}>Cancel</button><PrimaryButton onClick={onSave}>Save preferences</PrimaryButton></div>
+      <div className="edit-actions"><button onClick={onBack}>Cancel</button><PrimaryButton onClick={() => onSave(draftPrivacy)}>Save preferences</PrimaryButton></div>
       {deleteDialogOpen && <DeleteAccountDialog onClose={closeDeleteDialog} onConfirm={onDeleteAccount}/>}
     </div>
   );
