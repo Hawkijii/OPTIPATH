@@ -2,6 +2,7 @@ using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using OptiPath.Api.Data;
@@ -61,6 +62,97 @@ public static class MemberEndpoints
             await db.SaveChangesAsync(ct);
             var account = await db.UserAccounts.SingleAsync(x => x.UserId == userId, ct);
             return Results.Ok(await ApiSupport.ProfileDtoAsync(db, account, ct));
+        });
+
+        member.MapGet("/profile/photo", async (ClaimsPrincipal principal, AppDbContext db, IWebHostEnvironment environment, HttpResponse response, CancellationToken ct) =>
+        {
+            var userId = principal.UserId();
+            var fileName = await db.UserProfiles.AsNoTracking().Where(x => x.UserId == userId)
+                .Select(x => x.ProfilePhoto).SingleOrDefaultAsync(ct);
+            if (!TryGetProfilePhotoPath(fileName, userId, environment.ContentRootPath, out var photoPath, out var contentType) || !File.Exists(photoPath))
+                return Results.NotFound();
+
+            response.Headers.CacheControl = "no-store";
+            response.Headers.XContentTypeOptions = "nosniff";
+            return Results.File(photoPath, contentType, enableRangeProcessing: false);
+        });
+
+        member.MapPost("/profile/photo", async (IFormFile? image, ClaimsPrincipal principal, AppDbContext db,
+            IWebHostEnvironment environment, ILoggerFactory loggerFactory, CancellationToken ct) =>
+        {
+            if (image is null || image.Length == 0)
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["image"] = ["Choose a profile picture to upload."] });
+            if (image.Length > 5 * 1024 * 1024)
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["image"] = ["The profile picture must be 5 MB or smaller."] });
+
+            var extension = Path.GetExtension(image.FileName).ToLowerInvariant();
+            var contentType = ProfilePhotoContentType(extension);
+            if (contentType is null)
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["image"] = ["Use a JPG, JPEG, PNG, or WebP image."] });
+
+            var header = new byte[12];
+            await using (var stream = image.OpenReadStream())
+            {
+                var read = await stream.ReadAsync(header.AsMemory(), ct);
+                if (!HasProfilePhotoSignature(header, read, extension))
+                    return Results.ValidationProblem(new Dictionary<string, string[]> { ["image"] = ["The image contents do not match its file type."] });
+            }
+
+            var userId = principal.UserId();
+            var profile = await db.UserProfiles.SingleOrDefaultAsync(x => x.UserId == userId, ct);
+            if (profile is null) return Results.NotFound(new { message = "Complete onboarding before uploading a profile picture." });
+
+            var fileName = $"{Guid.NewGuid():N}{extension}";
+            var photoDirectory = Path.Combine(environment.ContentRootPath, "App_Data", "profile-pictures", userId.ToString());
+            Directory.CreateDirectory(photoDirectory);
+            var photoPath = Path.Combine(photoDirectory, fileName);
+            var logger = loggerFactory.CreateLogger("OptiPath.ProfilePhoto");
+            try
+            {
+                await using var destination = new FileStream(photoPath, FileMode.CreateNew, FileAccess.Write, FileShare.None,
+                    81920, FileOptions.Asynchronous | FileOptions.SequentialScan);
+                await image.CopyToAsync(destination, ct);
+            }
+            catch
+            {
+                TryDeleteProfilePhoto(photoPath, logger, userId);
+                throw;
+            }
+
+            var oldFileName = profile.ProfilePhoto;
+            profile.ProfilePhoto = fileName;
+            profile.UpdatedAt = DateTime.UtcNow;
+            try
+            {
+                await db.SaveChangesAsync(ct);
+            }
+            catch
+            {
+                TryDeleteProfilePhoto(photoPath, logger, userId);
+                throw;
+            }
+
+            if (TryGetProfilePhotoPath(oldFileName, userId, environment.ContentRootPath, out var oldPhotoPath, out _))
+                TryDeleteProfilePhoto(oldPhotoPath, logger, userId);
+
+            return Results.Ok(new { profilePhoto = "/api/profile/photo" });
+        }).DisableAntiforgery();
+
+        member.MapDelete("/profile/photo", async (ClaimsPrincipal principal, AppDbContext db, IWebHostEnvironment environment, ILoggerFactory loggerFactory, CancellationToken ct) =>
+        {
+            var userId = principal.UserId();
+            var profile = await db.UserProfiles.SingleOrDefaultAsync(x => x.UserId == userId, ct);
+            if (profile is null) return Results.NotFound();
+
+            var oldFileName = profile.ProfilePhoto;
+            profile.ProfilePhoto = null;
+            profile.UpdatedAt = DateTime.UtcNow;
+            await db.SaveChangesAsync(ct);
+
+            if (TryGetProfilePhotoPath(oldFileName, userId, environment.ContentRootPath, out var photoPath, out _))
+                TryDeleteProfilePhoto(photoPath, loggerFactory.CreateLogger("OptiPath.ProfilePhoto"), userId);
+
+            return Results.NoContent();
         });
 
         member.MapGet("/goals", async (ClaimsPrincipal principal, AppDbContext db, CancellationToken ct) =>
@@ -168,6 +260,7 @@ public static class MemberEndpoints
                         db.Foods.Add(food);
                         await db.SaveChangesAsync(ct);
                     }
+
                 }
                 meal.TotalKcal += item.Calories; meal.TotalProteinG += item.Protein; meal.TotalCarbsG += item.Carbs; meal.TotalFatG += item.Fat;
                 db.MealItems.Add(new MealItem
@@ -514,6 +607,13 @@ public static class MemberEndpoints
         });
         member.MapPut("/preferences", async (PreferencesRequest request, ClaimsPrincipal principal, AppDbContext db, CancellationToken ct) =>
         {
+            if (HasInvalidUnit(request.Units, "energy", ["kcal", "kJ"]) ||
+                HasInvalidUnit(request.Units, "weight", ["kg", "lb"]) ||
+                HasInvalidUnit(request.Units, "height", ["cm", "ft/in"]))
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["units"] = ["Choose a supported energy, weight, and height unit."] });
+            if (request.Targets is not null && !AreNutritionTargetsValid(request.Targets))
+                return NutritionTargetValidationProblem();
+
             var userId = principal.UserId();
             var settings = await db.UserSettings.SingleOrDefaultAsync(x => x.UserId == userId, ct);
             if (settings is null) { settings = new UserSettings { UserId = userId }; db.UserSettings.Add(settings); }
@@ -530,6 +630,21 @@ public static class MemberEndpoints
             settings.ShowEmailOnProfile = privacy.GetValueOrDefault("showEmailOnProfile", settings.ShowEmailOnProfile);
             settings.IncludeMetricsInExport = privacy.GetValueOrDefault("includeMetricsInExport", settings.IncludeMetricsInExport);
             settings.UpdatedAt = DateTime.UtcNow;
+            NutritionTarget? savedTargets = null;
+            if (request.Targets is { } targets)
+            {
+                savedTargets = await db.NutritionTargets.SingleOrDefaultAsync(x => x.UserId == userId, ct);
+                if (savedTargets is null)
+                {
+                    savedTargets = new NutritionTarget { UserId = userId };
+                    db.NutritionTargets.Add(savedTargets);
+                }
+                savedTargets.DailyCalorieTargetKcal = targets.DailyCalorieTarget;
+                savedTargets.ProteinTargetG = targets.ProteinTargetGrams;
+                savedTargets.CarbsTargetG = targets.CarbohydrateTargetGrams;
+                savedTargets.FatTargetG = targets.FatTargetGrams;
+                savedTargets.UpdatedAt = DateTime.UtcNow;
+            }
             if (request.Reminders is not null)
             {
                 var names = new[] { "breakfast", "lunch", "dinner", "activity", "movement", "calorie", "water" };
@@ -575,7 +690,18 @@ public static class MemberEndpoints
                 }
             }
             await db.SaveChangesAsync(ct);
-            return Results.Ok(new { message = "Preferences saved." });
+            return Results.Ok(new
+            {
+                message = "Preferences saved.",
+                units = new { energy = settings.EnergyUnit, weight = settings.WeightUnit, height = settings.HeightUnit },
+                targets = savedTargets is null ? null : new
+                {
+                    dailyCalorieTarget = savedTargets.DailyCalorieTargetKcal,
+                    proteinTargetGrams = savedTargets.ProteinTargetG,
+                    carbohydrateTargetGrams = savedTargets.CarbsTargetG,
+                    fatTargetGrams = savedTargets.FatTargetG
+                }
+            });
         });
 
         member.MapGet("/progress", async (string? range, string? timeZone, ClaimsPrincipal principal, AppDbContext db, CancellationToken ct) =>
@@ -740,7 +866,36 @@ public static class MemberEndpoints
                 foreach (var field in new[] { "heightCm", "weightKg", "bmi", "tdeeKcal", "activityLevel" })
                     profileNode.Remove(field);
             }
-            var meals = await db.MealLogs.AsNoTracking().Where(x => x.UserId == userId).Include(x => x.Items).OrderBy(x => x.MealDate).ToListAsync(ct);
+            var meals = await db.MealLogs.AsNoTracking().Where(x => x.UserId == userId).OrderBy(x => x.MealDate)
+                .Select(x => new
+                {
+                    x.MealId,
+                    x.UserId,
+                    x.ScanId,
+                    x.MealDate,
+                    x.MealType,
+                    x.TotalKcal,
+                    x.TotalProteinG,
+                    x.TotalCarbsG,
+                    x.TotalFatG,
+                    x.Notes,
+                    x.CreatedAt,
+                    x.UpdatedAt,
+                    Items = x.Items.Select(item => new
+                    {
+                        item.MealItemId,
+                        item.MealId,
+                        item.FoodId,
+                        item.Quantity,
+                        item.PortionG,
+                        item.FoodNameSnapshot,
+                        item.ServingWeightGSnapshot,
+                        item.CaloriesKcalSnapshot,
+                        item.ProteinGSnapshot,
+                        item.CarbsGSnapshot,
+                        item.FatGSnapshot
+                    }).ToList()
+                }).ToListAsync(ct);
             var targets = await db.NutritionTargets.AsNoTracking().SingleOrDefaultAsync(x => x.UserId == userId, ct);
             var reminders = await db.Reminders.AsNoTracking().Where(x => x.UserId == userId).ToListAsync(ct);
             var notifications = await db.Notifications.AsNoTracking().Where(x => x.UserId == userId).OrderBy(x => x.SentAt).ToListAsync(ct);
@@ -761,6 +916,61 @@ public static class MemberEndpoints
         return api;
     }
 
+    private static string? ProfilePhotoContentType(string extension) => extension switch
+    {
+        ".jpg" or ".jpeg" => "image/jpeg",
+        ".png" => "image/png",
+        ".webp" => "image/webp",
+        _ => null
+    };
+
+    private static bool HasProfilePhotoSignature(byte[] header, int length, string extension) => extension switch
+    {
+        ".jpg" or ".jpeg" => length >= 3 && header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF,
+        ".png" => length >= 8 && header.AsSpan(0, 8).SequenceEqual(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }),
+        ".webp" => length >= 12 && header.AsSpan(0, 4).SequenceEqual("RIFF"u8) && header.AsSpan(8, 4).SequenceEqual("WEBP"u8),
+        _ => false
+    };
+
+    private static bool TryGetProfilePhotoPath(string? fileName, int userId, string contentRootPath, out string photoPath, out string contentType)
+    {
+        photoPath = "";
+        contentType = "";
+        if (string.IsNullOrWhiteSpace(fileName) || Path.GetFileName(fileName) != fileName) return false;
+        var type = ProfilePhotoContentType(Path.GetExtension(fileName).ToLowerInvariant());
+        if (type is null) return false;
+        photoPath = Path.Combine(contentRootPath, "App_Data", "profile-pictures", userId.ToString(), fileName);
+        contentType = type;
+        return true;
+    }
+
+    private static void TryDeleteProfilePhoto(string photoPath, ILogger logger, int userId)
+    {
+        try
+        {
+            if (File.Exists(photoPath)) File.Delete(photoPath);
+        }
+        catch (IOException ex)
+        {
+            logger.LogWarning(ex, "Unable to remove a profile picture file for user {UserId}.", userId);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            logger.LogWarning(ex, "Unable to remove a profile picture file for user {UserId}.", userId);
+        }
+    }
+
+    private static bool AreNutritionTargetsValid(NutritionTargetRequest request) =>
+        request.DailyCalorieTarget is >= 0 and <= 10000 &&
+        request.ProteinTargetGrams is >= 0 and <= 1000 &&
+        request.CarbohydrateTargetGrams is >= 0 and <= 2000 &&
+        request.FatTargetGrams is >= 0 and <= 1000;
+    private static bool HasInvalidUnit(Dictionary<string, string>? units, string key, string[] allowed) =>
+        units is not null && units.TryGetValue(key, out var value) && !allowed.Contains(value);
+    private static IResult NutritionTargetValidationProblem() => Results.ValidationProblem(new Dictionary<string, string[]>
+    {
+        ["targets"] = ["Targets must be within the supported ranges: calories 0-10,000; protein/fat 0-1,000 g; carbohydrates 0-2,000 g."]
+    });
     private static string Allowed(string? value, string[] allowed, string fallback) => value is not null && allowed.Contains(value) ? value : fallback;
     private static string? ReadString(Dictionary<string, JsonElement> values, string key) => values.TryGetValue(key, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
     private static bool ReadBool(Dictionary<string, JsonElement> values, string key, bool fallback) => values.TryGetValue(key, out var value) && value.ValueKind is JsonValueKind.True or JsonValueKind.False ? value.GetBoolean() : fallback;

@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { PrimaryButton } from '../../../components/ui/index.jsx';
+import { energyToKcal } from '../../settings/unitConversions.js';
+import { useUnits } from '../../settings/useUnits.js';
 
 const EMPTY = { name: '', serving: '1 serving', servingGrams: '', calories: '', protein: '', carbs: '', fat: '' };
 
 export function CustomFoodForm({ onAdd, onCancel }) {
+  const units = useUnits();
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState('');
   const update = (key) => (event) => setForm((current) => ({ ...current, [key]: event.target.value }));
@@ -24,7 +27,7 @@ export function CustomFoodForm({ onAdd, onCancel }) {
       serving: form.serving.trim() || `${form.servingGrams} g`,
       servingGrams: Number(form.servingGrams),
       servings: 1,
-      calories: Number(form.calories),
+      calories: energyToKcal(form.calories, units.energy),
       protein: Number(form.protein),
       carbs: Number(form.carbs),
       fat: Number(form.fat),
@@ -43,7 +46,7 @@ export function CustomFoodForm({ onAdd, onCancel }) {
       <label className="field"><span>Serving weight (g) *</span><input type="number" min="0.1" step="0.1" value={form.servingGrams} onChange={update('servingGrams')} required/></label>
     </div>
     <div className="custom-food-macros">
-      {[[ 'calories', 'Calories (kcal) *' ], [ 'protein', 'Protein (g)' ], [ 'carbs', 'Carbs (g)' ], [ 'fat', 'Fat (g)' ]].map(([key, label]) => <label className="field" key={key}><span>{label}</span><input type="number" min="0" step="0.1" value={form[key]} onChange={update(key)} required/></label>)}
+      {[[ 'calories', `Calories (${units.energy}) *` ], [ 'protein', 'Protein (g)' ], [ 'carbs', 'Carbs (g)' ], [ 'fat', 'Fat (g)' ]].map(([key, label]) => <label className="field" key={key}><span>{label}</span><input type="number" min="0" step="0.1" value={form[key]} onChange={update(key)} required/></label>)}
     </div>
     <small className="required-note">* Required fields</small>
     {error && <p className="food-search-message" role="alert">{error}</p>}
