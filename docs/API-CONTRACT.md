@@ -83,7 +83,6 @@ The API stores a BCrypt hash of the six-digit verification code and a SHA-256 ha
 | GET / PUT | `/wellness` | Read/update one daily lifestyle record |
 | GET / PUT | `/preferences` | Read/update units, appearance, privacy, and reminder switches; PUT may include `targets` to atomically save unit selections with nutrition targets |
 | GET | `/progress?range=week\|month\|3months` | Read weight/adherence/macro/streak summaries |
-| POST | `/feedback` | Submit feedback |
 | GET | `/privacy/data-export` | Download the authenticated user’s data as JSON; weight, height, BMI, TDEE, activity level and metric histories are included only when the export-metrics preference is enabled |
 | POST | `/privacy/delete-account` | Permanently delete the authenticated user’s account and personal records; requires `currentPassword` and `confirmationText: "DELETE MY ACCOUNT"` |
 | GET | `/health` | API + database connectivity check (public) |

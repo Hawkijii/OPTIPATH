@@ -37,7 +37,7 @@ export function ScreenRouter(props) {
   if (screen === 'units') return <UnitsScreen units={units} goals={goals} onBack={() => setScreen('settings')} onSave={props.saveGoalsOnly} />;
   if (screen === 'appearance') return <AppearanceScreen appearance={appearance} setAppearance={setAppearance} onBack={() => setScreen('settings')} onSave={props.saveAppearance} />;
   if (screen === 'privacy') return <PrivacyScreen profile={profile} privacy={props.privacy} setPrivacy={props.setPrivacy} onBack={() => setScreen(settingsReturn || 'settings')} onExport={exportDiary} onDeleteAccount={props.deleteAccount} onSave={props.savePrivacy} />;
-  if (screen === 'help') return <HelpScreen onBack={() => setScreen('settings')} onSubmitFeedback={props.submitFeedback} />;
+  if (screen === 'help') return <HelpScreen onBack={() => setScreen('settings')} />;
   if (screen === 'edit-profile') return <EditProfileScreen profile={profile} onBack={() => setScreen('profile')} onSave={props.saveProfile} onRequestEmailChange={props.requestEmailChange} onVerifyEmailChange={props.verifyEmailChange} onPhotoError={setToast}/>;
   if (screen === 'logout') return <LogoutScreen profile={profile} onStay={() => setScreen('settings')} onLogout={props.logout} />;
   if (screen === 'scan-error') return <ScanErrorScreen message={props.scanError} imageUrl={scanImage} onBack={() => setScreen('scan')} onRetry={() => onAnalyze(true)} onChoose={() => setScreen('scan')} onManual={() => openManual('Lunch')} />;

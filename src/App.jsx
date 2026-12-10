@@ -777,12 +777,6 @@ export default function App() {
     } catch (error) { setToast(error.message || 'Unable to export your diary.'); }
   }
 
-  async function submitFeedback(payload) {
-    await api.feedback.submit(payload);
-    setToast('Thank you. Your feedback has been submitted.');
-  }
-
-
   async function deleteAccount(payload) {
     await api.privacy.deleteAccount(payload);
 
@@ -901,7 +895,7 @@ export default function App() {
     saveProfile={saveProfile} saveGoals={saveGoals} saveGoalsOnly={saveGoalsOnly} savePreferences={savePreferences}
     logout={logout} activity={activity} addActivity={addActivity} updateActivity={updateActivity} deleteActivity={deleteActivity} workspaceWarnings={workspaceWarnings}
     progressData={progressData} loadProgress={loadProgress}
-    submitFeedback={submitFeedback} deleteAccount={deleteAccount}
+    deleteAccount={deleteAccount}
     privacy={privacy} setPrivacy={setPrivacy} saveAppearance={saveAppearance} savePrivacy={savePrivacy}
     wellness={wellness} onUpdateWellness={updateWellness}
   /></UnitsProvider>;

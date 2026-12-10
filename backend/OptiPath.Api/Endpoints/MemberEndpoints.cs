@@ -762,16 +762,6 @@ public static class MemberEndpoints
             });
         });
 
-        member.MapPost("/feedback", async (FeedbackRequest request, ClaimsPrincipal principal, AppDbContext db, CancellationToken ct) =>
-        {
-            var topic = (request.Topic ?? "General feedback").Trim(); var message = (request.Message ?? "").Trim();
-            if (topic.Length is < 2 or > 60 || message.Length is < 2 or > 4000)
-                return Results.ValidationProblem(new Dictionary<string, string[]> { ["feedback"] = ["Enter a topic and a message between 2 and 4,000 characters."] });
-            var row = new Feedback { UserId = principal.UserId(), Topic = topic, Message = message };
-            db.Feedback.Add(row); await db.SaveChangesAsync(ct);
-            return Results.Created($"/api/feedback/{row.FeedbackId}", new { id = row.FeedbackId, message = "Feedback submitted." });
-        });
-
         member.MapPost("/privacy/delete-account", async (DeleteAccountRequest request, ClaimsPrincipal principal, AppDbContext db, CancellationToken ct) =>
         {
             const string requiredConfirmation = "DELETE MY ACCOUNT";

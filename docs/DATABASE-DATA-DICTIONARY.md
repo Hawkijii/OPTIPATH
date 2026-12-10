@@ -17,7 +17,7 @@ All tables are in the `dbo` schema. Primary keys are `INT IDENTITY(1,1)` unless 
 | NOTIFICATION | In-app notifications | `notification_id` PK, `user_id` FK, type, title, message, sent time, read state/time |
 | EMAIL_VERIFICATION_CODE | Registration email-confirmation codes | `email_verification_id` PK, `user_id` FK, BCrypt-hashed six-digit code, expiry, attempt count, used state, created time |
 | PASSWORD_RESET_CODE | Email password-recovery sessions | `reset_id` PK, `user_id` FK, BCrypt-hashed verification code, SHA-256-hashed reset token, expiry, attempts, used/verified timestamps |
-| FEEDBACK | User feedback | `feedback_id` PK, `user_id` FK, topic, message, submitted time |
+| FEEDBACK | Legacy feedback records retained only for historical personal data export and account-deletion cascade | `feedback_id` PK, `user_id` FK, topic, message, submitted time |
 | DATA_REQUEST | Legacy user data-request records | `request_id` PK, `user_id` FK, type, included data/reason, status, requested time; not used by the current direct-delete flow |
 | MEAL_SCAN | Food-photo scan session | `scan_id` PK, `user_id` FK, upload/camera source, optional private file path, status, provider, scanned time, error message |
 | MEAL_LOG | One saved meal event | `meal_id` PK, `user_id` FK, optional unique `scan_id` FK, date, meal type, total calories/macros, timestamps |

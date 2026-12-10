@@ -54,7 +54,6 @@ Use synthetic test data only. Test all of these on the Windows PC with SQL Serve
 - [ ] Notifications show unread/read state.
 - [ ] Preferences and reminder toggles persist.
 - [ ] Progress loads weight, calorie adherence, macros and streak values.
-- [ ] Feedback saves to `FEEDBACK`.
 - [ ] Data export downloads JSON.
 - [ ] Account deletion rejects a wrong password and an incorrect typed phrase without signing the user out.
 - [ ] On a disposable test account, valid password + `DELETE MY ACCOUNT` deletes the account and its personal rows; the old token is rejected and the browser returns to Login.

@@ -44,7 +44,7 @@ api_surface = {
     'meals': {'list', 'create', 'update', 'remove', 'scan'},
     'nutrition': {'searchFoods', 'lookupBarcode'}, 'activity': {'list', 'create'},
     'wellness': {'get', 'update'}, 'notifications': {'list', 'markRead'},
-    'preferences': {'get', 'update'}, 'progress': {'get'}, 'feedback': {'submit'},
+    'preferences': {'get', 'update'}, 'progress': {'get'},
     'privacy': {'exportData', 'export', 'requestDeletion', 'deletionRequests'}, 'system': {'health'},
 }
 for group, method in re.findall(r"\bapi\.([A-Za-z0-9_]+)\.([A-Za-z0-9_]+)\s*\(", app_text):

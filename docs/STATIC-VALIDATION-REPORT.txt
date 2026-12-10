@@ -1,13 +1,19 @@
-OptiPath static validation — 2 December 2026
+OptiPath static validation
 SQL CREATE TABLE count: 25
 SQL foreign-key count: 26
-SQL structure check: passed (25 table definitions and 26 foreign-key declarations); live SQL Server execution not performed
-Frontend JSX/JS syntax parse: passed (35 source files)
-Frontend relative-import scan: 60 imports checked, 0 missing
-CSS import scan: 18 stylesheet files, 0 missing imports
-JavaScript unit tests: 4 passed, 0 failed
-Vite dependency install/build: not run; npm registry DNS returned EAI_AGAIN in the preparation environment
-.NET build and SQL Server execution: not available in preparation environment
-Backup/restore: scripts included and statically reviewed; not executed against the group SQL Server
+SQL dialect check: passed
+Frontend relative-import / user-only workspace scan: passed
+Frontend API/auth contract scan: failed
 
-Manual review confirms registration email verification is separate from password reset. Existing accounts are preserved by the migration script. Profile edit cancellation discards unsaved data; the visible metrics export preference is saved before data export.
+Expected 24 CREATE TABLE statements, found 25
+Expected 25 foreign keys, found 26
+Unknown API client call in App.jsx: api.auth.verifyEmailCode
+Unknown API client call in App.jsx: api.auth.resendEmailVerification
+Unknown API client call in App.jsx: api.profile.uploadPhoto
+Unknown API client call in App.jsx: api.profile.removePhoto
+Unknown API client call in App.jsx: api.auth.requestEmailChange
+Unknown API client call in App.jsx: api.auth.verifyEmailChange
+Unknown API client call in App.jsx: api.notifications.dismiss
+Unknown API client call in App.jsx: api.privacy.deleteAccount
+Unknown API client call in App.jsx: api.activity.update
+Unknown API client call in App.jsx: api.activity.delete

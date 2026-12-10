@@ -239,6 +239,9 @@ button { -webkit-tap-highlight-color: transparent; }
 .burn-ring { width: 94px; height: 94px; border: 4px solid var(--op-brand); background: var(--op-brand-wash); }
 .burn-ring b { color: var(--op-text); font-size: calc((20px) * var(--opti-text-scale, 1)); }
 .burn-ring small { color: var(--op-muted); font-size: calc((10px) * var(--opti-text-scale, 1)); max-width: 64px; text-align: center; line-height: 1.15; }
+.home-activity-column .burn-ring { padding: 4px; }
+.home-activity-column .burn-ring b { font-size: clamp(12px, calc(14px * var(--opti-text-scale, 1)), 16px); white-space: nowrap; }
+.home-activity-column .burn-ring small { max-width: 100%; font-size: clamp(8px, calc(9px * var(--opti-text-scale, 1)), 10px); line-height: 1.05; }
 .home-movement-card { gap: 14px; }
 .home-movement-heading b { color: var(--op-text); font-size: calc((15px) * var(--opti-text-scale, 1)); font-weight: 800; }
 .home-movement-heading small, .home-movement-metric small, .home-movement-metric em { color: var(--op-muted); }
@@ -525,6 +528,9 @@ button { -webkit-tap-highlight-color: transparent; }
 .dark-mode .notification-error { background: #3a211f; border-color: #75403b; color: #ffc3bc; }
 .dark-mode .notification-icon, .dark-mode .activity-icon.mint, .dark-mode .settings-icon { background: var(--op-brand-soft); color: var(--op-brand); }
 .dark-mode .home-movement-metric > i, .dark-mode .macro-bar, .dark-mode .goal-track, .dark-mode .type-track { background: var(--op-surface-muted); }
+.dark-mode .type-breakdown span,
+.dark-mode .type-breakdown small,
+.dark-mode .workout-bars > div small { color: var(--op-text-soft); }
 .dark-mode .home-activity-list button { color: var(--op-text); }
 .dark-mode .home-activity-list button + button, .dark-mode .diary-entry, .dark-mode .detail-row,
 .dark-mode .activity-log-row, .dark-mode .toggle-row, .dark-mode .profile-allergies { border-color: var(--op-line); }

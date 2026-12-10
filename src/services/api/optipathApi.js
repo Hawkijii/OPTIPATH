@@ -247,10 +247,6 @@ export const api = {
     get: (range = 'week', timeZone) => request(`/progress?range=${encodeURIComponent(range)}${timeZone ? `&timeZone=${encodeURIComponent(timeZone)}` : ''}`),
   },
 
-  feedback: {
-    submit: (payload) => request('/feedback', { method: 'POST', body: payload }),
-  },
-
   privacy: {
     exportData: () => request('/privacy/data-export', { responseType: 'blob' }),
     export: () => request('/privacy/data-export', { responseType: 'blob' }),

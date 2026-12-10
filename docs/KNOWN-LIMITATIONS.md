@@ -6,7 +6,7 @@ This list is intentional. It prevents a project reviewer or tester from mistakin
 
 - Email/password account registration, one-time email verification, sign-in, sign-out, and password reset.
 - BCrypt password/code hashing and JWT-protected user endpoints.
-- User profile, nutrition targets, meal entry/edit/delete, exercise add/edit/delete, activity and wellness logging, notifications, progress summaries, feedback, and personal JSON export.
+- User profile, nutrition targets, meal entry/edit/delete, exercise add/edit/delete, activity and wellness logging, notifications, progress summaries, and personal JSON export.
 - Optional AI food-image analysis. Detected foods and quantities must be reviewed before saving.
 - SQL Server database creation, verification, and migration from the earlier OptiPath schema.
 - Local user preference storage for appearance, units, reminders, and privacy choices.
