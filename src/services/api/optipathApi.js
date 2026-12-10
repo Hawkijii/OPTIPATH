@@ -2,12 +2,11 @@ const configuredBaseUrl = import.meta.env?.VITE_API_BASE_URL || '/api';
 const pageHostname = typeof window === 'undefined' ? '' : window.location.hostname.toLowerCase();
 const localPageHosts = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
 const configuredApiIsLoopback = /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/i.test(configuredBaseUrl);
-// On a phone, localhost is the phone; use Vite's host-side proxy for LAN development.
-const useLanDevelopmentProxy = Boolean(import.meta.env?.DEV)
-  && pageHostname !== ''
+// On a phone, localhost is the phone; use the host's same-origin API proxy.
+const useLanApiProxy = pageHostname !== ''
   && !localPageHosts.has(pageHostname)
-  && configuredApiIsLoopback;
-export const API_BASE_URL = (useLanDevelopmentProxy ? '/api' : configuredBaseUrl).replace(/\/+$/, '');
+  && (Boolean(import.meta.env?.DEV) || configuredApiIsLoopback);
+export const API_BASE_URL = (useLanApiProxy ? '/api' : configuredBaseUrl).replace(/\/+$/, '');
 
 const TOKEN_KEY = 'optipath.accessToken';
 const USER_KEY = 'optipath.sessionUser';
@@ -85,14 +84,17 @@ async function request(path, options = {}) {
     requestBody = JSON.stringify(payload);
   }
 
+  const requestPath = path.startsWith('/') ? path : `/${path}`;
+  const requestUrl = `${API_BASE_URL}${requestPath}`;
   let response;
   try {
-    response = await fetch(`${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`, {
+    response = await fetch(requestUrl, {
       method, headers: requestHeaders, body: requestBody, signal, cache,
     });
   } catch (error) {
     if (error?.name === 'AbortError') throw error;
-    throw new Error('Cannot reach the OptiPath API. Check that the backend is running and the API URL is correct.', { cause: error });
+    const apiOrigin = typeof window === 'undefined' ? API_BASE_URL : new URL(requestUrl, window.location.href).origin;
+    throw new Error(`Cannot reach the OptiPath API at ${apiOrigin}. Check that the backend is running and the API URL is correct.`, { cause: error });
   }
 
   if (!response.ok) {

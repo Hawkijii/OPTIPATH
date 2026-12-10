@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { number } from '../../utils/formatters';
 import { Avatar, BackHeader, PrimaryButton, AllergyPicker } from '../../components/ui/index.jsx';
 import { ProfilePhotoAvatar, useProfilePhoto } from '../../features/profile/ProfilePhotoAvatar.jsx';
-import { Bell, ChevronRight, Settings, ShieldCheck } from 'lucide-react';
+import { ChevronRight, Settings } from 'lucide-react';
 import { formatEnergy, formatHeight, formatWeight, heightToCm, heightToInput, weightToInput, weightToKg } from '../../features/settings/unitConversions.js';
 import { useUnits } from '../../features/settings/useUnits.js';
 
@@ -14,7 +14,7 @@ const PROFILE_PHOTO_TYPES = {
   webp: 'image/webp',
 };
 
-export function ProfileScreen({ profile, goals, privacy, progressData, onNavigate, onBack, onSettings, onAlerts, onPhotoError }) {
+export function ProfileScreen({ profile, goals, privacy, progressData, onNavigate, onBack, onSettings, onPhotoError }) {
   const units = useUnits();
   const weights = Array.isArray(progressData?.weightTrend) ? progressData.weightTrend : [];
   const firstWeight = weights[0]?.weightKg;
@@ -26,7 +26,7 @@ export function ProfileScreen({ profile, goals, privacy, progressData, onNavigat
 
   const row = (label, value) => <div className="detail-row"><dt>{label}</dt><dd>{value}</dd></div>;
   return <div className="main-screen profile-screen">
-    <BackHeader title="Profile" onBack={onBack}/>
+    <BackHeader title="Profile" onBack={onBack} right={<button type="button" className="icon-button" aria-label="Open settings" title="Settings" onClick={onSettings}><Settings size={17}/></button>}/>
     <section className="profile-hero">
       <ProfilePhotoAvatar name={profile.name} large onError={onPhotoError}/>
       <b>{profile.name || 'Your profile'}</b>
@@ -41,9 +41,6 @@ export function ProfileScreen({ profile, goals, privacy, progressData, onNavigat
     <section className="profile-card progress-summary-card"><h3>Your progress</h3>
       <div className="profile-progress-metrics"><div><small>Streak</small><b>{Number(progressData?.streakDays || 0)} days</b></div><div><small>Days logged</small><b>{daysLogged} days</b></div><div><small>Weight change</small><b>{weightChange === null ? '—' : `${weightChange > 0 ? '+' : ''}${formatWeight(Math.abs(weightChange), units.weight)}`}</b></div></div>
       <button type="button" className="profile-section-link" onClick={() => onNavigate('progress')}>View progress <ChevronRight size={14}/></button></section>
-    <button className="profile-action" onClick={() => onNavigate('privacy')}><ShieldCheck size={15}/> Privacy &amp; data <ChevronRight size={16}/></button>
-    <button className="profile-action" onClick={onAlerts}><Bell size={15}/> Notifications <ChevronRight size={16}/></button>
-    <button className="profile-action" onClick={onSettings}><Settings size={15}/> Settings <ChevronRight size={16}/></button>
   </div>;
 }
 

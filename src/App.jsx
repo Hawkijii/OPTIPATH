@@ -439,10 +439,12 @@ export default function App() {
       const detected = Array.isArray(result?.items) ? result.items : [];
       setPendingScanId(result?.scanId ?? null);
       if (!detected.length) throw new Error('No foods were identified. Try another photo or add the food manually.');
-      setReviewItems(detected.map((food) => {
+      const reviewSessionId = result?.scanId ?? `scan-${Date.now()}`;
+      setReviewItems(detected.map((food, index) => {
         const normalized = normalizeFood(food);
         return {
           ...normalized,
+          reviewId: `${reviewSessionId}-${index}`,
           servings: Number(food.servings ?? 1),
           baseCalories: normalized.calories,
           baseProtein: normalized.protein,
