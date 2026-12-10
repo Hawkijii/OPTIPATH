@@ -51,7 +51,7 @@ export function ProfileScreen({ profile, goals, privacy, progressData, onNavigat
 
   const row = (label, value) => <div className="detail-row"><dt>{label}</dt><dd>{value}</dd></div>;
   return <div className="main-screen profile-screen">
-    <h1 className="profile-screen-title">Profile</h1>
+    <header className="profile-screen-header"><h1>Profile</h1></header>
     <section className="profile-hero">
       <ProfileAvatar name={profile.name} onError={onPhotoError}/>
       <b>{profile.name || 'Your profile'}</b>
@@ -59,11 +59,11 @@ export function ProfileScreen({ profile, goals, privacy, progressData, onNavigat
       <button type="button" className="profile-edit-wide" onClick={() => onNavigate('edit-profile')}>Edit Profile</button>
     </section>
     <div className="profile-stats"><div><strong>{profile.age || '—'}</strong><small>Age · years</small></div><div><strong>{profile.height ? formatHeight(profile.height, units.height) : '—'}</strong><small>Height</small></div><div><strong>{profile.weight ? formatWeight(profile.weight, units.weight) : '—'}</strong><small>Weight</small></div></div>
-    <section className="profile-card"><h3>Personal details</h3><dl>{row('Name', profile.name || 'Not set')}{row('Sex', profile.sex || 'Not set')}{row('Activity level', profile.activity || 'Not set')}</dl><small className="profile-disclaimer">BMI {profile.bmi || '—'} · Estimate, not diagnostic</small></section>
-    <section className="profile-card"><div className="profile-section-heading"><h3>Nutrition &amp; preferences</h3><button type="button" onClick={() => onNavigate('goals-settings')}>Edit</button></div>
+    <section className="profile-card personal-details-card"><h3>Personal details</h3><dl>{row('Name', profile.name || 'Not set')}{row('Sex', profile.sex || 'Not set')}{row('Activity level', profile.activity || 'Not set')}</dl><small className="profile-disclaimer">BMI {profile.bmi || '—'} · Estimate, not diagnostic</small></section>
+    <section className="profile-card nutrition-preferences-card"><div className="profile-section-heading"><h3>Nutrition &amp; preferences</h3><button type="button" onClick={() => onNavigate('goals-settings')}>Edit</button></div>
       <dl>{row('Nutrition goal', profile.goal || 'No goal selected')}{row('Food target', goals.calories > 0 ? `${formatEnergy(goals.calories, units.energy)} / day` : 'Not set')}{row('Protein', goals.protein > 0 ? `${number(goals.protein)} g` : 'Not set')}{row('Carbs', goals.carbs > 0 ? `${number(goals.carbs)} g` : 'Not set')}{row('Fat', goals.fat > 0 ? `${number(goals.fat)} g` : 'Not set')}{row('Diet', profile.diet?.length ? profile.diet.join(', ') : 'No preference')}{row('Allergies & restrictions', profile.restrictions || 'None reported')}</dl>
       <small className="profile-disclaimer">Activity calories are tracked separately.</small></section>
-    <section className="profile-card"><h3>Your progress</h3>
+    <section className="profile-card progress-summary-card"><h3>Your progress</h3>
       <div className="profile-progress-metrics"><div><small>Streak</small><b>{Number(progressData?.streakDays || 0)} days</b></div><div><small>Days logged</small><b>{daysLogged} days</b></div><div><small>Weight change</small><b>{weightChange === null ? '—' : `${weightChange > 0 ? '+' : ''}${formatWeight(Math.abs(weightChange), units.weight)}`}</b></div></div>
       <button type="button" className="profile-section-link" onClick={() => onNavigate('progress')}>View progress <ChevronRight size={14}/></button></section>
     <button className="profile-action" onClick={() => onNavigate('privacy')}><ShieldCheck size={15}/> Privacy &amp; data <ChevronRight size={16}/></button>

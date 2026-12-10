@@ -44,7 +44,7 @@
 
 .summary-values em{font-style:normal;font-size:calc((12px) * var(--opti-text-scale, 1));color:#586960;font-weight:500}
 
-.green-tiny{color:#29965c!important;margin-top:2px}
+.green-tiny{color:var(--green-dark);margin-top:2px}
 
 .tiny-pill{background:#e8f7ee;color:#31925a;padding:3px 6px;border-radius:6px;font-size:calc((12px) * var(--opti-text-scale, 1));font-style:normal;font-weight:700}
 

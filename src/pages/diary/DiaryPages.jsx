@@ -63,7 +63,6 @@ export function DiaryScreen({ meals, goals, onDateChange, onAdd, onEdit, onDelet
     {groups.map((group) => { const entries = current.filter((m) => m.meal === group); const subtotal = entries.reduce((a, m) => a + m.calories, 0); return <section className="meal-group" key={group}><div className="meal-group-head"><div><span className="meal-glyph">{MEAL_ICONS[group]}</span><b>{group}</b></div><strong>{subtotal ? formatEnergy(subtotal, units.energy) : '—'}</strong></div>
       {entries.length ? <ul className="meal-items">{entries.map((m) => <li className="diary-entry" key={m.id}><button className="entry-info" onClick={() => onDetails(m)}><b>{m.name}</b><small>{m.serving}{m.time ? ` · ${m.time}` : ''}</small></button><strong>{formatEnergy(m.calories, units.energy)}</strong><button className="entry-edit" onClick={() => onEdit(m)} aria-label={`Edit ${m.name}`}>Edit</button><button className="entry-delete" onClick={() => onDelete(m.id, m.date)} aria-label={`Delete ${m.name}`}><X size={13}/></button></li>)}</ul> : <p className="empty-meal">No {group.toLowerCase()} logged yet.</p>}
       <button className="add-to-meal" onClick={() => onAdd(group, selectedDate)}><Plus size={14}/> Add {group.toLowerCase()}</button></section>; })}
-    <PrimaryButton className="diary-log-button" onClick={() => onAdd('Breakfast', selectedDate)}><Plus size={16}/> Log Meal</PrimaryButton>
   </div>;
 }
 

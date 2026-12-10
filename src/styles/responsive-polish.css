@@ -9,9 +9,9 @@ html[data-theme="dark"] {
   --op-surface-raised: #1e3025;
   --op-surface-soft: #21372a;
   --op-surface-muted: #2b4434;
-  --op-text: #f1f7f2;
-  --op-text-soft: #d0dfd4;
-  --op-muted: #a8bcae;
+  --op-text: #ffffff;
+  --op-text-soft: #e0e0e0;
+  --op-muted: #b8c2bb;
   --op-line: #344d3c;
   --op-line-strong: #4b6a54;
   --op-brand: #62d99a;
@@ -33,6 +33,10 @@ html[data-theme="dark"] {
 html, body, #root { width: 100%; max-width: 100%; min-width: 0; overflow-x: clip; }
 .app-viewport, .app-main-column, .screen-content, .main-screen { min-width: 0; }
 .screen-content { overflow-x: clip; }
+.screen-content > *,
+.main-screen > * { min-width: 0; }
+.main-screen img,
+.main-screen video { max-width: 100%; }
 
 /* Daily Activity header: reserve enough room for the full Edit wellness control. */
 .activity-screen > .sub-header {
@@ -237,6 +241,7 @@ html, body, #root { width: 100%; max-width: 100%; min-width: 0; overflow-x: clip
 .dark-mode .macro-card.red .macro-bar i { background: linear-gradient(90deg, #e36f70, #ff9b92); }
 .dark-mode .macro-bar { background: #304638; }
 .dark-mode .home-calorie-card .calorie-ring { background: conic-gradient(var(--op-brand) var(--pct), #304638 0); }
+.dark-mode .home-calorie-card .calorie-ring.over { background: conic-gradient(#e15d56 var(--pct), #304638 0); }
 .dark-mode .home-movement-metric > i { background: #304638; }
 .dark-mode .burn-ring { background: radial-gradient(circle at 30% 25%, #234d36, #172b20 72%); border-color: var(--op-brand); }
 .dark-mode .burn-ring b { color: #9af0bd; }
@@ -287,6 +292,140 @@ html, body, #root { width: 100%; max-width: 100%; min-width: 0; overflow-x: clip
 .dark-mode .field input:focus {
   border-color: #68dca0;
   box-shadow: 0 0 0 4px rgba(98, 217, 154, .16);
+}
+.dark-mode .result-photo {
+  background: var(--op-surface-soft);
+  border: 1px solid var(--op-line);
+}
+.dark-mode .result-chip {
+  background: var(--op-surface-raised);
+  border-color: var(--op-line-strong);
+  color: var(--op-brand-bright);
+}
+.dark-mode .result-nutrition,
+.dark-mode .scan-error-card,
+.dark-mode .scan-tips {
+  background: var(--op-surface);
+  border-color: var(--op-line);
+  color: var(--op-text);
+}
+.dark-mode .result-total { border-color: var(--op-line); }
+.dark-mode .result-total b,
+.dark-mode .result-total strong,
+.dark-mode .result-macros strong,
+.dark-mode .detected-food b,
+.dark-mode .serving-controls span,
+.dark-mode .scan-error-card h2,
+.dark-mode .scan-tips > b,
+.dark-mode .scan-tips strong { color: var(--op-text); }
+.dark-mode .result-total small,
+.dark-mode .result-total strong em,
+.dark-mode .result-macros small,
+.dark-mode .result-title p,
+.dark-mode .result-note,
+.dark-mode .small-label,
+.dark-mode .detected-food small,
+.dark-mode .scan-error-card p,
+.dark-mode .scan-tips p { color: var(--op-text-soft); }
+.dark-mode .detected-food .nutrition-source { color: var(--op-brand-bright); }
+.dark-mode .serving-controls button {
+  background: var(--op-surface-raised);
+  border-color: var(--op-line-strong);
+  color: var(--op-text);
+}
+.dark-mode .serving-controls button:last-child {
+  background: var(--op-brand-soft);
+  border-color: var(--op-line-strong);
+  color: var(--op-brand-bright);
+}
+.dark-mode .remove-detected-food {
+  background: #3a211f;
+  border-color: #75403b;
+  color: #ffc3bc;
+}
+.dark-mode .review-actions > button:first-child {
+  background: var(--op-surface-raised);
+  border-color: var(--op-line-strong);
+  color: var(--op-text-soft);
+}
+.dark-mode .review-summary .nutrition-values strong { color: var(--op-text); }
+.dark-mode .week-strip button,
+.dark-mode .range-tabs button,
+.dark-mode .choice-segment button { color: var(--op-muted); }
+.dark-mode .week-strip button.active,
+.dark-mode .range-tabs button.active,
+.dark-mode .choice-segment button.selected { color: #ffffff; }
+.dark-mode .summary-head,
+.dark-mode .summary-values small,
+.dark-mode .summary-values em,
+.dark-mode .flow-bottom p,
+.dark-mode .scan-disclaimer,
+.dark-mode .manual-empty,
+.dark-mode .saved-screen > p,
+.dark-mode .saved-food-row,
+.dark-mode .saved-food-row span + span,
+.dark-mode .saved-card > p,
+.dark-mode .privacy-row,
+.dark-mode .auth-heading p,
+.dark-mode .recovery-copy,
+.dark-mode .recovery-copy strong,
+.dark-mode .recovery-foot,
+.dark-mode .or-divider { color: var(--op-text-soft); }
+.dark-mode .summary-values strong,
+.dark-mode .saved-card-head,
+.dark-mode .saved-screen h1,
+.dark-mode .social-row button { color: var(--op-text); }
+.dark-mode .saved-total { color: var(--op-brand-bright); }
+.dark-mode .saved-card-head span {
+  color: var(--op-brand-bright);
+  background: var(--op-brand-soft);
+}
+.dark-mode .saved-macros b { color: var(--op-text); }
+.dark-mode .saved-macros small,
+.dark-mode .goal-option small { color: var(--op-muted); }
+.dark-mode .green-tiny,
+.dark-mode .manual-meal-row label span { color: var(--op-brand-bright); }
+.dark-mode .flow-screen .diet-chips button:not(.selected) {
+  background: var(--op-surface-raised);
+  border-color: var(--op-line-strong);
+  color: var(--op-text-soft);
+}
+.dark-mode .flow-screen .diet-chips button.selected {
+  background: var(--op-brand);
+  border-color: var(--op-brand);
+  color: #082719;
+}
+.dark-mode .social-row button {
+  background: var(--op-surface-raised);
+  border-color: var(--op-line-strong);
+}
+.dark-mode .provider-note {
+  background: var(--op-surface-soft);
+  border-color: var(--op-line);
+  color: var(--op-text-soft);
+}
+.dark-mode .auth-heading .auth-state-icon {
+  background: var(--op-brand-soft);
+  color: var(--op-brand-bright);
+}
+.dark-mode .auth-bottom-note button,
+.dark-mode .terms-row button,
+.dark-mode .recovery-foot button { color: var(--op-brand-bright); }
+.dark-mode .food-results > p,
+.dark-mode .food-results small,
+.dark-mode .selected-food small { color: var(--op-text-soft); }
+.dark-mode .food-results strong,
+.dark-mode .selected-food strong,
+.dark-mode .diary-summary p { color: var(--op-brand-bright); }
+.dark-mode .allergen-notice.warn {
+  background: #3a2c19;
+  border-color: #956a2f;
+  color: #f6dca8;
+}
+.dark-mode .allergen-notice.info {
+  background: #1d2c3a;
+  border-color: #45627d;
+  color: #d3e6f4;
 }
 .dark-mode .scan-action-row .primary-button { box-shadow: 0 10px 26px rgba(55, 194, 124, .18); }
 .dark-mode .greeting::before { border-color: rgba(111, 224, 157, .16); }
@@ -340,4 +479,23 @@ html, body, #root { width: 100%; max-width: 100%; min-width: 0; overflow-x: clip
 }
 @media (prefers-reduced-motion: reduce) {
   .greeting::before, .greeting::after { transition: none !important; animation: none !important; }
+}
+
+/* Keep every page on the same content column and shell gutters on larger screens. */
+@media (min-width: 600px) {
+  .screen-content > .main-screen {
+    width: 100%;
+    max-width: 1240px;
+    margin-inline: auto;
+    padding: 10px 0 30px;
+    gap: 16px;
+  }
+  .screen-content > .profile-screen { max-width: 900px; }
+  .screen-content > .progress-screen {
+    display: flex;
+    flex-direction: column;
+    max-width: 900px;
+  }
+  .screen-content > .progress-screen > .range-tabs { width: 100%; max-width: none; }
+  .screen-content > .progress-screen .exercise-progress-group { width: 100%; }
 }

@@ -11,7 +11,7 @@
   width: 100%;
   max-width: 1480px;
   min-width: 0;
-  gap: clamp(16px, 1.5vw, 22px);
+  gap: clamp(12px, 1.2vw, 17px);
 }
 
 .home-main::before,
@@ -56,7 +56,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: 17px;
+  gap: 13px;
   min-width: 0;
 }
 
@@ -65,25 +65,25 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: 15px;
+  gap: 12px;
   min-width: 0;
 }
 
 /* Nutrition column */
 .home-primary-column .home-calorie-card {
   min-width: 0;
-  min-height: 190px;
-  padding: clamp(18px, 2vw, 28px);
-  border-radius: 22px;
-  gap: clamp(16px, 2vw, 25px);
+  min-height: 164px;
+  padding: clamp(15px, 1.5vw, 21px);
+  border-radius: 18px;
+  gap: clamp(12px, 1.5vw, 18px);
   align-items: center;
   justify-content: flex-start;
 }
 
 .home-primary-column .home-calorie-card .calorie-ring,
 .home-primary-column .home-calorie-card .calorie-ring.normal {
-  width: clamp(104px, 10vw, 142px);
-  height: clamp(104px, 10vw, 142px);
+  width: clamp(100px, 9vw, 128px);
+  height: clamp(100px, 9vw, 128px);
   flex: 0 0 auto;
 }
 
@@ -103,7 +103,7 @@
 
 .home-primary-column .macro-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 11px;
+  gap: 9px;
   min-width: 0;
 }
 
@@ -133,6 +133,7 @@
 
 /* Activity column: title and its cards now belong to one natural stack.
    This removes the old grid row that vertically centered the heading beside calories. */
+.home-primary-column .section-title-row,
 .home-activity-column .section-title-row {
   align-self: auto;
   min-height: 42px;
@@ -140,6 +141,7 @@
   padding: 0 2px;
 }
 
+.home-primary-column .section-title-row h2,
 .home-activity-column .section-title-row h2 {
   margin: 0;
   font-size: calc((clamp(16px, 1.2vw, 19px)) * var(--opti-text-scale, 1));
@@ -156,9 +158,9 @@
 
 .home-activity-column .home-activity-card,
 .home-activity-column .home-movement-card {
-  min-height: 116px;
-  padding: 16px 18px;
-  border-radius: 17px;
+  min-height: 104px;
+  padding: 13px 15px;
+  border-radius: 15px;
 }
 
 .home-activity-column .home-activity-card {
@@ -200,16 +202,16 @@
   grid-column: 1 / -1;
   width: 100%;
   min-width: 0;
-  min-height: 68px;
+  min-height: 60px;
   margin: 0;
-  padding: 13px 16px;
+  padding: 11px 14px;
   border-radius: 15px;
 }
 
 /* Wide desktop: balanced nutrition/activity columns. */
 @media (min-width: 1280px) {
   .home-dashboard-grid {
-    grid-template-columns: minmax(0, 1.08fr) minmax(360px, .92fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: clamp(20px, 1.8vw, 28px);
     row-gap: 18px;
   }
@@ -266,6 +268,7 @@
   .home-primary-column .quick-actions { gap: 8px; }
   .home-primary-column .quick-actions button { min-height: 46px; padding: 9px 7px; font-size: calc((13px) * var(--opti-text-scale, 1)); }
 
+  .home-primary-column .section-title-row,
   .home-activity-column .section-title-row { min-height: 38px; }
   .home-activity-column .home-activity-card,
   .home-activity-column .home-movement-card { min-height: 104px; padding: 13px; border-radius: 15px; }
@@ -398,7 +401,7 @@
       rgba(9, 27, 18, .08) 54%,
       rgba(9, 27, 18, .15) 100%
     ),
-    url('/wavy.png?v=5'),
+    url('/wavy.webp'),
     url('../assets/brand/optipath-dark-waves.svg'),
     radial-gradient(ellipse at 84% 3%, rgba(57, 211, 146, .16), transparent 48%),
     linear-gradient(145deg, #0b130f 0%, #10251a 52%, #0b1711 100%) !important;

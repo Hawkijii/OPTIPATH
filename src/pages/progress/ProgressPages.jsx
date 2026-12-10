@@ -25,8 +25,8 @@ function linePoints(rows = []) {
   }).join(' ');
 }
 
-function ExerciseProgress({ data, rangeLabel, energyUnit }) {
-  if (!data) return <section className="progress-card exercise-progress-card"><div className="card-section-title"><b>Exercise Progress</b><span>{rangeLabel}</span></div><p className="empty-meal">Exercise history for this period will appear here once it is available.</p></section>;
+function ExerciseProgress({ data, rangeLabel }) {
+  if (!data) return <div className="exercise-progress-group"><section className="progress-card exercise-progress-card"><div className="card-section-title"><b>Exercise Progress</b><span>{rangeLabel}</span></div><p className="empty-meal">Exercise history for this period will appear here once it is available.</p></section></div>;
   const total = Number(data.totalMinutes ?? data.durationMinutes ?? 0);
   const sessions = Number(data.sessions ?? data.workoutSessions ?? 0);
   const goalMinutes = Number(data.goalMinutes ?? 0);
@@ -36,13 +36,13 @@ function ExerciseProgress({ data, rangeLabel, energyUnit }) {
   const breakdown = Array.isArray(data.breakdown) ? data.breakdown : [];
   const breakdownTotal = breakdown.reduce((sum, row) => sum + Number(row.minutes || 0), 0);
   const palette = ['green', 'blue', 'orange'];
-  return <>
+  return <div className="exercise-progress-group">
     <div className="exercise-progress-head"><h2>Exercise Progress</h2><small>{rangeLabel}</small></div>
-    <section className="progress-card exercise-kpis"><div><small>Exercise duration</small><strong>{number(total)} min</strong></div><div><small>Workout sessions</small><strong>{number(sessions)}</strong></div><div><small>Estimated energy burned</small><strong>{Number(data.estimatedCalories) > 0 ? `~${formatEnergy(data.estimatedCalories, energyUnit)}` : '—'}</strong></div></section>
+    <section className="progress-card exercise-kpis"><div><small>Exercise duration</small><strong>{number(total)} min</strong></div><div><small>Workout sessions</small><strong>{number(sessions)}</strong></div></section>
     {goalPct !== null && <section className="progress-card"><div className="card-section-title"><b>Weekly exercise goal</b><span>{goalPct}%</span></div><p className="muted-small">{number(total)} / {number(goalMinutes)} min</p><i className="goal-track"><u style={{ width: `${Math.min(100, goalPct)}%` }}/></i></section>}
     {daily.length > 0 && <section className="progress-card"><div className="card-section-title"><b>Workout Activity</b></div><p className="muted-small">Exercise duration · min</p><div className="workout-bars">{daily.map((d, i) => <div key={`${d.label}-${i}`}><small>{number(d.minutes || 0)}</small><i style={{ height: `${Math.max(3, (Number(d.minutes || 0) / maxDaily) * 100)}%` }}/><small>{d.label}</small></div>)}</div></section>}
     {breakdown.length > 0 && <section className="progress-card"><div className="card-section-title"><b>Exercise Type Breakdown</b></div><p className="muted-small">Duration by activity type</p><div className="type-breakdown">{breakdown.map((row, i) => { const pct = breakdownTotal > 0 ? Math.round((Number(row.minutes || 0) / breakdownTotal) * 100) : 0; return <div key={row.type}><div><span><i className={palette[i % 3]}/>{row.type}</span><small>{number(row.minutes || 0)} min · {pct}%</small></div><i className={`type-track ${palette[i % 3]}`}><u style={{ width: `${pct}%` }}/></i></div>; })}</div></section>}
-  </>;
+  </div>;
 }
 
 function WeightUpdateCard({ weight, units, onUpdate }) {
@@ -115,6 +115,6 @@ export function ProgressScreen({ goals, progressData, onLoadProgress, onBack, pr
       {macros ? <div className="macro-donuts"><div><i className="donut protein"><b>{macroPercent(macros.proteinGrams, goals.protein)}%</b></i><small>Protein</small></div><div><i className="donut carbs"><b>{macroPercent(macros.carbohydrateGrams ?? macros.carbsGrams, goals.carbs)}%</b></i><small>Carbs</small></div><div><i className="donut fats"><b>{macroPercent(macros.fatGrams, goals.fat)}%</b></i><small>Fat</small></div></div> : <p className="empty-meal">Macro averages will appear after meals are recorded.</p>}
     </section>
     {onUpdateWeight && <WeightUpdateCard weight={profile?.weight} units={units} onUpdate={onUpdateWeight}/>}
-    <ExerciseProgress data={progressData?.exerciseProgress} rangeLabel={rangeLabel} energyUnit={units.energy}/>
+    <ExerciseProgress data={progressData?.exerciseProgress} rangeLabel={rangeLabel}/>
   </div>;
 }

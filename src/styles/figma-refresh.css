@@ -203,7 +203,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .meal-items .entry-edit{border:0;background:#e6f4ea;color:#2c7447;font-size:calc((12px) * var(--opti-text-scale, 1));font-weight:700;height:22px;padding:0 9px;border-radius:7px;width:auto}
 .meal-items .entry-delete{border:0;background:transparent;color:#586960;padding:3px;display:grid;place-items:center}
 .add-to-meal{border:0;background:#f1f8f3;color:#2c7447;height:32px;border-radius:9px;font-size:calc((13px) * var(--opti-text-scale, 1));font-weight:700;display:flex;align-items:center;justify-content:center;gap:4px}
-.diary-log-button{background:var(--green)}
 .today-pill{justify-self:end;border:0;background:#e6f4ea;color:#2c7447;font-size:calc((12px) * var(--opti-text-scale, 1));font-weight:700;height:26px;padding:0 10px;border-radius:99px}
 .calendar-year{display:flex;justify-content:space-between;align-items:baseline}
 .calendar-year b{font-family:Manrope,sans-serif;font-size:calc((16px) * var(--opti-text-scale, 1))}.calendar-year small{font-size:calc((12px) * var(--opti-text-scale, 1));color:#586960}
