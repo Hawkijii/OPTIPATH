@@ -1,7 +1,7 @@
 .profile-identity{background:#fff;border:1px solid #e8ede9;border-radius:12px;padding:10px;display:flex;align-items:center;gap:9px}
 .profile-screen>.sub-header{column-gap:8px}
 
-.avatar{width:38px;height:38px;flex:0 0 auto;border-radius:50%;background:linear-gradient(145deg,#b7d8c1,#e9c2a5);display:grid;place-items:center;color:#3a6448;font-size:calc((13px) * var(--opti-text-scale, 1));font-weight:800;border:2px solid #fff;box-shadow:0 0 0 1px #e4ebe5}
+.avatar{width:38px;height:38px;aspect-ratio:1;flex:0 0 auto;overflow:hidden;border-radius:50%;background:linear-gradient(145deg,#b7d8c1,#e9c2a5);display:grid;place-items:center;color:#3a6448;font-size:calc((13px) * var(--opti-text-scale, 1));font-weight:800;border:2px solid #fff;box-shadow:0 0 0 1px #e4ebe5}
 
 .avatar.large{width:48px;height:48px}
 

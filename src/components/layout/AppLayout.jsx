@@ -17,7 +17,7 @@ function DesktopNavigation({ activeTab, onNavigate }) {
       <nav className="desktop-nav-items">
         {items.map(({ id, label }) => (
           <button key={id} type="button" className={activeTab === id ? 'active' : ''} aria-current={activeTab === id ? 'page' : undefined} onClick={() => onNavigate(id)}>
-            <NavGlyph id={id} active={activeTab === id} />
+            <NavGlyph id={id} />
             <span>{label}</span>
           </button>
         ))}

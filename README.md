@@ -22,14 +22,14 @@ OptiPath is a user-focused nutrition tracking application built with React + Vit
 1. Install the requirements above.
 2. Create the database by running `database/00-create-database.sql` against your local SQL Server instance. The base schema includes the nutrition metadata columns required by the API.
 3. Run `database/01-verify-database.sql` and confirm 24 application tables and 25 foreign keys.
-4. Copy `.env.example` to `.env.local` in the repository root. Keep the default API URL unless your API port is different.
+4. Copy `.env.example` to `.env.local` in the repository root. The default `/api` address uses Vite's proxy to reach the local backend.
 5. Configure backend secrets from the `backend/OptiPath.Api` folder using `dotnet user-secrets` (see `docs/START-HERE-CLASSMATE-LAPTOP.md`).
 6. Run `npm install` in the repository root. On the first successful install this creates `package-lock.json`; commit it so later clones can use `npm ci`.
 7. Run `dotnet restore` and `dotnet build` in `backend/OptiPath.Api`.
 8. Run `npm test` and `npm run build` from the repository root.
 9. Start the API with `dotnet run --launch-profile OptiPath.Api`.
 10. In a second CMD window, run `npm run dev` from the repository root.
-11. Open `http://localhost:5173`. Vite uses a strict port so it will not silently switch to a URL blocked by the API CORS configuration.
+11. Open `http://localhost:5173`. For phone testing, open the computer's LAN address on port 5173 while the API and Vite are running; the same-origin `/api` proxy keeps API requests pointed at the computer instead of the phone's `localhost`.
 
 To load the curated food catalogue after creating the database, run `database/01-food-catalogue-seed.sql`. It inserts the catalogue only when PhilFCT rows are absent and does not delete existing foods.
 

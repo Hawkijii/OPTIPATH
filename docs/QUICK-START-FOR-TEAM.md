@@ -24,7 +24,7 @@ npm install
 copy .env.example .env.local
 ```
 
-The frontend API address defaults to `https://localhost:7001/api`. Keep `.env.local` local; never push it. The first successful `npm install` creates `package-lock.json`; commit it once so future clones can use `npm ci`.
+The frontend API address defaults to `/api`, which Vite proxies to `https://localhost:7001` on the development computer. This also supports phone testing through the computer's LAN address without making the phone call its own `localhost`. Keep `.env.local` local; never push it. The first successful `npm install` creates `package-lock.json`; commit it once so future clones can use `npm ci`.
 
 ## 3. Start SQL Server and create the database
 

@@ -41,7 +41,7 @@ npm install
 copy .env.example .env.local
 ```
 
-The default `.env.local` points to `https://localhost:7001/api`. Keep `.env.local` local; it is ignored by Git. The first successful `npm install` creates `package-lock.json`; commit that generated lockfile so future clones can use `npm ci` and install the same dependency versions.
+The default `.env.local` uses `/api`, which Vite proxies to `https://localhost:7001` on the development computer. For phone testing, open the computer's LAN address on port 5173; the proxy ensures API requests still reach the computer. Keep `.env.local` local; it is ignored by Git. The first successful `npm install` creates `package-lock.json`; commit that generated lockfile so future clones can use `npm ci` and install the same dependency versions.
 
 ## 4. Start and create/migrate the local SQL Server database
 

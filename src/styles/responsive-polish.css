@@ -38,19 +38,19 @@ html, body, #root { width: 100%; max-width: 100%; min-width: 0; overflow-x: clip
 .main-screen img,
 .main-screen video { max-width: 100%; }
 
-/* Daily Activity header: reserve enough room for the full Edit wellness control. */
+/* Daily Activity header: reserve enough room for its edit control. */
 .activity-screen > .sub-header {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   width: 100%;
   min-width: 0;
 }
 .activity-screen > .sub-header > strong {
   min-width: 0;
   overflow-wrap: normal;
-  text-align: left;
+  text-align: center;
 }
 .activity-screen > .sub-header .sub-header-right {
   display: flex;
@@ -120,12 +120,48 @@ html, body, #root { width: 100%; max-width: 100%; min-width: 0; overflow-x: clip
   background: var(--op-brand-soft);
   color: var(--op-brand-bright);
 }
+.activity-screen .block-head .exercise-count {
+  margin-left: auto;
+  color: var(--op-muted);
+  font-size: calc((11px) * var(--opti-text-scale, 1));
+  white-space: nowrap;
+}
+.activity-screen .exercise-row-trailing {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+}
+.activity-screen .exercise-calories {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 67px;
+  padding: 5px 8px;
+  border-radius: 9px;
+  background: var(--op-brand-soft);
+  color: var(--op-brand-strong);
+}
+.activity-screen .exercise-calories b {
+  font-size: calc((12px) * var(--opti-text-scale, 1));
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.activity-screen .exercise-calories small {
+  color: var(--op-text-soft);
+  font-size: calc((9px) * var(--opti-text-scale, 1));
+  white-space: nowrap;
+}
 .activity-screen .exercise-reference-note {
   background: color-mix(in srgb, var(--op-brand-soft) 78%, var(--op-surface));
   border: 1px solid var(--op-line);
   color: var(--op-brand-bright);
 }
 .activity-screen .exercise-reference-note small { color: var(--op-text-soft); }
+.add-exercise-button.compact { gap: 8px; }
+.dark-mode .bottom-nav button.active .nav-diary-icon,
+.dark-mode .desktop-nav-items button.active .nav-diary-icon { filter: brightness(0) invert(1); }
 
 /* Profile: flexible detail rows and stat cards instead of clipped fixed columns. */
 .profile-screen {
@@ -179,6 +215,70 @@ html, body, #root { width: 100%; max-width: 100%; min-width: 0; overflow-x: clip
 .profile-edit-screen .field textarea,
 .profile-edit-screen .field-control input { width: 100%; max-width: 100%; min-width: 0; }
 .profile-edit-screen .three-inputs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.profile-edit-screen .edit-identity {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.profile-edit-screen .edit-identity > div:not(.edit-photo-actions) { min-width: 0; }
+.profile-edit-screen .edit-photo-actions {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 8px;
+  width: 100%;
+  margin-left: 0;
+}
+.profile-edit-screen .edit-photo-actions button {
+  width: 100%;
+  min-width: 0;
+  padding-inline: 10px;
+}
+.dark-mode .profile-edit-screen .edit-photo-actions button:not(.edit-photo-remove) {
+  background: #294b37;
+  border-color: #52775d;
+  color: #bde8ca;
+}
+.dark-mode .profile-edit-screen .edit-photo-actions button.edit-photo-remove {
+  background: #422c2a;
+  border-color: #77514d;
+  color: #ffc3bc;
+}
+.dark-mode .profile-edit-screen .edit-photo-actions button:hover:not(:disabled) {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .22);
+}
+.profile-edit-screen .edit-photo-actions button:focus-visible {
+  outline: 2px solid var(--op-brand);
+  outline-offset: 2px;
+}
+.dark-mode .profile-edit-screen .edit-section-title,
+.dark-mode .profile-edit-screen .allergy-picker legend { color: var(--op-text); }
+.dark-mode .profile-edit-screen .field > span { color: var(--op-text-soft); }
+.dark-mode .profile-edit-screen .field .field-hint,
+.dark-mode .profile-edit-screen .allergy-help { color: var(--op-muted); }
+.dark-mode .profile-edit-screen .allergy-chip span {
+  background: var(--op-surface-raised);
+  border-color: var(--op-line-strong);
+  color: var(--op-text-soft);
+}
+.dark-mode .profile-edit-screen .allergy-chip.on span {
+  background: var(--op-brand-soft);
+  border-color: var(--op-brand);
+  color: #c9f4d9;
+}
+.dark-mode .profile-edit-screen .allergy-none { color: var(--op-text-soft); }
+.dark-mode .profile-edit-screen .allergy-chip input,
+.dark-mode .profile-edit-screen .allergy-none input { accent-color: var(--op-brand); }
+.dark-mode .profile-edit-screen .edit-actions.stacked > .primary-button {
+  min-height: 50px;
+  border: 0;
+  background: linear-gradient(135deg, #2dbc7b, #58e0a1);
+  color: #062d1c;
+}
+.dark-mode .profile-edit-screen .edit-actions.stacked > button:not(.primary-button) {
+  color: var(--op-muted);
+}
 
 /* Scanner CTA should align with the scanner content, not stop at an arbitrary width. */
 .scan-action-row { width: 100%; max-width: 100%; min-width: 0; margin: 0; }
@@ -451,9 +551,77 @@ html, body, #root { width: 100%; max-width: 100%; min-width: 0; overflow-x: clip
   .app-viewport { width: 100%; max-width: 430px; min-width: 0; border-radius: 0; }
   .screen-content { width: 100%; min-width: 0; padding-left: 14px; padding-right: 14px; }
   .main-screen { width: 100%; max-width: 100%; min-width: 0; }
-  .activity-screen > .sub-header { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 8px; }
+  .activity-screen > .sub-header { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; }
   .activity-screen > .sub-header .edit-pill,
   .activity-screen > .sub-header .text-action { min-width: 112px; padding-inline: 10px; font-size: calc((11px) * var(--opti-text-scale, 1)); }
+  .activity-screen .stepper-list {
+    gap: 8px;
+    padding: 10px;
+  }
+  .activity-screen .stepper-row {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    align-items: center;
+    gap: 9px 10px;
+    padding: 11px;
+    border: 1px solid var(--op-line);
+    border-radius: 13px;
+    background: var(--op-surface-soft);
+  }
+  .activity-screen .stepper-row + .stepper-row {
+    border-top: 0;
+  }
+  .activity-screen .stepper-row > .stepper-controls {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+  .activity-screen .stepper-controls button {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid var(--op-line-strong);
+    border-radius: 12px;
+    background: var(--op-brand-soft);
+    color: var(--op-brand-strong);
+  }
+  .activity-screen .stepper-controls button:hover {
+    background: var(--op-brand-wash);
+  }
+  .activity-screen .stepper-controls button:focus-visible {
+    outline: 2px solid var(--op-brand);
+    outline-offset: 2px;
+  }
+  .activity-screen .stepper-controls output {
+    display: grid;
+    min-width: 0;
+    min-height: 44px;
+    place-items: center;
+    border: 1px solid var(--op-line);
+    border-radius: 12px;
+    background: var(--op-surface);
+    color: var(--op-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .activity-screen .stepper-row > .stepper-pending {
+    grid-column: 2;
+    justify-self: end;
+  }
+  .activity-screen .wellness-save-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding-top: 5px;
+  }
+  .activity-screen .wellness-save-actions .secondary-full,
+  .activity-screen .wellness-save-actions .primary-button {
+    min-height: 46px;
+    border-radius: 12px;
+  }
   .profile-screen { display: flex; width: 100%; max-width: 100%; min-width: 0; align-self: stretch; }
   .profile-screen .profile-card { width: 100%; padding: 15px; }
   .profile-screen .detail-row { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 8px; font-size: calc((13px) * var(--opti-text-scale, 1)); }
@@ -478,13 +646,49 @@ html, body, #root { width: 100%; max-width: 100%; min-width: 0; overflow-x: clip
 }
 @media (max-width: 380px) {
   .screen-content { padding-left: 12px; padding-right: 12px; }
-  .activity-screen > .sub-header { grid-template-columns: 38px minmax(0, 1fr) auto; gap: 6px; }
+  .activity-screen > .sub-header { grid-template-columns: 38px minmax(0, 1fr) auto; gap: 8px; }
   .activity-screen > .sub-header .edit-pill,
   .activity-screen > .sub-header .text-action { min-width: 104px; padding-inline: 8px; font-size: calc((10.5px) * var(--opti-text-scale, 1)); }
   .profile-screen .profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .profile-screen .profile-stats > div:last-child { grid-column: 1 / -1; }
   .profile-screen .profile-progress-metrics,
   .profile-screen .profile-macros { grid-template-columns: minmax(0, 1fr); }
+}
+
+.dark-mode .activity-screen .stepper-list {
+  background: #17251d;
+  border-color: #344d3c;
+}
+.dark-mode .activity-screen .stepper-row {
+  background: #1b2b21;
+  border-color: #344d3c;
+}
+.dark-mode .activity-screen .stepper-controls button {
+  background: #294b37;
+  border-color: #4b6a54;
+  color: #bde8ca;
+}
+.dark-mode .activity-screen .stepper-controls button:hover {
+  background: #335b41;
+  border-color: #62d99a;
+}
+.dark-mode .activity-screen .stepper-controls output {
+  background: #15231b;
+  border-color: #405a47;
+  color: #f0f7f2;
+}
+.dark-mode .activity-screen .wellness-save-actions .secondary-full {
+  background: #1d2a21;
+  border-color: #3c5142;
+  color: #bde8ca;
+}
+.dark-mode .daily-alert-card.over {
+  border-color: #75403b;
+}
+.dark-mode .daily-alert-card.over .alert-state {
+  border: 1px solid #75403b;
+  background: #3a211f;
+  color: #ffc3bc;
 }
 @media (prefers-reduced-motion: reduce) {
   .greeting::before, .greeting::after { transition: none !important; animation: none !important; }

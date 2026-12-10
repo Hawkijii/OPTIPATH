@@ -48,7 +48,9 @@
 
 .scanning-modal p{font-size:calc((12px) * var(--opti-text-scale, 1));color:#c5cbc9;margin:0}
 
-.scan-spinner{width:42px;height:42px;border:2px solid rgba(9,188,132,.3);border-top-color:#11ca91;border-radius:50%;display:grid;place-items:center;color:#14d69a;animation:spin 1.1s linear infinite}
+.scan-spinner{position:relative;width:42px;height:42px;border:0;border-radius:50%;display:grid;place-items:center;color:#14d69a}
+.scan-spinner::before{content:"";position:absolute;inset:0;border:2px solid rgba(9,188,132,.3);border-top-color:#11ca91;border-radius:50%;animation:spin 1.1s linear infinite}
+.scan-spinner svg{position:relative;z-index:1}
 
 .loading-dots{display:flex;gap:5px;margin-top:4px}
 

@@ -149,6 +149,11 @@ export function ActivityScreen({ activity = [], wellness = {}, onBack, onAdd, on
     setExerciseError('');
   }
 
+  function cancelActivityEdit() {
+    resetExerciseForm();
+    setWellnessDraft(null);
+  }
+
   function openNewExerciseForm() {
     resetExerciseForm();
     setShowExerciseForm(true);
@@ -234,11 +239,12 @@ export function ActivityScreen({ activity = [], wellness = {}, onBack, onAdd, on
       (groups[item.category] ||= []).push(item);
       return groups;
     }, {});
+  const canEditActivity = wellnessDraft !== null;
 
   return <div className="main-screen activity-screen">
     <BackHeader title="Daily activity" onBack={onBack} right={!wellnessDraft
-      ? <button type="button" className="edit-pill" onClick={() => setWellnessDraft({ ...saved })}><Pencil size={12}/> Edit wellness</button>
-      : <button type="button" className="text-action" onClick={() => setWellnessDraft(null)}>Cancel</button>}/>
+      ? <button type="button" className="edit-pill" onClick={() => setWellnessDraft({ ...saved })}><Pencil size={12}/> Edit</button>
+      : <button type="button" className="text-action" onClick={cancelActivityEdit}>Cancel</button>}/>
     <p className="activity-date">Today, {dateLabel}</p>
 
     <section className="activity-card exercise-summary">
@@ -252,20 +258,27 @@ export function ActivityScreen({ activity = [], wellness = {}, onBack, onAdd, on
     </section>
 
     <section className="activity-block">
-      <div className="block-head"><h2>Exercise log</h2><button type="button" className="add-exercise-button compact" onClick={openNewExerciseForm}><Plus size={14}/> Log exercise</button></div>
+      <div className="block-head"><h2>Exercise log</h2>{!canEditActivity && <span className="exercise-count">{exerciseSummary.sessionCount} completed</span>}{canEditActivity && <button type="button" className="add-exercise-button compact" onClick={openNewExerciseForm}><Plus size={14}/> Add exercise</button>}</div>
       <div className="activity-card exercise-list">
-        {activity.length ? activity.map((row) => <article className="exercise-row" key={row.id}>
-          <span className="activity-icon mint"><Dumbbell size={14}/></span>
-          <div className="exercise-row-copy">
-            <b>{row.customActivityName || row.type}</b>
-            <small>{row.durationMinutes} min{row.intensity ? ` · ${row.intensity} effort` : ''}{row.metValue ? ` · ${Number(row.metValue).toFixed(1)} MET` : ''}</small>
-            <small>{row.estimatedCalories == null || row.estimatedCalories <= 0 ? 'No estimate available for this activity' : `~${formatEnergy(row.estimatedCalories, units.energy)} estimated`}{row.notes ? ` · ${row.notes}` : ''}</small>
-          </div>
-          <div className="exercise-row-actions">
-            <button type="button" aria-label={`Edit ${row.customActivityName || row.type}`} title="Edit workout" onClick={() => openEditExerciseForm(row)}><Pencil size={14}/></button>
-            <button type="button" aria-label={`Delete ${row.customActivityName || row.type}`} title="Delete workout" onClick={() => deleteExercise(row)}><Trash2 size={14}/></button>
-          </div>
-        </article>) : <p className="empty-meal">No exercise recorded today. Log a workout to start your activity history.</p>}
+        {activity.length ? activity.map((row) => {
+          const activityName = row.customActivityName || row.type;
+          const ActivityIcon = activityName.toLowerCase().includes('walk') ? Footprints : Dumbbell;
+          return <article className="exercise-row" key={row.id}>
+            <span className="activity-icon mint"><ActivityIcon size={14}/></span>
+            <div className="exercise-row-copy">
+              <b>{activityName}</b>
+              <small>{row.durationMinutes} min{row.intensity ? ` · ${row.intensity}` : ''}</small>
+              {row.notes && <small>{row.notes}</small>}
+            </div>
+            <div className="exercise-row-trailing">
+              <span className="exercise-calories"><b>{row.estimatedCalories == null || row.estimatedCalories <= 0 ? '—' : formatEnergy(row.estimatedCalories, units.energy)}</b><small>Est. burned</small></span>
+              {canEditActivity && <div className="exercise-row-actions">
+                <button type="button" aria-label={`Edit ${activityName}`} title="Edit workout" onClick={() => openEditExerciseForm(row)}><Pencil size={14}/></button>
+                <button type="button" aria-label={`Delete ${activityName}`} title="Delete workout" onClick={() => deleteExercise(row)}><Trash2 size={14}/></button>
+              </div>}
+            </div>
+          </article>;
+        }) : <p className="empty-meal">No exercise recorded today. {canEditActivity ? 'Add an exercise to start your activity history.' : 'Select Edit to add an exercise.'}</p>}
       </div>
 
       {showExerciseForm && <form className="activity-card add-exercise-form" onSubmit={submitExercise}>
@@ -296,7 +309,7 @@ export function ActivityScreen({ activity = [], wellness = {}, onBack, onAdd, on
         <Stepper icon={Activity} label="Movement breaks" goalText={`Goal: ${number(saved.movementBreakGoal)} breaks`} display={current.movementBreaks} onMinus={() => change('movementBreaks', -1, 100)} onPlus={() => change('movementBreaks', 1, 100)}/>
         <Stepper icon={Droplet} label="Hydration" goalText={`Goal: ${HABIT_TARGETS.glasses} glasses · ${GLASS_ML} mL`} display={glasses(current)} onMinus={() => change('waterMl', -GLASS_ML, 20000)} onPlus={() => change('waterMl', GLASS_ML, 20000)}/>
         <Stepper icon={Moon} label="Sleep" goalText={`Goal: ${HABIT_TARGETS.sleepHours} hours`} display={hours(current)} onMinus={() => change('sleepMinutes', -30, 1440)} onPlus={() => change('sleepMinutes', 30, 1440)}/>
-        <div className="wellness-save-actions"><button type="button" className="secondary-full" onClick={() => setWellnessDraft(null)}>Cancel</button><PrimaryButton onClick={saveWellness} disabled={savingWellness}>{savingWellness ? 'Saving…' : 'Save wellness'}</PrimaryButton></div>
+        <div className="wellness-save-actions"><button type="button" className="secondary-full" onClick={cancelActivityEdit}>Cancel</button><PrimaryButton onClick={saveWellness} disabled={savingWellness || showExerciseForm}>{savingWellness ? 'Saving…' : 'Save changes'}</PrimaryButton></div>
       </div> : <>
         <div className="activity-card"><HabitRow icon={Footprints} name="Steps" value={number(saved.steps)} goal={number(saved.stepGoal)}/><small className="habit-note">Daily steps are tracked separately from logged workout sessions.</small></div>
         <div className="activity-card habit-list">

@@ -423,7 +423,6 @@ body{font-size:calc((14px) * var(--opti-text-scale, 1));line-height:1.5;color:va
 
 /* Navigation artwork (diary book + centre scan mark) */
 .nav-image{display:block;width:20px;height:20px;object-fit:contain}
-.nav-diary-mask{display:block;background:#2c7447;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
 .scan-orb{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--green);box-shadow:0 3px 8px rgba(57,141,88,.32)}
 .scan-orb img{display:block;width:20px;height:20px;object-fit:contain}
 .bottom-nav button.nav-scan span{background:transparent;padding:0;height:auto;width:auto}
@@ -433,7 +432,7 @@ body{font-size:calc((14px) * var(--opti-text-scale, 1));line-height:1.5;color:va
 .bottom-nav button.active small{color:#2c7447}
 .desktop-nav-items button .scan-orb{width:28px;height:28px;box-shadow:none}
 .desktop-nav-items button .scan-orb img{width:16px;height:16px}
-.desktop-nav-items button .nav-image,.desktop-nav-items button .nav-diary-mask{width:20px;height:20px}
+.desktop-nav-items button .nav-image{width:20px;height:20px}
 .desktop-nav-items button{display:flex;align-items:center;gap:12px}
 
 /* Keyboard focus: always visible, never colour-only */
@@ -464,7 +463,6 @@ input::placeholder,textarea::placeholder{color:#5b6b62;opacity:1}
 
 /* nav artwork must win over the generic nav tile span rule */
 .bottom-nav button span .scan-orb{background:var(--green);width:42px;height:42px;border-radius:50%;display:grid;place-items:center;padding:0}
-.bottom-nav button span .nav-diary-mask{background:#2c7447;display:block;width:20px;height:20px;border-radius:0;padding:0}
 .bottom-nav button span .nav-image{width:20px;height:20px}
 
 /* rings: roomy enough for the larger label text, and keep the "over target" colour */

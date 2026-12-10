@@ -1,5 +1,13 @@
-const configuredBaseUrl = import.meta.env?.VITE_API_BASE_URL || 'https://localhost:7001/api';
-export const API_BASE_URL = configuredBaseUrl.replace(/\/+$/, '');
+const configuredBaseUrl = import.meta.env?.VITE_API_BASE_URL || '/api';
+const pageHostname = typeof window === 'undefined' ? '' : window.location.hostname.toLowerCase();
+const localPageHosts = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
+const configuredApiIsLoopback = /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/i.test(configuredBaseUrl);
+// On a phone, localhost is the phone; use Vite's host-side proxy for LAN development.
+const useLanDevelopmentProxy = Boolean(import.meta.env?.DEV)
+  && pageHostname !== ''
+  && !localPageHosts.has(pageHostname)
+  && configuredApiIsLoopback;
+export const API_BASE_URL = (useLanDevelopmentProxy ? '/api' : configuredBaseUrl).replace(/\/+$/, '');
 
 const TOKEN_KEY = 'optipath.accessToken';
 const USER_KEY = 'optipath.sessionUser';
