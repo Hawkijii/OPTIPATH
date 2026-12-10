@@ -64,6 +64,13 @@ export function AuthScreen({
   const [busy, setBusy] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const codeRefs = useRef([]);
+  const [welcomeDismissed, setWelcomeDismissed] = useState(() => {
+    try {
+      return window.sessionStorage.getItem('optipath-welcome-seen') === '1';
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
     if (cooldown <= 0) return undefined;
@@ -205,6 +212,38 @@ export function AuthScreen({
   const clock = `${String(Math.floor(cooldown / 60)).padStart(2, '0')}:${String(cooldown % 60).padStart(2, '0')}`;
   const strengthLevel = password.length < 8 ? 0 : (/\d/.test(password) && /[^A-Za-z0-9]/.test(password) ? 3 : (/\d|[^A-Za-z0-9]/.test(password) ? 2 : 1));
   const strengthLabel = ['Too short', 'Weak', 'Medium', 'Strong'][strengthLevel];
+
+  function continueFromWelcome() {
+    try {
+      window.sessionStorage.setItem('optipath-welcome-seen', '1');
+    } catch {
+      // The intro still dismisses for the current render if storage is unavailable.
+    }
+    setWelcomeDismissed(true);
+  }
+
+  if (screen === 'login' && !initialEmail && !welcomeDismissed) {
+    return (
+      <section className="welcome-intro" aria-labelledby="welcome-intro-title">
+        <header className="welcome-intro__brand">
+          <Logo compact />
+        </header>
+        <div className="welcome-intro__content">
+          <div className="welcome-intro__copy">
+            <h1 id="welcome-intro-title">Welcome to OptiPath</h1>
+            <p>Ready to track your calories?</p>
+            <button className="welcome-intro__continue" type="button" onClick={continueFromWelcome}>
+              <span>Continue</span>
+              <span className="welcome-intro__arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+          <div className="welcome-intro__art" aria-hidden="true">
+            <img src="/model.png" alt="" width="864" height="1152" fetchPriority="high" />
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <div className="auth-screen">
