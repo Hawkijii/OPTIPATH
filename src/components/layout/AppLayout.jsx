@@ -29,9 +29,9 @@ function DesktopNavigation({ activeTab, onNavigate }) {
   );
 }
 
-export function AppLayout({ children, noBottom, showDesktopNav, theme, contrast, textSize, activeTab, onNavigate, isScanning, toast }) {
+export function AppLayout({ children, noBottom, showDesktopNav, theme, contrast, textSize, reducedMotion, activeTab, onNavigate, isScanning, toast }) {
   return (
-    <div className={`app-viewport ${noBottom ? 'no-bottom' : ''} ${theme === 'Dark' ? 'dark-mode' : ''} ${contrast ? 'high-contrast' : ''}`} data-text={textSize.toLowerCase()}>
+    <div className={`app-viewport ${noBottom ? 'no-bottom' : ''} ${theme === 'Dark' ? 'dark-mode' : ''} ${contrast ? 'high-contrast' : ''} ${reducedMotion ? 'reduce-motion' : ''}`} data-text={textSize.toLowerCase()}>
       {showDesktopNav && <DesktopNavigation activeTab={activeTab} onNavigate={onNavigate} />}
       <div className="app-main-column">
         <StatusBar />

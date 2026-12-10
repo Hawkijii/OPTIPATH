@@ -1,0 +1,116 @@
+/* OptiPath Goals & Preferences dark-surface correction.
+   Light theme remains unchanged. Imported last from styles.css. */
+.dark-mode .settings-screen .select-row {
+  background: var(--op-surface-raised, #18251d);
+  color: var(--op-text, #edf6ef);
+  border-color: var(--op-line-strong, #395242);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
+  transition: background .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.dark-mode .settings-screen .select-row:hover {
+  background: color-mix(in srgb, var(--op-surface-raised, #18251d) 76%, var(--op-brand-soft, #173c2a));
+  border-color: color-mix(in srgb, var(--op-line-strong, #395242) 65%, var(--op-brand, #46d392));
+}
+.dark-mode .settings-screen .select-row.selected {
+  background: var(--op-brand-wash, #13281c);
+  border-color: var(--op-brand, #46d392);
+  box-shadow: inset 3px 0 0 var(--op-brand, #46d392), 0 3px 12px rgba(0,0,0,.10);
+}
+.dark-mode .settings-screen .select-row strong {
+  color: var(--op-text, #edf6ef);
+}
+.dark-mode .settings-screen .select-row small {
+  color: var(--op-muted, #94aa9b);
+}
+.dark-mode .settings-screen .select-row .radio-dot {
+  border-color: var(--op-line-strong, #395242);
+  background: var(--op-surface, #121d17);
+  flex: 0 0 13px;
+}
+.dark-mode .settings-screen .select-row.selected .radio-dot {
+  border-color: var(--op-brand, #46d392);
+}
+.dark-mode .settings-screen .select-row.selected .radio-dot::after {
+  background: var(--op-brand, #46d392);
+}
+
+/* Diet choice chips on Goals & Preferences */
+.dark-mode .settings-screen .diet-chips button,
+.dark-mode .settings-screen .compact-chips button {
+  background: var(--op-surface-raised, #18251d);
+  color: var(--op-text-soft, #c0d1c5);
+  border-color: var(--op-line-strong, #395242);
+}
+.dark-mode .settings-screen .diet-chips button:hover,
+.dark-mode .settings-screen .compact-chips button:hover {
+  background: var(--op-surface-soft, #1b2b21);
+  border-color: var(--op-brand, #46d392);
+}
+.dark-mode .settings-screen .diet-chips button.selected,
+.dark-mode .settings-screen .compact-chips button.selected {
+  background: var(--op-brand-soft, #173c2a);
+  color: #c9f4d9;
+  border-color: var(--op-brand, #46d392);
+  box-shadow: inset 0 0 0 1px rgba(70,211,146,.10);
+}
+
+/* Allergy options used inside Goals & Preferences */
+.dark-mode .settings-screen .allergy-picker legend {
+  color: var(--op-text, #edf6ef);
+}
+.dark-mode .settings-screen .allergy-help {
+  color: var(--op-muted, #94aa9b);
+}
+.dark-mode .settings-screen .allergy-chip span {
+  background: var(--op-surface-raised, #18251d);
+  color: var(--op-text-soft, #c0d1c5);
+  border-color: var(--op-line-strong, #395242);
+}
+.dark-mode .settings-screen .allergy-chip.on span {
+  background: var(--op-brand-soft, #173c2a);
+  color: #c9f4d9;
+  border-color: var(--op-brand, #46d392);
+}
+.dark-mode .settings-screen .allergy-none {
+  color: var(--op-text-soft, #c0d1c5);
+}
+.dark-mode .settings-screen .allergy-none input,
+.dark-mode .settings-screen .allergy-chip input {
+  accent-color: var(--op-brand, #46d392);
+}
+
+/* Units & targets controls: avoid light-grey pills in dark mode. */
+.dark-mode .settings-screen .unit-row button {
+  background: var(--op-surface-raised, #18251d);
+  color: var(--op-text-soft, #c0d1c5);
+  border-color: var(--op-line-strong, #395242);
+}
+.dark-mode .settings-screen .unit-row button.selected {
+  background: var(--op-brand, #46d392);
+  color: #082719;
+  border-color: var(--op-brand, #46d392);
+}
+.dark-mode .settings-screen .toggle-row {
+  border-color: var(--op-line, #2a3e31);
+}
+.dark-mode .settings-screen .settings-card details {
+  border-color: var(--op-line, #2a3e31);
+}
+.dark-mode .settings-screen .settings-card details p {
+  background: var(--op-brand-wash, #13281c);
+  color: var(--op-text-soft, #c0d1c5);
+}
+
+@media (max-width: 480px) {
+  .dark-mode .settings-screen .select-row {
+    min-width: 0;
+    gap: 12px;
+    padding: 12px;
+  }
+  .dark-mode .settings-screen .select-row > span {
+    min-width: 0;
+  }
+  .dark-mode .settings-screen .select-row small {
+    line-height: 1.4;
+  }
+}

@@ -1,4 +1,4 @@
-/* OptiPath stylesheet entry point. Imports preserve the original Figma-aligned cascade. */
+/* OptiPath stylesheet entry point. Original custom CSS stays first; refinement layers follow. */
 @import './styles/tokens.css';
 @import './styles/layout.css';
 @import './styles/components.css';
@@ -13,6 +13,16 @@
 @import './styles/pages/settings.css';
 @import './styles/utilities.css';
 @import './styles/responsive.css';
-
 @import './styles/desktop.css';
 @import './styles/figma-refresh.css';
+
+/* App-wide visual system: both themes and all page surfaces. */
+@import './styles/visual-refresh.css';
+@import './styles/responsive-polish.css';
+@import './styles/home-dashboard-layout.css';
+
+/* Must load last so shared inputs, focus states and text-size scaling win. */
+@import './styles/forms-accessibility.css';
+
+/* Final preference/goals dark-theme surfaces */
+@import './styles/preferences-theme-fix.css';

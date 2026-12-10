@@ -9,6 +9,7 @@ import { ScreenRouter } from './pages/ScreenRouter';
 import { mapNotification } from './features/notifications/notificationUtils.js';
 import { ConnectionLoader } from './components/ui/ConnectionLoader.jsx';
 import { UnitsProvider } from './features/settings/UnitsProvider.jsx';
+import { DEFAULT_APPEARANCE_PREFERENCES, normalizeAppearancePreferences, mergeAppearancePreferences } from './features/settings/appearancePreferences.js';
 
 const EMPTY_PROFILE = {
   id: '', name: '', email: '', age: '', sex: '', height: '', weight: '', bmi: '',
@@ -17,7 +18,8 @@ const EMPTY_PROFILE = {
 };
 const EMPTY_GOALS = { calories: 0, protein: 0, carbs: 0, fat: 0 };
 const DEFAULT_UNITS = { energy: 'kcal', weight: 'kg', height: 'cm' };
-const DEFAULT_APPEARANCE = { theme: 'Light', text: 'Default', contrast: false, reduced: true };
+const DEFAULT_APPEARANCE = DEFAULT_APPEARANCE_PREFERENCES;
+const normalizeAppearance = normalizeAppearancePreferences;
 const DEFAULT_REMINDERS = { breakfast: false, lunch: false, dinner: false, activity: false, movement: false, calorie: false, hydration: false };
 const DEFAULT_PRIVACY = { showEmailOnProfile: true, includeMetricsInExport: false };
 const EMPTY_WELLNESS = { steps: 0, stepGoal: 8000, waterMl: 0, sleepMinutes: 0, movementBreaks: 0, movementBreakGoal: 6 };
@@ -104,7 +106,12 @@ export default function App() {
   const [progressData, setProgressData] = useState(null);
   const [prefs, setPrefs] = useState(DEFAULT_REMINDERS);
   const [units, setUnits] = useState(DEFAULT_UNITS);
-  const [appearance, setAppearance] = usePersistentState('opti_appearance', DEFAULT_APPEARANCE);
+  const [appearance, setAppearanceState] = usePersistentState('opti_appearance', DEFAULT_APPEARANCE);
+  const setAppearance = useCallback((nextAppearance) => {
+    setAppearanceState((current) => normalizeAppearance(typeof nextAppearance === 'function' ? nextAppearance(current) : nextAppearance));
+  }, []);
+  const appearanceRef = useRef(appearance);
+  useEffect(() => { appearanceRef.current = appearance; }, [appearance]);
   const [pendingRegistration, setPendingRegistration] = useState(null);
   const [verificationNotice, setVerificationNotice] = useState('Check your inbox for the 6-digit verification code.');
   const [passwordResetToken, setPasswordResetToken] = useState('');
@@ -128,11 +135,15 @@ export default function App() {
   const today = useMemo(() => localDateKey(), []);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = appearance.theme.toLowerCase();
-    document.documentElement.dataset.text = appearance.text.toLowerCase();
-    if (appearance.contrast) document.documentElement.dataset.contrast = 'true';
+    const safeAppearance = normalizeAppearance(appearance);
+    document.documentElement.dataset.theme = safeAppearance.theme.toLowerCase();
+    document.documentElement.dataset.text = safeAppearance.text.toLowerCase();
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) themeColor.setAttribute('content', safeAppearance.theme === 'Dark' ? '#0b130f' : '#f3f7f2');
+    if (safeAppearance.contrast) document.documentElement.dataset.contrast = 'true';
     else delete document.documentElement.dataset.contrast;
-  }, [appearance]);
+    if (safeAppearance.theme !== appearance.theme) setAppearance(safeAppearance);
+  }, [appearance, setAppearance]);
 
   useEffect(() => {
     if (!toast) return undefined;
@@ -200,12 +211,13 @@ export default function App() {
       const value = preferencesResult.value || {};
       setPrefs({ ...DEFAULT_REMINDERS, ...(value.reminders || {}) });
       setUnits({ ...DEFAULT_UNITS, ...(value.units || {}) });
-      setAppearance({ ...DEFAULT_APPEARANCE, ...(value.appearance || {}) });
+      const serverAppearance = value.appearance && typeof value.appearance === 'object' ? value.appearance : {};
+      setAppearance(mergeAppearancePreferences(appearanceRef.current, serverAppearance));
       setPrivacy({ ...DEFAULT_PRIVACY, ...(value.privacy || {}) });
     } else {
       setPrefs(DEFAULT_REMINDERS);
       setUnits(DEFAULT_UNITS);
-      setAppearance(DEFAULT_APPEARANCE);
+      setAppearance(normalizeAppearance(appearanceRef.current));
       setPrivacy(DEFAULT_PRIVACY);
       warningMessages.push(`Preferences: ${preferencesResult.reason.message}`);
     }
@@ -664,8 +676,9 @@ export default function App() {
 
   async function saveAppearance() {
     try {
-      const saved = await api.preferences.update({ appearance, privacy });
-      if (saved?.appearance) setAppearance({ ...DEFAULT_APPEARANCE, ...saved.appearance });
+      const nextAppearance = normalizeAppearance(appearance);
+      const saved = await api.preferences.update({ appearance: nextAppearance, privacy });
+      setAppearance(normalizeAppearance(saved?.appearance || nextAppearance));
       if (saved?.privacy) setPrivacy({ ...DEFAULT_PRIVACY, ...saved.privacy });
       setToast('Appearance and accessibility preferences saved.');
       setScreen('settings');
@@ -898,7 +911,7 @@ export default function App() {
       : ['notifications', 'alert', 'activity'].includes(screen) ? 'home'
         : ['settings', 'goals-settings', 'reminders', 'units', 'appearance', 'privacy', 'help', 'edit-profile', 'logout'].includes(screen) ? 'profile' : activeTab);
 
-  return <AppLayout noBottom={noBottom || isStandaloneWorkspace} showDesktopNav={!isAuth && !isOnboarding} theme={appearance.theme} contrast={appearance.contrast} textSize={appearance.text}
+  return <AppLayout noBottom={noBottom || isStandaloneWorkspace} showDesktopNav={!isAuth && !isOnboarding} theme={appearance.theme} contrast={appearance.contrast} textSize={appearance.text} reducedMotion={appearance.reduced}
     activeTab={tabForScreen} onNavigate={navigate} isScanning={screen === 'scanning'} toast={toast}
     >
     {busy && isAuth ? <ConnectionLoader message="Connecting to OptiPath" /> : page}

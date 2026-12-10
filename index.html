@@ -3,7 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#f5f8f5" />
+    <meta name="theme-color" content="#f3f7f2" />
+    <script>
+      try {
+        const appearance = JSON.parse(localStorage.getItem('opti_appearance') || 'null');
+        const initialTheme = appearance && String(appearance.theme).toLowerCase() === 'dark' ? 'dark' : 'light';
+        document.documentElement.dataset.theme = initialTheme;
+        document.documentElement.dataset.text = String(appearance?.text || 'Default').toLowerCase();
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor) themeColor.setAttribute('content', initialTheme === 'dark' ? '#0b130f' : '#f3f7f2');
+      } catch { document.documentElement.dataset.theme = 'light'; }
+    </script>
     <meta name="description" content="OptiPath helps you track meals, nutrition, activity, and progress with practical food insights." />
     <title>OptiPath — Nutrition Tracker</title>
   </head>

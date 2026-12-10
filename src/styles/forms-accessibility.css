@@ -1,0 +1,207 @@
+/* OptiPath form controls: one visible surface, one focus ring, no nested input outlines. */
+:root { --opti-text-scale: 1; }
+:root[data-text="large"] { --opti-text-scale: 1.10; }
+:root[data-text="larger"] { --opti-text-scale: 1.20; }
+.app-viewport { --opti-text-scale: 1; }
+.app-viewport[data-text="large"] { --opti-text-scale: 1.10; }
+.app-viewport[data-text="larger"] { --opti-text-scale: 1.20; }
+
+.field { min-width: 0; }
+.field-control {
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  min-height: 48px;
+  padding: 0 12px;
+  gap: 10px;
+  border: 1px solid #d9e4dc;
+  border-radius: 12px;
+  background: #fff;
+  color: #52665a;
+  display: flex;
+  align-items: center;
+  transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+.field-control > svg { flex: 0 0 18px; width: 18px; height: 18px; }
+.field-control > input,
+.field-control > select,
+.field-control > textarea {
+  box-sizing: border-box;
+  display: block;
+  flex: 1 1 auto;
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+  min-height: 0 !important;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 0;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: #263c30;
+  line-height: 1.4;
+}
+.field-control > input::placeholder { color: #84948a; opacity: 1; }
+.field-control > input:focus-visible,
+.field-control > select:focus-visible,
+.field-control > textarea:focus-visible { outline: none !important; box-shadow: none !important; }
+.field-control:focus-within {
+  border-color: #398d58;
+  box-shadow: 0 0 0 3px rgba(57, 141, 88, .14);
+}
+.field-control > .field-trailing,
+.field-control > .field-show {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  margin: 0 -7px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #477457;
+  line-height: 1;
+}
+.field-control > .field-trailing:hover,
+.field-control > .field-show:hover { background: #edf6ef; }
+.field-control > .field-trailing:focus-visible,
+.field-control > .field-show:focus-visible { outline: none; box-shadow: none; }
+.field-control > .field-trailing svg { display: block; width: 18px; height: 18px; }
+.field-control > .field-suffix,
+.field-control > small { flex: 0 0 auto; margin-left: auto; color: #62766a; }
+.field > input,
+.field > select,
+.field > textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid #d9e4dc;
+  border-radius: 12px;
+  background: #fff;
+  color: #263c30;
+  line-height: 1.4;
+}
+.field > textarea { min-height: 112px; }
+.field > input:focus-visible,
+.field > select:focus-visible,
+.field > textarea:focus-visible {
+  outline: 2px solid #398d58;
+  outline-offset: 2px;
+  border-color: #398d58;
+}
+.field > span { display: block; line-height: 1.35; margin-bottom: 2px; }
+.field .field-hint { display: block; margin-top: 5px; line-height: 1.45; }
+.field-control + .field-hint { margin-top: 5px; }
+.field-control input[type="number"] { appearance: textfield; }
+.field-control input[type="number"]::-webkit-inner-spin-button,
+.field-control input[type="number"]::-webkit-outer-spin-button { margin: 0; }
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear { display: none; }
+
+/* Units and profile metric groups need room for scaled labels and values. */
+.three-inputs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.three-inputs .field { min-width: 0; }
+.three-inputs .field-control { min-width: 0; padding-inline: 10px; }
+.three-inputs .field-control > input { min-width: 0; }
+@media (max-width: 560px) {
+  .three-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .three-inputs .field:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 350px) {
+  .three-inputs { grid-template-columns: minmax(0, 1fr); }
+  .three-inputs .field:last-child { grid-column: auto; }
+}
+
+/* Dark theme inputs use the same single-surface treatment as the surrounding cards. */
+.dark-mode .field > span,
+.dark-mode .auth-form .field > span { color: #c8d8cd; }
+.dark-mode .field-control,
+.dark-mode .field > input,
+.dark-mode .field > select,
+.dark-mode .field > textarea {
+  background: #182a21;
+  border-color: #405849;
+  color: #edf6ef;
+}
+.dark-mode .field-control > input,
+.dark-mode .field-control > select,
+.dark-mode .field-control > textarea {
+  background: transparent !important;
+  color: #edf6ef;
+}
+.dark-mode .field-control > input::placeholder,
+.dark-mode .field > input::placeholder,
+.dark-mode .field > textarea::placeholder { color: #9eb5a6; }
+.dark-mode .field-control > .field-trailing,
+.dark-mode .field-control > .field-show { color: #bce4c9; }
+.dark-mode .field-control > .field-trailing:hover,
+.dark-mode .field-control > .field-show:hover { background: #294738; }
+.dark-mode .field-control:focus-within { border-color: #6fcf91; box-shadow: 0 0 0 3px rgba(82, 194, 121, .18); }
+.dark-mode .field > input:focus-visible,
+.dark-mode .field > select:focus-visible,
+.dark-mode .field > textarea:focus-visible { outline-color: #79d99b; }
+.dark-mode .field .field-hint { color: #a9c0b0; }
+.dark-mode .edit-identity,
+.dark-mode .profile-hero,
+.dark-mode .profile-card,
+.dark-mode .profile-stats > div {
+  background: #1c3025;
+  border-color: #3a5544;
+  color: #edf6ef;
+}
+.dark-mode .profile-card h3,
+.dark-mode .profile-card dt,
+.dark-mode .profile-card dd,
+.dark-mode .profile-hero b,
+.dark-mode .profile-stats strong { color: #edf6ef; }
+.dark-mode .profile-card small,
+.dark-mode .profile-hero small,
+.dark-mode .profile-stats small { color: #b1c4b7; }
+.dark-mode .profile-edit-wide { background: #294b37; color: #bde8ca; }
+.dark-mode .account-delete-dialog { background: #1d3025; border-color: #4b5d50; color: #edf6ef; }
+.dark-mode .account-delete-dialog h2,
+.dark-mode .account-delete-field > span { color: #edf6ef; }
+.dark-mode .account-delete-dialog > p { color: #c3d3c8; }
+.dark-mode .account-delete-backup-note { background: #263d30; color: #bfd0c5 !important; }
+.dark-mode .account-delete-field input { background: #15251c; border-color: #496253; color: #edf6ef; }
+.dark-mode .account-delete-field input::placeholder { color: #9bb2a2; }
+.dark-mode .account-delete-cancel { background: #2b4034; border-color: #4a6253; color: #e4f0e7; }
+
+/* Keep browser autofill inside the same control surface instead of a blue inner layer. */
+.field-control > input:-webkit-autofill,
+.field-control > input:-webkit-autofill:hover,
+.field-control > input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+  -webkit-text-fill-color: #263c30;
+  caret-color: #263c30;
+}
+.dark-mode .field-control > input:-webkit-autofill,
+.dark-mode .field-control > input:-webkit-autofill:hover,
+.dark-mode .field-control > input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #182a21 inset;
+  -webkit-text-fill-color: #edf6ef;
+  caret-color: #edf6ef;
+}
+
+/* High contrast improves control boundaries without changing the chosen theme. */
+.high-contrast .field-control,
+.high-contrast .field > input,
+.high-contrast .field > select,
+.high-contrast .field > textarea { border-width: 2px; }
+.high-contrast .field > span { color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .field-control,
+  .field-control > .field-trailing,
+  .field-control > .field-show { transition: none; }
+}

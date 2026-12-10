@@ -1,6 +1,6 @@
 .range-tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#eef3ef;border-radius:9px;padding:3px}
 
-.range-tabs button{height:30px;border:0;border-radius:7px;background:transparent;color:#87958c;font-size:12px;font-weight:600}
+.range-tabs button{height:30px;border:0;border-radius:7px;background:transparent;color:#87958c;font-size:calc((12px) * var(--opti-text-scale, 1));font-weight:600}
 
 .range-tabs button.active{background:#398d58;color:white}
 
@@ -8,21 +8,21 @@
 
 .card-section-title{display:flex;align-items:center;justify-content:space-between;gap:5px}
 
-.card-section-title b{font-size:13px}
+.card-section-title b{font-size:calc((13px) * var(--opti-text-scale, 1))}
 
-.card-section-title span{font-size:12px;color:#849189}
+.card-section-title span{font-size:calc((12px) * var(--opti-text-scale, 1));color:#849189}
 
 .weight-legend{display:flex;align-items:center;justify-content:space-between;margin-top:7px}
 
-.weight-legend span{font-size:12px;color:#2c7447;font-weight:700}
+.weight-legend span{font-size:calc((12px) * var(--opti-text-scale, 1));color:#2c7447;font-weight:700}
 
-.weight-legend small{font-size:12px;color:#98a39c}
+.weight-legend small{font-size:calc((12px) * var(--opti-text-scale, 1));color:#98a39c}
 
 .line-chart{width:100%;height:105px;margin-top:5px;overflow:visible}
 
-.chart-labels{display:flex;justify-content:space-between;color:#586960;font-size:12px}
+.chart-labels{display:flex;justify-content:space-between;color:#586960;font-size:calc((12px) * var(--opti-text-scale, 1))}
 
-.muted-small{font-size:12px;color:#97a29b;margin:5px 0}
+.muted-small{font-size:calc((12px) * var(--opti-text-scale, 1));color:#97a29b;margin:5px 0}
 
 .adherence-bars{height:90px;display:flex;align-items:flex-end;justify-content:space-around;gap:8px;padding:8px 2px 0}
 
@@ -32,11 +32,11 @@
 
 .adherence-bars i.over{background:#e35f58}
 
-.adherence-bars small{font-size:12px;color:#929e96}
+.adherence-bars small{font-size:calc((12px) * var(--opti-text-scale, 1));color:#929e96}
 
 .chart-legend{display:flex;gap:12px;justify-content:center;margin-top:7px}
 
-.chart-legend span{font-size:12px;color:#89958e;display:flex;align-items:center;gap:4px}
+.chart-legend span{font-size:calc((12px) * var(--opti-text-scale, 1));color:#89958e;display:flex;align-items:center;gap:4px}
 
 .green-dot,.red-dot{width:6px;height:6px;background:#3c9b62;border-radius:50%}
 
@@ -50,20 +50,20 @@
 
 .donut:after{content:"";position:absolute;inset:5px;background:white;border-radius:50%}
 
-.donut b{position:relative;z-index:1;font-size:13px;color:#293b31}
+.donut b{position:relative;z-index:1;font-size:calc((13px) * var(--opti-text-scale, 1));color:#293b31}
 
 .donut.carbs{background:conic-gradient(#efa33d 61%,#f7efe2 0)}
 
 .donut.fats{background:conic-gradient(#e56d69 53%,#f6e9e8 0)}
 
-.macro-donuts small{font-size:12px;color:#849188}
+.macro-donuts small{font-size:calc((12px) * var(--opti-text-scale, 1));color:#849188}
 
 .streak-card{background:#fff9e9;border:1px solid #f3e8c9;border-radius:10px;padding:9px;display:flex;align-items:center;gap:8px}
 
-.streak-card>span{font-size:19px}
+.streak-card>span{font-size:calc((19px) * var(--opti-text-scale, 1))}
 
 .streak-card>div{display:flex;flex-direction:column;gap:3px}
 
-.streak-card b{font-size:12px}
+.streak-card b{font-size:calc((12px) * var(--opti-text-scale, 1))}
 
-.streak-card small{font-size:12px;color:#9b8d6e}
+.streak-card small{font-size:calc((12px) * var(--opti-text-scale, 1));color:#9b8d6e}

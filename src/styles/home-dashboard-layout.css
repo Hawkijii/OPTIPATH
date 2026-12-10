@@ -1,0 +1,437 @@
+/* OptiPath Home dashboard layout and atmospheric background polish.
+   This file is imported after styles.css so it only refines presentation.
+   It does not change data, state, APIs, or navigation behavior. */
+
+.home-main {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  max-width: 1480px;
+  min-width: 0;
+  gap: clamp(16px, 1.5vw, 22px);
+}
+
+.home-main::before,
+.home-main::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Soft, static ambient light behind the cards. */
+.home-main::before {
+  inset: 112px -4% 100px;
+  border-radius: 56px;
+  background:
+    radial-gradient(ellipse 40% 30% at 88% 4%, rgba(77, 166, 107, .11), transparent 72%),
+    radial-gradient(ellipse 34% 27% at 8% 52%, rgba(128, 184, 133, .10), transparent 74%),
+    radial-gradient(ellipse 38% 25% at 72% 88%, rgba(70, 164, 126, .08), transparent 74%);
+  filter: blur(2px);
+}
+
+/* Fine vector wave lines: lightweight and scalable, not a full-page bitmap. */
+.home-main::after {
+  top: 96px;
+  right: -4%;
+  width: min(74%, 980px);
+  height: 570px;
+  background: url('../assets/brand/optipath-home-waves.svg') top right / 100% 100% no-repeat;
+  opacity: .22;
+}
+
+.home-main > .home-top,
+.home-main > .greeting,
+.home-main > .home-dashboard-grid {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-width: 0;
+}
+
+.home-dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 17px;
+  min-width: 0;
+}
+
+.home-primary-column,
+.home-activity-column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 15px;
+  min-width: 0;
+}
+
+/* Nutrition column */
+.home-primary-column .home-calorie-card {
+  min-width: 0;
+  min-height: 190px;
+  padding: clamp(18px, 2vw, 28px);
+  border-radius: 22px;
+  gap: clamp(16px, 2vw, 25px);
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.home-primary-column .home-calorie-card .calorie-ring,
+.home-primary-column .home-calorie-card .calorie-ring.normal {
+  width: clamp(104px, 10vw, 142px);
+  height: clamp(104px, 10vw, 142px);
+  flex: 0 0 auto;
+}
+
+.home-primary-column .home-calorie-card p {
+  max-width: 300px;
+  min-width: 0;
+  font-size: calc((clamp(14px, 1.05vw, 16px)) * var(--opti-text-scale, 1));
+  line-height: 1.5;
+  text-align: left;
+}
+
+.home-primary-column .home-calorie-card p span {
+  display: block;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+
+.home-primary-column .macro-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+  min-width: 0;
+}
+
+.home-primary-column .macro-card {
+  min-width: 0;
+  min-height: 116px;
+  padding: 14px 13px 12px;
+  border-radius: 15px;
+}
+
+.home-primary-column .quick-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  min-width: 0;
+}
+
+.home-primary-column .quick-actions button {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  height: auto;
+  padding: 10px 12px;
+  border-radius: 13px;
+  white-space: normal;
+  line-height: 1.25;
+}
+
+/* Activity column: title and its cards now belong to one natural stack.
+   This removes the old grid row that vertically centered the heading beside calories. */
+.home-activity-column .section-title-row {
+  align-self: auto;
+  min-height: 42px;
+  margin: 0;
+  padding: 0 2px;
+}
+
+.home-activity-column .section-title-row h2 {
+  margin: 0;
+  font-size: calc((clamp(16px, 1.2vw, 19px)) * var(--opti-text-scale, 1));
+}
+
+.home-activity-column .home-activity-card,
+.home-activity-column .home-movement-card,
+.home-activity-column .home-activity-list {
+  grid-area: auto;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.home-activity-column .home-activity-card,
+.home-activity-column .home-movement-card {
+  min-height: 116px;
+  padding: 16px 18px;
+  border-radius: 17px;
+}
+
+.home-activity-column .home-activity-card {
+  align-items: center;
+  gap: 14px;
+}
+
+.home-activity-column .home-activity-copy {
+  min-width: 0;
+  gap: 4px;
+}
+
+.home-activity-column .home-activity-copy strong {
+  font-size: calc((clamp(21px, 1.55vw, 25px)) * var(--opti-text-scale, 1));
+}
+
+.home-activity-column .burn-ring {
+  width: 78px;
+  height: 78px;
+  flex: 0 0 78px;
+}
+
+.home-activity-column .home-movement-card {
+  gap: 13px;
+}
+
+.home-activity-column .home-activity-list {
+  overflow: hidden;
+}
+
+.home-activity-column .home-activity-list button {
+  min-width: 0;
+  min-height: 54px;
+  padding: 11px 13px;
+}
+
+.home-dashboard-grid > .daily-alert-card {
+  grid-area: auto;
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  min-height: 68px;
+  margin: 0;
+  padding: 13px 16px;
+  border-radius: 15px;
+}
+
+/* Wide desktop: balanced nutrition/activity columns. */
+@media (min-width: 1280px) {
+  .home-dashboard-grid {
+    grid-template-columns: minmax(0, 1.08fr) minmax(360px, .92fr);
+    column-gap: clamp(20px, 1.8vw, 28px);
+    row-gap: 18px;
+  }
+}
+
+/* Tablet / compact laptop: stack columns before either becomes cramped. */
+@media (min-width: 600px) and (max-width: 1279px) {
+  .home-dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .home-primary-column,
+  .home-activity-column { gap: 14px; }
+
+  .home-primary-column .home-calorie-card { min-height: 150px; }
+}
+
+/* Phone: one clear vertical flow with safe shrinking and no horizontal overflow. */
+@media (max-width: 599px) {
+  .home-main { gap: 14px; padding-top: 8px; }
+  .home-main::before { inset: 120px -22px 50px; border-radius: 28px; }
+  .home-main::after { top: 120px; right: -24%; width: 105%; height: 420px; opacity: .13; }
+  .home-dashboard-grid { gap: 14px; }
+  .home-primary-column,
+  .home-activity-column { gap: 12px; }
+
+  .home-primary-column .home-calorie-card {
+    min-height: 128px;
+    padding: 14px;
+    gap: 12px;
+    border-radius: 18px;
+  }
+
+  .home-primary-column .home-calorie-card .calorie-ring,
+  .home-primary-column .home-calorie-card .calorie-ring.normal {
+    width: 90px;
+    height: 90px;
+    padding: 5px;
+  }
+
+  .home-primary-column .home-calorie-card .calorie-ring-inner strong { font-size: calc((20px) * var(--opti-text-scale, 1)); }
+  .home-primary-column .home-calorie-card .calorie-ring-inner span { font-size: calc((11px) * var(--opti-text-scale, 1)); }
+  .home-primary-column .home-calorie-card p { font-size: calc((13px) * var(--opti-text-scale, 1)); }
+  .home-primary-column .home-calorie-card p span { font-size: calc((12px) * var(--opti-text-scale, 1)); }
+
+  .home-primary-column .macro-grid { gap: 8px; }
+  .home-primary-column .macro-card { min-height: 100px; padding: 11px 9px 9px; border-radius: 13px; }
+  .home-primary-column .macro-card > strong { font-size: calc((16px) * var(--opti-text-scale, 1)); }
+  .home-primary-column .macro-card > strong small { font-size: calc((11px) * var(--opti-text-scale, 1)); }
+  .home-primary-column .macro-title { font-size: calc((11px) * var(--opti-text-scale, 1)); }
+  .home-primary-column .macro-bar { height: 5px; }
+
+  .home-primary-column .quick-actions { gap: 8px; }
+  .home-primary-column .quick-actions button { min-height: 46px; padding: 9px 7px; font-size: calc((13px) * var(--opti-text-scale, 1)); }
+
+  .home-activity-column .section-title-row { min-height: 38px; }
+  .home-activity-column .home-activity-card,
+  .home-activity-column .home-movement-card { min-height: 104px; padding: 13px; border-radius: 15px; }
+  .home-activity-column .home-activity-copy strong { font-size: calc((20px) * var(--opti-text-scale, 1)); }
+  .home-activity-column .burn-ring { width: 68px; height: 68px; flex-basis: 68px; border-width: 3px; }
+  .home-activity-column .burn-ring b { font-size: calc((14px) * var(--opti-text-scale, 1)); }
+  .home-activity-column .burn-ring small { font-size: calc((10px) * var(--opti-text-scale, 1)); }
+
+  .home-dashboard-grid > .daily-alert-card { padding: 11px 12px; gap: 9px; }
+  .home-dashboard-grid > .daily-alert-card small { line-height: 1.35; }
+}
+
+/* Richer but restrained dark surfaces: green is the brand, not the only color. */
+.app-viewport.dark-mode {
+  background:
+    radial-gradient(ellipse 52% 34% at 91% 7%, rgba(26, 126, 83, .13), transparent 72%),
+    linear-gradient(155deg, #0d1712 0%, #101d16 54%, #0d1914 100%);
+}
+
+.app-viewport.dark-mode .app-main-column,
+.app-viewport.dark-mode .screen-content,
+.app-viewport.dark-mode .home-main { background: transparent; }
+
+.app-viewport.dark-mode .home-main::before {
+  background:
+    radial-gradient(ellipse 42% 30% at 87% 4%, rgba(39, 190, 126, .12), transparent 72%),
+    radial-gradient(ellipse 34% 28% at 8% 52%, rgba(55, 128, 105, .10), transparent 74%),
+    radial-gradient(ellipse 38% 25% at 72% 88%, rgba(37, 153, 118, .08), transparent 74%);
+}
+
+.app-viewport.dark-mode .home-main::after { opacity: .25; }
+
+.app-viewport.dark-mode .home-primary-column .home-calorie-card {
+  background: linear-gradient(135deg, #182b22 0%, #1b3027 58%, #1c382b 100%);
+  border-color: rgba(112, 190, 143, .22);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .15), inset 0 1px 0 rgba(234, 255, 239, .035);
+}
+
+.app-viewport.dark-mode .home-primary-column .macro-card.blue {
+  background: linear-gradient(145deg, #192e32, #1b2c28);
+  border-color: rgba(93, 174, 207, .22);
+}
+
+.app-viewport.dark-mode .home-primary-column .macro-card.orange {
+  background: linear-gradient(145deg, #302b20, #252a23);
+  border-color: rgba(214, 164, 79, .22);
+}
+
+.app-viewport.dark-mode .home-primary-column .macro-card.red {
+  background: linear-gradient(145deg, #322427, #29262a);
+  border-color: rgba(221, 112, 116, .22);
+}
+
+.app-viewport.dark-mode .home-activity-column .home-activity-card {
+  background: linear-gradient(135deg, #192f25, #1c342b 70%, #1d302c);
+  border-color: rgba(101, 197, 144, .24);
+}
+
+.app-viewport.dark-mode .home-activity-column .home-movement-card {
+  background: linear-gradient(135deg, #1a2b2d, #1b3029 72%, #1e3329);
+  border-color: rgba(91, 177, 157, .2);
+}
+
+.app-viewport.dark-mode .home-activity-column .home-activity-list {
+  background: linear-gradient(145deg, #192920, #1b2b24);
+  border-color: rgba(115, 174, 136, .2);
+}
+
+.app-viewport.dark-mode .home-activity-column .home-activity-list button + button {
+  border-color: rgba(132, 173, 145, .16);
+}
+
+.app-viewport.dark-mode .home-dashboard-grid > .daily-alert-card {
+  background: linear-gradient(110deg, #1a3026, #1c2d27 68%, #202b25);
+  border-color: rgba(107, 183, 133, .2);
+}
+
+.app-viewport.dark-mode .home-primary-column .quick-actions .quick-add {
+  background: rgba(29, 55, 42, .72);
+  color: #a9e6be;
+  border-color: rgba(98, 190, 132, .52);
+}
+
+.app-viewport.dark-mode .home-primary-column .quick-actions .quick-scan {
+  background: linear-gradient(105deg, #20a96e, #48d69a);
+  color: #082116;
+  border-color: transparent;
+  box-shadow: 0 8px 20px rgba(32, 169, 110, .18);
+}
+
+.app-viewport.dark-mode .home-activity-column .home-movement-metric > i {
+  background: #354a40;
+}
+
+.app-viewport.dark-mode .home-activity-column .home-movement-metric > i > u {
+  background: linear-gradient(90deg, #24bd82, #71d69c);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-primary-column .quick-actions button,
+  .home-activity-column .home-activity-card,
+  .home-activity-column .home-movement-card,
+  .home-dashboard-grid > .daily-alert-card {
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+
+  .home-primary-column .quick-actions button:hover,
+  .home-activity-column .home-activity-card:hover,
+  .home-activity-column .home-movement-card:hover,
+  .home-dashboard-grid > .daily-alert-card:hover {
+    transform: translateY(-1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-primary-column .quick-actions button,
+  .home-activity-column .home-activity-card,
+  .home-activity-column .home-movement-card,
+  .home-dashboard-grid > .daily-alert-card { transition: none !important; }
+}
+
+/* Final wavy backdrop layer: intentionally loaded from home-dashboard-layout.css,
+   which is imported after visual-refresh.css. This places the user's public PNG
+   on the shared scrolling app shell so it remains visible behind Home and other
+   transparent page sections in Dark mode. */
+.app-viewport.dark-mode .app-main-column {
+  background-color: #0b130f !important;
+  background-image:
+    linear-gradient(
+      125deg,
+      rgba(7, 18, 12, .12) 0%,
+      rgba(9, 27, 18, .08) 54%,
+      rgba(9, 27, 18, .15) 100%
+    ),
+    url('/wavy.png?v=5'),
+    url('../assets/brand/optipath-dark-waves.svg'),
+    radial-gradient(ellipse at 84% 3%, rgba(57, 211, 146, .16), transparent 48%),
+    linear-gradient(145deg, #0b130f 0%, #10251a 52%, #0b1711 100%) !important;
+  background-size: 100% 100%, cover, cover, 82% 58%, cover !important;
+  background-position: center, center top, center top, right top, center !important;
+  background-repeat: no-repeat !important;
+  background-attachment: scroll !important;
+}
+
+/* The image belongs to the shared shell above, not the scrolling content pane.
+   Clearing opaque pane backgrounds allows it to show through every section. */
+.app-viewport.dark-mode .screen-content,
+.app-viewport.dark-mode .screen-content > .main-screen,
+.app-viewport.dark-mode .screen-content .home-main {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Mobile and compact tablet: keep the wave visible without forcing a wide
+   desktop crop across a narrow viewport. Background remains static while the
+   page content scrolls within .screen-content. */
+@media (max-width: 899px) {
+  .app-viewport.dark-mode .app-main-column {
+    background-size: 100% 100%, 175% auto, cover, 100% 62%, cover !important;
+    background-position: center, 58% top, 58% top, right top, center !important;
+  }
+}
+
+@media (max-width: 520px) {
+  .app-viewport.dark-mode .app-main-column {
+    background-size: 100% 100%, 195% auto, cover, 110% 58%, cover !important;
+    background-position: center, 60% top, 60% top, right top, center !important;
+  }
+}

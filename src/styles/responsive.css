@@ -24,13 +24,13 @@
   .desktop-nav { width: 238px; flex: 0 0 238px; min-height: 100vh; display: flex; flex-direction: column; padding: 30px 18px 22px; background: #fff; border-right: 1px solid #e7ece8; }
   .desktop-brand { padding: 0 10px 38px; }
   .desktop-brand .logo-lockup { align-items: flex-start; }
-  .desktop-brand .logo-word { font-size: 17px; letter-spacing: 1.1px; }
+  .desktop-brand .logo-word { font-size: calc((17px) * var(--opti-text-scale, 1)); letter-spacing: 1.1px; }
   .desktop-nav-items { display: flex; flex-direction: column; gap: 7px; }
-  .desktop-nav-items button { width: 100%; height: 48px; display: flex; align-items: center; justify-content: flex-start; gap: 13px; padding: 0 14px; border: 0; border-radius: 12px; background: transparent; color: #66766c; text-align: left; font-size: 14px; font-weight: 600; }
+  .desktop-nav-items button { width: 100%; height: 48px; display: flex; align-items: center; justify-content: flex-start; gap: 13px; padding: 0 14px; border: 0; border-radius: 12px; background: transparent; color: #66766c; text-align: left; font-size: calc((14px) * var(--opti-text-scale, 1)); font-weight: 600; }
   .desktop-nav-items button:hover { background: #f5faf6; color: #287240; }
   .desktop-nav-items button.active { background: #eaf6ee; color: #287240; }
-  .desktop-nav-footer { margin-top: auto; padding: 16px 10px 0; border-top: 1px solid #edf0ed; display: flex; flex-direction: column; gap: 2px; color: #65766a; font-size: 13px; letter-spacing: .8px; font-weight: 700; }
-  .desktop-nav-footer small { color: #9aa69e; font-size: 13px; font-weight: 400; letter-spacing: 0; }
+  .desktop-nav-footer { margin-top: auto; padding: 16px 10px 0; border-top: 1px solid #edf0ed; display: flex; flex-direction: column; gap: 2px; color: #65766a; font-size: calc((13px) * var(--opti-text-scale, 1)); letter-spacing: .8px; font-weight: 700; }
+  .desktop-nav-footer small { color: #9aa69e; font-size: calc((13px) * var(--opti-text-scale, 1)); font-weight: 400; letter-spacing: 0; }
   .screen-content { padding: 14px 28px 30px; }
   .main-screen { width: 100%; max-width: 1280px; margin: 0 auto; padding: 22px 26px 38px; gap: 18px; }
   .home-main { padding-top: 22px; }
@@ -39,8 +39,8 @@
   .auth-brand { padding-bottom: 24px; }
   .auth-form { gap: 15px; }
   .auth-form .field { gap: 7px; }
-  .auth-form .primary-button, .auth-form .secondary-full { min-height: 48px; font-size: 14px; }
-  .auth-form .field label, .auth-form .field > span { font-size: 14px; }
+  .auth-form .primary-button, .auth-form .secondary-full { min-height: 48px; font-size: calc((14px) * var(--opti-text-scale, 1)); }
+  .auth-form .field label, .auth-form .field > span { font-size: calc((14px) * var(--opti-text-scale, 1)); }
   .flow-screen { width: min(100%, 680px); margin: 0 auto; }
   .scanner-frame { height: min(420px, 46vh); max-height: none; }
   .toast-message { left: auto; right: 28px; bottom: 26px; max-width: 440px; }

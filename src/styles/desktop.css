@@ -49,11 +49,11 @@
   .desktop-brand .logo-mark {
     width: 34px;
     height: 34px;
-    font-size: 17px;
+    font-size: calc((17px) * var(--opti-text-scale, 1));
   }
 
   .desktop-brand .logo-word {
-    font-size: 17px;
+    font-size: calc((17px) * var(--opti-text-scale, 1));
     letter-spacing: .5px;
   }
 
@@ -65,7 +65,7 @@
     min-height: 50px;
     padding: 0 15px;
     border-radius: 12px;
-    font-size: 14px;
+    font-size: calc((14px) * var(--opti-text-scale, 1));
     transition: background .16s ease, color .16s ease, transform .16s ease;
   }
 
@@ -85,7 +85,7 @@
 
   .desktop-nav-footer {
     padding: 18px 12px 0;
-    font-size: 13px;
+    font-size: calc((13px) * var(--opti-text-scale, 1));
   }
 
   .app-main-column {
@@ -108,12 +108,12 @@
     margin: 0 auto;
     padding: 12px 0 38px;
     gap: 20px;
-    font-size: 14px;
+    font-size: calc((14px) * var(--opti-text-scale, 1));
   }
 
   .screen-title,
   .screen-title-row h1 {
-    font-size: 24px;
+    font-size: calc((24px) * var(--opti-text-scale, 1));
     line-height: 1.25;
     letter-spacing: -.5px;
   }
@@ -137,7 +137,7 @@
 
   .sub-header h1,
   .sub-header h2 {
-    font-size: 21px;
+    font-size: calc((21px) * var(--opti-text-scale, 1));
   }
 
   .back-button {
@@ -178,11 +178,11 @@
   .home-top .logo-lockup.compact .logo-mark {
     width: 31px;
     height: 31px;
-    font-size: 15px;
+    font-size: calc((15px) * var(--opti-text-scale, 1));
   }
 
   .home-top .logo-lockup.compact .logo-word {
-    font-size: 15px;
+    font-size: calc((15px) * var(--opti-text-scale, 1));
   }
 
   .icon-button {
@@ -200,14 +200,14 @@
   }
 
   .greeting h1 {
-    font-size: clamp(23px, 2vw, 30px);
+    font-size: calc((clamp(23px, 2vw, 30px)) * var(--opti-text-scale, 1));
     line-height: 1.2;
     letter-spacing: -.6px;
   }
 
   .greeting p {
     margin-top: 7px;
-    font-size: 14px;
+    font-size: calc((14px) * var(--opti-text-scale, 1));
   }
 
   .goal-tags {
@@ -218,7 +218,7 @@
 
   .goal-tags span {
     padding: 8px 12px;
-    font-size: 13px;
+    font-size: calc((13px) * var(--opti-text-scale, 1));
   }
 
   .home-calorie-card {
@@ -239,16 +239,16 @@
   }
 
   .home-calorie-card .calorie-ring-inner strong {
-    font-size: 28px;
+    font-size: calc((28px) * var(--opti-text-scale, 1));
   }
 
   .home-calorie-card .calorie-ring-inner span {
-    font-size: 13px;
+    font-size: calc((13px) * var(--opti-text-scale, 1));
   }
 
   .home-calorie-card p {
     max-width: 240px;
-    font-size: 14px;
+    font-size: calc((14px) * var(--opti-text-scale, 1));
     line-height: 1.55;
     text-align: left;
   }
@@ -256,7 +256,7 @@
   .home-calorie-card p span {
     display: block;
     margin-top: 7px;
-    font-size: 14px;
+    font-size: calc((14px) * var(--opti-text-scale, 1));
   }
 
   .macro-grid {
@@ -269,23 +269,23 @@
     border-radius: 14px;
   }
 
-  .macro-title { font-size: 13px; }
+  .macro-title { font-size: calc((13px) * var(--opti-text-scale, 1)); }
   .macro-title i { width: 7px; height: 7px; }
-  .macro-card > strong { margin: 10px 0; font-size: 20px; }
-  .macro-card > strong small { font-size: 13px; }
+  .macro-card > strong { margin: 10px 0; font-size: calc((20px) * var(--opti-text-scale, 1)); }
+  .macro-card > strong small { font-size: calc((13px) * var(--opti-text-scale, 1)); }
   .macro-bar { height: 6px; }
-  .macro-target { margin-top: 7px; font-size: 13px; }
+  .macro-target { margin-top: 7px; font-size: calc((13px) * var(--opti-text-scale, 1)); }
 
   .quick-actions { gap: 12px; }
   .quick-actions button {
     height: 50px;
     border-radius: 12px;
-    font-size: 14px;
+    font-size: calc((14px) * var(--opti-text-scale, 1));
   }
 
   .section-title-row { margin-top: 0; }
-  .section-title-row h2 { font-size: 16px; }
-  .section-title-row button { font-size: 14px; }
+  .section-title-row h2 { font-size: calc((16px) * var(--opti-text-scale, 1)); }
+  .section-title-row button { font-size: calc((14px) * var(--opti-text-scale, 1)); }
 
   .activity-summary {
     gap: 12px;
@@ -304,9 +304,9 @@
     border-radius: 11px;
   }
 
-  .activity-summary b { font-size: 14px; }
-  .activity-summary small { font-size: 13px; }
-  .activity-summary em { font-size: 13px; }
+  .activity-summary b { font-size: calc((14px) * var(--opti-text-scale, 1)); }
+  .activity-summary small { font-size: calc((13px) * var(--opti-text-scale, 1)); }
+  .activity-summary em { font-size: calc((13px) * var(--opti-text-scale, 1)); }
 
   .daily-alert-card {
     min-height: 74px;
@@ -315,9 +315,9 @@
     border-radius: 14px;
   }
 
-  .daily-alert-card b { font-size: 14px; }
-  .daily-alert-card small { font-size: 13px; line-height: 1.45; }
-  .alert-state { font-size: 13px; }
+  .daily-alert-card b { font-size: calc((14px) * var(--opti-text-scale, 1)); }
+  .daily-alert-card small { font-size: calc((13px) * var(--opti-text-scale, 1)); line-height: 1.45; }
+  .alert-state { font-size: calc((13px) * var(--opti-text-scale, 1)); }
 
   .diary-screen {
     display: grid;
@@ -335,8 +335,8 @@
 
   .week-strip { gap: 8px; }
   .week-strip button { height: 64px; border-radius: 12px; }
-  .week-strip small { font-size: 13px; }
-  .week-strip b { font-size: 15px; }
+  .week-strip small { font-size: calc((13px) * var(--opti-text-scale, 1)); }
+  .week-strip b { font-size: calc((15px) * var(--opti-text-scale, 1)); }
 
   .diary-summary {
     min-height: 112px;
@@ -346,13 +346,13 @@
   }
 
   .diary-summary .calorie-ring { width: 82px; height: 82px; }
-  .diary-summary .calorie-ring-inner strong { font-size: 17px; }
-  .diary-summary .calorie-ring-inner span { font-size: 12px; }
-  .diary-summary > div:nth-child(2) > b { font-size: 14px; }
-  .diary-summary p { font-size: 14px; }
-  .diary-summary small { font-size: 13px; }
+  .diary-summary .calorie-ring-inner strong { font-size: calc((17px) * var(--opti-text-scale, 1)); }
+  .diary-summary .calorie-ring-inner span { font-size: calc((12px) * var(--opti-text-scale, 1)); }
+  .diary-summary > div:nth-child(2) > b { font-size: calc((14px) * var(--opti-text-scale, 1)); }
+  .diary-summary p { font-size: calc((14px) * var(--opti-text-scale, 1)); }
+  .diary-summary small { font-size: calc((13px) * var(--opti-text-scale, 1)); }
   .summary-lines { gap: 8px; margin-top: 9px; }
-  .summary-lines span { padding: 5px 8px; font-size: 13px; }
+  .summary-lines span { padding: 5px 8px; font-size: calc((13px) * var(--opti-text-scale, 1)); }
 
   .meal-group {
     padding: 15px 17px 13px;
@@ -360,18 +360,18 @@
   }
 
   .meal-group-head { margin-bottom: 9px; }
-  .meal-group-head b { font-size: 14px; }
-  .meal-group-head span { font-size: 13px; }
-  .meal-group-head > strong { font-size: 14px; }
+  .meal-group-head b { font-size: calc((14px) * var(--opti-text-scale, 1)); }
+  .meal-group-head span { font-size: calc((13px) * var(--opti-text-scale, 1)); }
+  .meal-group-head > strong { font-size: calc((14px) * var(--opti-text-scale, 1)); }
   .diary-entry { gap: 10px; padding: 11px 0; }
-  .food-dot { width: 36px; height: 36px; border-radius: 10px; font-size: 17px; }
-  .entry-info b { font-size: 14px; }
-  .entry-info small { font-size: 13px; }
-  .diary-entry > strong { font-size: 14px; }
-  .diary-entry > strong small { font-size: 13px; }
+  .food-dot { width: 36px; height: 36px; border-radius: 10px; font-size: calc((17px) * var(--opti-text-scale, 1)); }
+  .entry-info b { font-size: calc((14px) * var(--opti-text-scale, 1)); }
+  .entry-info small { font-size: calc((13px) * var(--opti-text-scale, 1)); }
+  .diary-entry > strong { font-size: calc((14px) * var(--opti-text-scale, 1)); }
+  .diary-entry > strong small { font-size: calc((13px) * var(--opti-text-scale, 1)); }
   .entry-edit, .entry-delete { padding: 7px; }
-  .empty-meal { font-size: 13px; padding: 7px 0; }
-  .add-to-meal { font-size: 13px; padding-top: 8px; }
+  .empty-meal { font-size: calc((13px) * var(--opti-text-scale, 1)); padding: 7px 0; }
+  .add-to-meal { font-size: calc((13px) * var(--opti-text-scale, 1)); padding-top: 8px; }
 
   .diary-log-button {
     max-width: 280px;
@@ -395,26 +395,26 @@
   }
 
   .range-tabs { max-width: 440px; }
-  .range-tabs button { height: 40px; font-size: 14px; }
+  .range-tabs button { height: 40px; font-size: calc((14px) * var(--opti-text-scale, 1)); }
   .progress-card { min-height: 220px; padding: 20px; border-radius: 16px; }
-  .card-section-title b { font-size: 14px; }
-  .card-section-title span { font-size: 13px; }
-  .weight-legend span { font-size: 14px; }
-  .weight-legend small { font-size: 13px; }
+  .card-section-title b { font-size: calc((14px) * var(--opti-text-scale, 1)); }
+  .card-section-title span { font-size: calc((13px) * var(--opti-text-scale, 1)); }
+  .weight-legend span { font-size: calc((14px) * var(--opti-text-scale, 1)); }
+  .weight-legend small { font-size: calc((13px) * var(--opti-text-scale, 1)); }
   .line-chart { height: 150px; }
-  .chart-labels { font-size: 13px; }
-  .muted-small { font-size: 13px; }
+  .chart-labels { font-size: calc((13px) * var(--opti-text-scale, 1)); }
+  .muted-small { font-size: calc((13px) * var(--opti-text-scale, 1)); }
   .adherence-bars { height: 130px; }
   .adherence-bars i { width: 22px; max-height: 100px; }
-  .adherence-bars small { font-size: 13px; }
-  .chart-legend span { font-size: 13px; }
+  .adherence-bars small { font-size: calc((13px) * var(--opti-text-scale, 1)); }
+  .chart-legend span { font-size: calc((13px) * var(--opti-text-scale, 1)); }
   .macro-donuts { max-width: 620px; margin: 18px auto 0; }
   .donut { width: 72px; height: 72px; }
-  .donut b { font-size: 14px; }
-  .macro-donuts small { font-size: 13px; }
+  .donut b { font-size: calc((14px) * var(--opti-text-scale, 1)); }
+  .macro-donuts small { font-size: calc((13px) * var(--opti-text-scale, 1)); }
   .streak-card { min-height: 70px; padding: 15px; border-radius: 13px; }
-  .streak-card b { font-size: 14px; }
-  .streak-card small { font-size: 13px; }
+  .streak-card b { font-size: calc((14px) * var(--opti-text-scale, 1)); }
+  .streak-card small { font-size: calc((13px) * var(--opti-text-scale, 1)); }
 
   .settings-screen { max-width: 780px; gap: 17px; }
   .settings-home-screen { max-width: 820px; }
@@ -436,104 +436,104 @@
   }
   .profile-identity { min-height: 78px; padding: 16px 18px; gap: 14px; }
   .avatar.large { width: 56px; height: 56px; }
-  .profile-identity b { font-size: 14px; }
-  .profile-identity small { font-size: 13px; }
+  .profile-identity b { font-size: calc((14px) * var(--opti-text-scale, 1)); }
+  .profile-identity small { font-size: calc((13px) * var(--opti-text-scale, 1)); }
   .profile-section { padding: 18px; }
   .profile-section h3,
-  .profile-preferences h3 { font-size: 14px; }
+  .profile-preferences h3 { font-size: calc((14px) * var(--opti-text-scale, 1)); }
   .profile-metrics > div { padding: 12px; }
   .profile-metrics small,
   .profile-macros small,
-  .profile-progress-metrics small { font-size: 13px; }
+  .profile-progress-metrics small { font-size: calc((13px) * var(--opti-text-scale, 1)); }
   .profile-metrics b,
   .profile-macros b,
-  .profile-progress-metrics b { font-size: 14px; }
+  .profile-progress-metrics b { font-size: calc((14px) * var(--opti-text-scale, 1)); }
   .profile-target-highlight { padding: 16px; }
   .profile-target-highlight small,
   .profile-target-highlight span,
-  .profile-disclaimer { font-size: 13px; }
-  .profile-target-highlight strong { font-size: 27px; }
+  .profile-disclaimer { font-size: calc((13px) * var(--opti-text-scale, 1)); }
+  .profile-target-highlight strong { font-size: calc((27px) * var(--opti-text-scale, 1)); }
   .profile-macros > div,
   .profile-progress-metrics > div { padding: 12px; }
   .profile-section-link,
   .profile-section-heading button,
-  .profile-inline-edit { font-size: 14px; }
+  .profile-inline-edit { font-size: calc((14px) * var(--opti-text-scale, 1)); }
   .profile-goal { min-height: 66px; padding: 14px; }
-  .profile-goal b { font-size: 14px; }
-  .profile-goal small { font-size: 13px; }
+  .profile-goal b { font-size: calc((14px) * var(--opti-text-scale, 1)); }
+  .profile-goal small { font-size: calc((13px) * var(--opti-text-scale, 1)); }
   .profile-preferences { padding: 17px; }
-  .profile-preferences small { font-size: 13px; }
-  .profile-action { min-height: 52px; padding: 0 15px; font-size: 14px; }
+  .profile-preferences small { font-size: calc((13px) * var(--opti-text-scale, 1)); }
+  .profile-action { min-height: 52px; padding: 0 15px; font-size: calc((14px) * var(--opti-text-scale, 1)); }
 
-  .settings-intro { font-size: 14px; line-height: 1.55; }
+  .settings-intro { font-size: calc((14px) * var(--opti-text-scale, 1)); line-height: 1.55; }
   .settings-group { gap: 7px; }
-  .settings-group > small { font-size: 13px; padding: 8px 3px; }
+  .settings-group > small { font-size: calc((13px) * var(--opti-text-scale, 1)); padding: 8px 3px; }
   .settings-row { min-height: 66px; padding: 12px 14px; border-radius: 13px; gap: 12px; }
-  .settings-row b { font-size: 14px; }
-  .settings-row small { font-size: 13px; }
+  .settings-row b { font-size: calc((14px) * var(--opti-text-scale, 1)); }
+  .settings-row small { font-size: calc((13px) * var(--opti-text-scale, 1)); }
   .settings-icon { width: 38px; height: 38px; border-radius: 10px; }
   .settings-card { padding: 18px; border-radius: 15px; gap: 13px; }
-  .settings-card > b { font-size: 14px; }
+  .settings-card > b { font-size: calc((14px) * var(--opti-text-scale, 1)); }
   .toggle-row { min-height: 58px; padding: 11px 0; }
-  .toggle-row b { font-size: 14px; }
-  .toggle-row small { font-size: 13px; }
+  .toggle-row b { font-size: calc((14px) * var(--opti-text-scale, 1)); }
+  .toggle-row small { font-size: calc((13px) * var(--opti-text-scale, 1)); }
   .privacy-row { padding: 12px 0; }
-  .privacy-row strong { font-size: 14px; }
-  .privacy-row small { font-size: 13px; }
-  .field { gap: 7px; font-size: 14px; }
+  .privacy-row strong { font-size: calc((14px) * var(--opti-text-scale, 1)); }
+  .privacy-row small { font-size: calc((13px) * var(--opti-text-scale, 1)); }
+  .field { gap: 7px; font-size: calc((14px) * var(--opti-text-scale, 1)); }
   .field-control { height: 46px; padding: 0 12px; border-radius: 11px; }
   .field-control input,
   .field-control select,
   .field select,
-  .field textarea { font-size: 14px; }
+  .field textarea { font-size: calc((14px) * var(--opti-text-scale, 1)); }
   .field select { min-height: 46px; }
-  .field-hint { font-size: 13px; }
+  .field-hint { font-size: calc((13px) * var(--opti-text-scale, 1)); }
   .primary-button,
-  .secondary-full { min-height: 48px; font-size: 14px; border-radius: 12px; }
+  .secondary-full { min-height: 48px; font-size: calc((14px) * var(--opti-text-scale, 1)); border-radius: 12px; }
   .edit-actions { gap: 12px; }
-  .version-note { font-size: 13px; }
+  .version-note { font-size: calc((13px) * var(--opti-text-scale, 1)); }
 
   .scanner-screen { max-width: 900px; }
   .scanner-frame { height: min(440px, 50vh); max-height: none; border-radius: 18px; }
   .scanner-placeholder { max-width: 250px; gap: 13px; }
   .scanner-placeholder > span { width: 62px; height: 62px; }
-  .scanner-placeholder p { font-size: 14px; }
-  .scan-instruction { font-size: 14px; }
+  .scanner-placeholder p { font-size: calc((14px) * var(--opti-text-scale, 1)); }
+  .scan-instruction { font-size: calc((14px) * var(--opti-text-scale, 1)); }
   .outline-upload,
-  .solid-scan { min-height: 48px; height: 48px; font-size: 14px; border-radius: 12px; }
-  .scan-disclaimer { font-size: 13px; }
+  .solid-scan { min-height: 48px; height: 48px; font-size: calc((14px) * var(--opti-text-scale, 1)); border-radius: 12px; }
+  .scan-disclaimer { font-size: calc((13px) * var(--opti-text-scale, 1)); }
   .scan-privacy-notice { padding: 14px; gap: 9px; border-radius: 12px; }
-  .scan-privacy-notice label { font-size: 14px; }
-  .scan-privacy-notice p { font-size: 13px; }
+  .scan-privacy-notice label { font-size: calc((14px) * var(--opti-text-scale, 1)); }
+  .scan-privacy-notice p { font-size: calc((13px) * var(--opti-text-scale, 1)); }
   .scan-action-row { max-width: 460px; margin-left: auto; }
 
   .manual-screen,
   .review-screen { max-width: 900px; }
   .food-search { height: 48px; padding: 0 14px; border-radius: 12px; }
-  .food-search input { font-size: 14px; }
-  .food-results b { font-size: 14px; }
-  .food-results small { font-size: 13px; }
-  .food-results strong { font-size: 13px; }
+  .food-search input { font-size: calc((14px) * var(--opti-text-scale, 1)); }
+  .food-results b { font-size: calc((14px) * var(--opti-text-scale, 1)); }
+  .food-results small { font-size: calc((13px) * var(--opti-text-scale, 1)); }
+  .food-results strong { font-size: calc((13px) * var(--opti-text-scale, 1)); }
   .selected-food { padding: 13px; border-radius: 12px; }
-  .selected-food b { font-size: 14px; }
-  .selected-food small { font-size: 13px; }
-  .selected-food strong { font-size: 13px; }
+  .selected-food b { font-size: calc((14px) * var(--opti-text-scale, 1)); }
+  .selected-food small { font-size: calc((13px) * var(--opti-text-scale, 1)); }
+  .selected-food strong { font-size: calc((13px) * var(--opti-text-scale, 1)); }
   .detected-food { min-height: 66px; padding: 12px 14px; border-radius: 12px; }
-  .detected-food b { font-size: 14px; }
-  .detected-food small { font-size: 13px; }
-  .nutrition-values strong { font-size: 18px; }
-  .nutrition-values small { font-size: 13px; }
+  .detected-food b { font-size: calc((14px) * var(--opti-text-scale, 1)); }
+  .detected-food small { font-size: calc((13px) * var(--opti-text-scale, 1)); }
+  .nutrition-values strong { font-size: calc((18px) * var(--opti-text-scale, 1)); }
+  .nutrition-values small { font-size: calc((13px) * var(--opti-text-scale, 1)); }
   .review-summary { padding: 16px; border-radius: 13px; }
-  .review-summary > b { font-size: 14px; }
-  .review-summary p { font-size: 13px; }
+  .review-summary > b { font-size: calc((14px) * var(--opti-text-scale, 1)); }
+  .review-summary p { font-size: calc((13px) * var(--opti-text-scale, 1)); }
 
   .notification-list { max-width: 900px; gap: 12px; }
   .notification-item { padding: 15px; border-radius: 14px; gap: 12px; }
   .notification-icon { width: 40px; height: 40px; }
-  .notification-copy small { font-size: 12px; }
-  .notification-copy b { font-size: 14px; }
-  .notification-copy em { font-size: 13px; }
-  .notification-item time { font-size: 13px; }
+  .notification-copy small { font-size: calc((12px) * var(--opti-text-scale, 1)); }
+  .notification-copy b { font-size: calc((14px) * var(--opti-text-scale, 1)); }
+  .notification-copy em { font-size: calc((13px) * var(--opti-text-scale, 1)); }
+  .notification-item time { font-size: calc((13px) * var(--opti-text-scale, 1)); }
 
   .toast-message {
     left: auto;
@@ -543,7 +543,7 @@
     min-height: 48px;
     padding: 12px 16px;
     border-radius: 13px;
-    font-size: 14px;
+    font-size: calc((14px) * var(--opti-text-scale, 1));
   }
 
 }
@@ -596,7 +596,7 @@
   .home-calorie-card { padding: 16px; }
   .home-calorie-card .calorie-ring { width: 100px; height: 100px; }
   .macro-card { padding: 12px; }
-  .macro-card > strong { font-size: 16px; }
+  .macro-card > strong { font-size: calc((16px) * var(--opti-text-scale, 1)); }
   .settings-card, .profile-section, .profile-preferences, .meal-group, .progress-card { padding: 14px; }
   .auth-screen { width: min(100%, 470px); margin: 0 auto; padding-left: 34px; padding-right: 34px; }
 }

@@ -9,11 +9,11 @@
    vertical flex column at every viewport size. Desktop overrides its height. */
 .app-main-column{min-width:0;min-height:0;flex:1;display:flex;flex-direction:column;overflow:hidden}
 
-.status-bar{height:27px;flex:0 0 27px;padding:7px 20px 0;display:flex;align-items:center;justify-content:space-between;font-size:12px;line-height:1;font-weight:700;letter-spacing:-.2px;color:#29362f;background:var(--screen)}
+.status-bar{height:27px;flex:0 0 27px;padding:7px 20px 0;display:flex;align-items:center;justify-content:space-between;font-size:calc((12px) * var(--opti-text-scale, 1));line-height:1;font-weight:700;letter-spacing:-.2px;color:#29362f;background:var(--screen)}
 
-.status-icons{display:flex;align-items:center;gap:4px;font-size:12px}
+.status-icons{display:flex;align-items:center;gap:4px;font-size:calc((12px) * var(--opti-text-scale, 1))}
 
-.signal-bars{font-size:12px;letter-spacing:-2px;transform:scaleY(.85)}
+.signal-bars{font-size:calc((12px) * var(--opti-text-scale, 1));letter-spacing:-2px;transform:scaleY(.85)}
 
 .battery{width:17px;height:8px;border:1.2px solid #2e3b34;border-radius:2px;display:inline-flex;padding:1px;position:relative}
 
@@ -35,7 +35,7 @@
 
 .bottom-nav button span{width:40px;height:29px;display:grid;place-items:center;border-radius:9px}
 
-.bottom-nav button small{font-size:12px;font-weight:500}
+.bottom-nav button small{font-size:calc((12px) * var(--opti-text-scale, 1));font-weight:500}
 
 .bottom-nav button.active{color:#07a973}
 

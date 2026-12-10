@@ -2,9 +2,9 @@
 
 .week-strip button{height:48px;border:0;background:transparent;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#829087}
 
-.week-strip small{font-size:12px}
+.week-strip small{font-size:calc((12px) * var(--opti-text-scale, 1))}
 
-.week-strip b{font-size:13px}
+.week-strip b{font-size:calc((13px) * var(--opti-text-scale, 1))}
 
 .week-strip button.active{background:#398d58;color:white}
 
@@ -12,21 +12,21 @@
 
 .diary-summary .calorie-ring{width:63px;height:63px}
 
-.diary-summary .calorie-ring-inner strong{font-size:14px}
+.diary-summary .calorie-ring-inner strong{font-size:calc((14px) * var(--opti-text-scale, 1))}
 
-.diary-summary .calorie-ring-inner span{font-size:12px}
+.diary-summary .calorie-ring-inner span{font-size:calc((12px) * var(--opti-text-scale, 1))}
 
 .diary-summary>div:nth-child(2){flex:1;min-width:0}
 
-.diary-summary>div:nth-child(2)>b{font-size:13px}
+.diary-summary>div:nth-child(2)>b{font-size:calc((13px) * var(--opti-text-scale, 1))}
 
-.diary-summary p{font-size:12px;color:#0aaa77;margin:3px 0}
+.diary-summary p{font-size:calc((12px) * var(--opti-text-scale, 1));color:#0aaa77;margin:3px 0}
 
-.diary-summary small{font-size:12px;color:#586960}
+.diary-summary small{font-size:calc((12px) * var(--opti-text-scale, 1));color:#586960}
 
 .summary-lines{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
 
-.summary-lines span{font-size:12px;color:#728178;background:#f3f6f3;padding:3px 4px;border-radius:5px}
+.summary-lines span{font-size:calc((12px) * var(--opti-text-scale, 1));color:#728178;background:#f3f6f3;padding:3px 4px;border-radius:5px}
 
 .meal-group{background:#fff;border:1px solid #e9eeea;border-radius:12px;padding:9px 10px 7px}
 
@@ -34,36 +34,36 @@
 
 .meal-group-head>div{display:flex;gap:6px;align-items:center}
 
-.meal-group-head b{font-size:13px}
+.meal-group-head b{font-size:calc((13px) * var(--opti-text-scale, 1))}
 
-.meal-group-head span{font-size:12px;color:#586960}
+.meal-group-head span{font-size:calc((12px) * var(--opti-text-scale, 1));color:#586960}
 
-.meal-group-head>strong{font-size:12px;color:#0ca878}
+.meal-group-head>strong{font-size:calc((12px) * var(--opti-text-scale, 1));color:#0ca878}
 
 .diary-entry{display:flex;align-items:center;gap:7px;padding:7px 0;border-top:1px solid #f0f2f0}
 
-.food-dot{width:26px;height:26px;background:#f6f8f4;border-radius:8px;display:grid;place-items:center;font-size:14px;flex:0 0 auto}
+.food-dot{width:26px;height:26px;background:#f6f8f4;border-radius:8px;display:grid;place-items:center;font-size:calc((14px) * var(--opti-text-scale, 1));flex:0 0 auto}
 
 .entry-info{border:0;background:transparent;padding:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;flex:1}
 
-.entry-info b{font-size:12px;color:#384a40}
+.entry-info b{font-size:calc((12px) * var(--opti-text-scale, 1));color:#384a40}
 
-.entry-info small{font-size:12px;color:#95a098}
+.entry-info small{font-size:calc((12px) * var(--opti-text-scale, 1));color:#95a098}
 
-.diary-entry>strong{font-size:12px;color:#2c7447;white-space:nowrap}
+.diary-entry>strong{font-size:calc((12px) * var(--opti-text-scale, 1));color:#2c7447;white-space:nowrap}
 
-.diary-entry>strong small{font-size:12px;font-weight:500;color:#8c9990}
+.diary-entry>strong small{font-size:calc((12px) * var(--opti-text-scale, 1));font-weight:500;color:#8c9990}
 
 .entry-edit,.entry-delete{border:0;background:transparent;color:#8c9991;padding:3px;display:grid;place-items:center}
 
 .entry-delete{color:#d18c86}
 
-.empty-meal{font-size:12px;color:#586960;padding:4px 0;margin:0}
+.empty-meal{font-size:calc((12px) * var(--opti-text-scale, 1));color:#586960;padding:4px 0;margin:0}
 
-.add-to-meal{border:0;background:transparent;color:#09ab78;font-size:12px;font-weight:600;display:flex;align-items:center;gap:3px;padding:5px 0 0}
+.add-to-meal{border:0;background:transparent;color:#09ab78;font-size:calc((12px) * var(--opti-text-scale, 1));font-weight:600;display:flex;align-items:center;gap:3px;padding:5px 0 0}
 
 .diary-log-button{margin-top:0}
 
 .screen-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 
-.screen-title-row h1{font-family:Manrope,sans-serif;font-size:14px;margin:0;flex:1;text-align:center}
+.screen-title-row h1{font-family:Manrope,sans-serif;font-size:calc((14px) * var(--opti-text-scale, 1));margin:0;flex:1;text-align:center}

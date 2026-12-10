@@ -1,0 +1,343 @@
+/* OptiPath responsive and dark-theme polish.
+   Loaded after the visual refresh layer. Visual-only: no API or data changes. */
+
+/* A richer dark palette: layered forest-charcoal surfaces with distinct accents. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --op-canvas: #0d1712;
+  --op-surface: #17251d;
+  --op-surface-raised: #1e3025;
+  --op-surface-soft: #21372a;
+  --op-surface-muted: #2b4434;
+  --op-text: #f1f7f2;
+  --op-text-soft: #d0dfd4;
+  --op-muted: #a8bcae;
+  --op-line: #344d3c;
+  --op-line-strong: #4b6a54;
+  --op-brand: #62d99a;
+  --op-brand-strong: #4bc986;
+  --op-brand-bright: #8cebb6;
+  --op-brand-soft: #214b34;
+  --op-brand-wash: #1a3525;
+  --op-blue: #79c8f5;
+  --op-orange: #f7bf69;
+  --op-red: #f28b84;
+  --op-teal: #75d9c8;
+  --op-violet: #b9a7f0;
+  --op-shadow-sm: 0 5px 16px rgba(0, 0, 0, .18);
+  --op-shadow-md: 0 16px 42px rgba(0, 0, 0, .25);
+  --op-shadow-lg: 0 28px 80px rgba(0, 0, 0, .34);
+}
+
+/* Avoid sideways page movement at narrow device widths. */
+html, body, #root { width: 100%; max-width: 100%; min-width: 0; overflow-x: clip; }
+.app-viewport, .app-main-column, .screen-content, .main-screen { min-width: 0; }
+.screen-content { overflow-x: clip; }
+
+/* Daily Activity header: reserve enough room for the full Edit wellness control. */
+.activity-screen > .sub-header {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+.activity-screen > .sub-header > strong {
+  min-width: 0;
+  overflow-wrap: normal;
+  text-align: left;
+}
+.activity-screen > .sub-header .sub-header-right {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  width: auto;
+  min-width: max-content;
+  max-width: 100%;
+}
+.activity-screen > .sub-header .edit-pill,
+.activity-screen > .sub-header .text-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: auto;
+  min-width: 122px;
+  min-height: 44px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-size: calc((12px) * var(--opti-text-scale, 1));
+  line-height: 1;
+}
+.activity-screen > .sub-header .edit-pill {
+  border: 1px solid var(--op-line-strong);
+  background: var(--op-brand-soft);
+  color: var(--op-brand-strong);
+  box-shadow: 0 3px 10px rgba(24, 83, 48, .08);
+}
+.activity-screen > .sub-header .edit-pill:hover {
+  background: var(--op-brand-wash);
+  border-color: var(--op-brand);
+}
+
+/* Daily Activity readability and progress bars in both themes. */
+.activity-screen .activity-date {
+  color: var(--op-muted);
+  text-align: left;
+  font-size: calc((13px) * var(--opti-text-scale, 1));
+}
+.activity-screen .exercise-summary small,
+.activity-screen .exercise-summary p,
+.activity-screen .exercise-summary-detail,
+.activity-screen .block-sub,
+.activity-screen .habit-note,
+.activity-screen .habit-line,
+.activity-screen .stepper-copy small,
+.activity-screen .exercise-estimate-hint {
+  color: var(--op-text-soft);
+}
+.activity-screen .habit-line b,
+.activity-screen .habit-line strong,
+.activity-screen .stepper-copy b {
+  color: var(--op-text);
+}
+.activity-screen .habit-bar,
+.activity-screen .thin-progress {
+  background: var(--op-surface-muted);
+}
+.activity-screen .habit-bar u,
+.activity-screen .thin-progress i {
+  background: linear-gradient(90deg, var(--op-brand-strong), var(--op-teal));
+}
+.activity-screen .habit-icon {
+  background: var(--op-brand-soft);
+  color: var(--op-brand-bright);
+}
+.activity-screen .exercise-reference-note {
+  background: color-mix(in srgb, var(--op-brand-soft) 78%, var(--op-surface));
+  border: 1px solid var(--op-line);
+  color: var(--op-brand-bright);
+}
+.activity-screen .exercise-reference-note small { color: var(--op-text-soft); }
+
+/* Profile: flexible detail rows and stat cards instead of clipped fixed columns. */
+.profile-screen {
+  width: min(100%, 1240px);
+  max-width: 1240px;
+  min-width: 0;
+}
+.profile-screen > *,
+.profile-screen .profile-card,
+.profile-screen .profile-hero,
+.profile-screen .profile-stats,
+.profile-screen .profile-progress-metrics,
+.profile-screen .profile-macros { min-width: 0; }
+.profile-screen .detail-row {
+  display: grid;
+  grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr);
+  align-items: start;
+  gap: 12px;
+  width: 100%;
+}
+.profile-screen .detail-row dt,
+.profile-screen .detail-row dd {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.profile-screen .detail-row dd { text-align: right; }
+.profile-screen .profile-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.profile-screen .profile-stats > div { min-width: 0; }
+.profile-screen .profile-stats strong {
+  max-width: 100%;
+  font-size: calc((clamp(16px, 1.8vw, 23px)) * var(--opti-text-scale, 1));
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.profile-screen .profile-progress-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.profile-screen .profile-progress-metrics > div { min-width: 0; }
+.profile-screen .profile-action { width: 100%; min-width: 0; }
+.profile-screen .profile-section-heading { min-width: 0; }
+.profile-screen .profile-section-heading h3 { min-width: 0; }
+
+/* Profile edit: fields must always shrink within the phone viewport. */
+.profile-edit-screen,
+.profile-edit-screen .edit-identity,
+.profile-edit-screen .field,
+.profile-edit-screen .field-control,
+.profile-edit-screen .three-inputs { width: 100%; max-width: 100%; min-width: 0; }
+.profile-edit-screen .field input,
+.profile-edit-screen .field select,
+.profile-edit-screen .field textarea,
+.profile-edit-screen .field-control input { width: 100%; max-width: 100%; min-width: 0; }
+.profile-edit-screen .three-inputs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* Scanner CTA should align with the scanner content, not stop at an arbitrary width. */
+.scan-action-row { width: 100%; max-width: 100%; min-width: 0; margin: 0; }
+.scan-action-row .primary-button { width: 100%; min-width: 0; min-height: 52px; }
+
+/* Give the existing food hero a subtle layered wave/glow without another asset. */
+.greeting { position: relative; isolation: isolate; }
+.greeting::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  right: -7%;
+  bottom: -82%;
+  width: 58%;
+  height: 150%;
+  border: 1px solid color-mix(in srgb, var(--op-brand) 18%, transparent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 18px color-mix(in srgb, var(--op-brand) 7%, transparent),
+              0 0 0 42px color-mix(in srgb, var(--op-brand) 5%, transparent);
+}
+.greeting::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  right: 2%;
+  bottom: -24%;
+  width: 34%;
+  height: 65%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--op-brand-bright) 16%, transparent), transparent 70%);
+  filter: blur(5px);
+}
+.greeting > div { position: relative; z-index: 1; }
+
+/* More dimensional but still restrained dark cards and colorful data accents. */
+.dark-mode .home-calorie-card,
+.dark-mode .macro-card,
+.dark-mode .home-activity-card,
+.dark-mode .home-movement-card,
+.dark-mode .activity-card,
+.dark-mode .progress-card,
+.dark-mode .profile-card,
+.dark-mode .profile-hero,
+.dark-mode .settings-card,
+.dark-mode .settings-row,
+.dark-mode .meal-group,
+.dark-mode .diary-summary,
+.dark-mode .notification-item {
+  background: linear-gradient(145deg, var(--op-surface), color-mix(in srgb, var(--op-surface-raised) 72%, var(--op-surface)));
+  border-color: var(--op-line);
+  box-shadow: var(--op-shadow-sm);
+}
+.dark-mode .macro-card.blue .macro-title i { background: #79c8f5; }
+.dark-mode .macro-card.orange .macro-title i { background: #f7bf69; }
+.dark-mode .macro-card.red .macro-title i { background: #f28b84; }
+.dark-mode .macro-card.blue .macro-bar i { background: linear-gradient(90deg, #4fa7e2, #83d0fa); }
+.dark-mode .macro-card.orange .macro-bar i { background: linear-gradient(90deg, #eaa13f, #ffd17d); }
+.dark-mode .macro-card.red .macro-bar i { background: linear-gradient(90deg, #e36f70, #ff9b92); }
+.dark-mode .macro-bar { background: #304638; }
+.dark-mode .home-calorie-card .calorie-ring { background: conic-gradient(var(--op-brand) var(--pct), #304638 0); }
+.dark-mode .home-movement-metric > i { background: #304638; }
+.dark-mode .burn-ring { background: radial-gradient(circle at 30% 25%, #234d36, #172b20 72%); border-color: var(--op-brand); }
+.dark-mode .burn-ring b { color: #9af0bd; }
+.dark-mode .activity-screen .activity-date,
+.dark-mode .activity-screen .exercise-summary small,
+.dark-mode .activity-screen .exercise-summary p,
+.dark-mode .activity-screen .exercise-summary-detail,
+.dark-mode .activity-screen .block-sub,
+.dark-mode .activity-screen .habit-note,
+.dark-mode .activity-screen .habit-line,
+.dark-mode .activity-screen .stepper-copy small,
+.dark-mode .activity-screen .exercise-estimate-hint { color: #c1d2c7; }
+.dark-mode .activity-screen .habit-line b,
+.dark-mode .activity-screen .habit-line strong,
+.dark-mode .activity-screen .stepper-copy b { color: #f0f7f2; }
+.dark-mode .activity-screen .habit-bar,
+.dark-mode .activity-screen .thin-progress { background: #354d3d; }
+.dark-mode .activity-screen .habit-bar u,
+.dark-mode .activity-screen .thin-progress i { background: linear-gradient(90deg, #4bc986, #75d9c8); }
+.dark-mode .activity-screen .edit-pill {
+  background: linear-gradient(135deg, #214b34, #2b5b3e);
+  border-color: #4b7657;
+  color: #baf4ce;
+}
+.dark-mode .activity-screen .exercise-row-actions button {
+  background: #24382b;
+  border-color: #4a6552;
+  color: #e1f2e6;
+}
+.dark-mode .activity-screen .exercise-row-actions button:last-child { color: #ffaaa3; }
+.dark-mode .profile-screen .detail-row { border-color: var(--op-line); }
+.dark-mode .profile-screen .detail-row dt { color: #afc2b4; }
+.dark-mode .profile-screen .detail-row dd { color: #f0f7f2; }
+.dark-mode .profile-screen .profile-progress-metrics > div,
+.dark-mode .profile-screen .profile-macros > div { background: #20362a; border-color: #3a5745; }
+.dark-mode .profile-screen .profile-disclaimer { color: #afc2b4; }
+.dark-mode .field-control,
+.dark-mode .field select,
+.dark-mode .field textarea,
+.dark-mode .field input:not([type="checkbox"]) {
+  background: #1d2e24;
+  border-color: #496451;
+  color: #f1f7f2;
+}
+.dark-mode .field-control:focus-within,
+.dark-mode .field select:focus,
+.dark-mode .field textarea:focus,
+.dark-mode .field input:focus {
+  border-color: #68dca0;
+  box-shadow: 0 0 0 4px rgba(98, 217, 154, .16);
+}
+.dark-mode .scan-action-row .primary-button { box-shadow: 0 10px 26px rgba(55, 194, 124, .18); }
+.dark-mode .greeting::before { border-color: rgba(111, 224, 157, .16); }
+.dark-mode .greeting::after { background: radial-gradient(ellipse, rgba(70, 211, 142, .14), transparent 70%); }
+
+/* Tablet and phone breakpoints: no fixed right columns or overwide form fields. */
+@media (min-width: 1151px) {
+  .profile-screen { max-width: 1240px; grid-template-columns: minmax(320px, .82fr) minmax(0, 1.18fr); }
+}
+@media (max-width: 899px) {
+  .profile-screen { width: 100%; max-width: 760px; align-self: stretch; }
+}
+@media (max-width: 599px) {
+  .app-viewport { width: 100%; max-width: 430px; min-width: 0; border-radius: 0; }
+  .screen-content { width: 100%; min-width: 0; padding-left: 14px; padding-right: 14px; }
+  .main-screen { width: 100%; max-width: 100%; min-width: 0; }
+  .activity-screen > .sub-header { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 8px; }
+  .activity-screen > .sub-header .edit-pill,
+  .activity-screen > .sub-header .text-action { min-width: 112px; padding-inline: 10px; font-size: calc((11px) * var(--opti-text-scale, 1)); }
+  .profile-screen { display: flex; width: 100%; max-width: 100%; min-width: 0; align-self: stretch; }
+  .profile-screen .profile-card { width: 100%; padding: 15px; }
+  .profile-screen .detail-row { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 8px; font-size: calc((13px) * var(--opti-text-scale, 1)); }
+  .profile-screen .detail-row dt,
+  .profile-screen .detail-row dd { font-size: calc((13px) * var(--opti-text-scale, 1)); line-height: 1.4; }
+  .profile-screen .profile-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; gap: 7px; }
+  .profile-screen .profile-stats > div { min-height: 76px; padding: 9px 6px; }
+  .profile-screen .profile-stats strong { font-size: calc((clamp(14px, 4vw, 17px)) * var(--opti-text-scale, 1)); }
+  .profile-screen .profile-stats small { font-size: calc((10px) * var(--opti-text-scale, 1)); }
+  .profile-screen .profile-progress-metrics,
+  .profile-screen .profile-macros { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .profile-screen .profile-progress-metrics > div,
+  .profile-screen .profile-macros > div { padding: 8px 7px; }
+  .profile-screen .profile-action { width: 100%; }
+  .profile-edit-screen { width: 100%; max-width: 100%; align-self: stretch; }
+  .profile-edit-screen .three-inputs { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .profile-edit-screen .edit-identity { flex-wrap: wrap; }
+  .profile-edit-screen .edit-photo-actions { margin-left: 0; width: 100%; }
+  .scan-action-row { max-width: 100%; }
+  .greeting::before { width: 70%; right: -22%; bottom: -90%; }
+  .greeting::after { width: 50%; right: -8%; }
+}
+@media (max-width: 380px) {
+  .screen-content { padding-left: 12px; padding-right: 12px; }
+  .activity-screen > .sub-header { grid-template-columns: 38px minmax(0, 1fr) auto; gap: 6px; }
+  .activity-screen > .sub-header .edit-pill,
+  .activity-screen > .sub-header .text-action { min-width: 104px; padding-inline: 8px; font-size: calc((10.5px) * var(--opti-text-scale, 1)); }
+  .profile-screen .profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .profile-screen .profile-stats > div:last-child { grid-column: 1 / -1; }
+  .profile-screen .profile-progress-metrics,
+  .profile-screen .profile-macros { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .greeting::before, .greeting::after { transition: none !important; animation: none !important; }
+}
