@@ -83,6 +83,10 @@ export function AuthScreen({
     try {
       return await action();
     } catch (err) {
+      if (screen === 'login' && (err?.code === 'INVALID_CREDENTIALS' || err?.status === 401)) {
+        setError('The email or password is incorrect. Please try again.');
+        return null;
+      }
       if (screen === 'login' && err?.code === 'EMAIL_NOT_VERIFIED') {
         setCode(['', '', '', '', '', '']);
         setScreen('verify-email');

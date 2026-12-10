@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { number } from '../../utils/formatters';
 import { Avatar, BackHeader, PrimaryButton, AllergyPicker } from '../../components/ui/index.jsx';
+import { ProfilePhotoAvatar } from '../../features/profile/ProfilePhotoAvatar.jsx';
 import { Bell, ChevronRight, Settings, ShieldCheck } from 'lucide-react';
-import { api } from '../../services/api/optipathApi';
 import { formatEnergy, formatHeight, formatWeight, heightToCm, heightToInput, weightToInput, weightToKg } from '../../features/settings/unitConversions.js';
 import { useUnits } from '../../features/settings/useUnits.js';
 
@@ -14,32 +14,7 @@ const PROFILE_PHOTO_TYPES = {
   webp: 'image/webp',
 };
 
-function useProfilePhoto(onError) {
-  const [photoUrl, setPhotoUrl] = useState('');
-  useEffect(() => {
-    let active = true;
-    let objectUrl = '';
-    api.profile.photo().then((photo) => {
-      if (!active) return;
-      objectUrl = URL.createObjectURL(photo);
-      setPhotoUrl(objectUrl);
-    }).catch((error) => {
-      if (active && error.status !== 404) onError(error.message || 'Unable to load your profile picture.');
-    });
-    return () => {
-      active = false;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [onError]);
-  return photoUrl;
-}
-
-function ProfileAvatar({ name, onError }) {
-  const photoUrl = useProfilePhoto(onError);
-  return <Avatar large name={name} photo={photoUrl}/>;
-}
-
-export function ProfileScreen({ profile, goals, privacy, progressData, onNavigate, onSettings, onAlerts, onPhotoError }) {
+export function ProfileScreen({ profile, goals, privacy, progressData, onNavigate, onBack, onSettings, onAlerts, onPhotoError }) {
   const units = useUnits();
   const weights = Array.isArray(progressData?.weightTrend) ? progressData.weightTrend : [];
   const firstWeight = weights[0]?.weightKg;
@@ -51,9 +26,9 @@ export function ProfileScreen({ profile, goals, privacy, progressData, onNavigat
 
   const row = (label, value) => <div className="detail-row"><dt>{label}</dt><dd>{value}</dd></div>;
   return <div className="main-screen profile-screen">
-    <header className="profile-screen-header"><h1>Profile</h1></header>
+    <BackHeader title="Profile" onBack={onBack}/>
     <section className="profile-hero">
-      <ProfileAvatar name={profile.name} onError={onPhotoError}/>
+      <ProfilePhotoAvatar name={profile.name} large onError={onPhotoError}/>
       <b>{profile.name || 'Your profile'}</b>
       {privacy?.showEmailOnProfile !== false && <small>{profile.email}</small>}
       <button type="button" className="profile-edit-wide" onClick={() => onNavigate('edit-profile')}>Edit Profile</button>

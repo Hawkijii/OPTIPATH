@@ -95,7 +95,7 @@ async function request(path, options = {}) {
     let detail;
     const contentType = response.headers.get('content-type') || '';
     try {
-      if (contentType.includes('application/json')) detail = await response.json();
+      if (contentType.toLowerCase().includes('json')) detail = await response.json();
       else detail = { detail: await response.text() };
     } catch {
       // Fall back to the HTTP status when the response body is not readable.
@@ -119,7 +119,7 @@ async function request(path, options = {}) {
   if (responseType === 'blob') return response.blob();
   if (response.status === 205) return null;
   const contentType = response.headers.get('content-type') || '';
-  if (!contentType.includes('application/json')) return response.text();
+  if (!contentType.toLowerCase().includes('json')) return response.text();
   return response.json();
 }
 

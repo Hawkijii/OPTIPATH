@@ -128,8 +128,6 @@ button { -webkit-tap-highlight-color: transparent; }
 .bottom-nav button small { color: inherit; }
 .bottom-nav button.nav-scan .scan-orb { background: linear-gradient(145deg, var(--op-brand), var(--op-brand-bright)); box-shadow: 0 8px 20px rgba(35, 134, 83, .22); }
 .home-indicator { background: var(--op-text); opacity: .75; }
-.status-bar { background: var(--op-canvas); color: var(--op-text); }
-
 /* Shared cards, borders, fields and controls */
 .home-calorie-card, .macro-card, .home-activity-card, .home-movement-card, .home-activity-list,
 .daily-alert-card, .activity-card, .settings-card, .settings-row, .profile-hero, .profile-card,

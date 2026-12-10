@@ -9,18 +9,6 @@
    vertical flex column at every viewport size. Desktop overrides its height. */
 .app-main-column{min-width:0;min-height:0;flex:1;display:flex;flex-direction:column;overflow:hidden}
 
-.status-bar{height:27px;flex:0 0 27px;padding:7px 20px 0;display:flex;align-items:center;justify-content:space-between;font-size:calc((12px) * var(--opti-text-scale, 1));line-height:1;font-weight:700;letter-spacing:-.2px;color:#29362f;background:var(--screen)}
-
-.status-icons{display:flex;align-items:center;gap:4px;font-size:calc((12px) * var(--opti-text-scale, 1))}
-
-.signal-bars{font-size:calc((12px) * var(--opti-text-scale, 1));letter-spacing:-2px;transform:scaleY(.85)}
-
-.battery{width:17px;height:8px;border:1.2px solid #2e3b34;border-radius:2px;display:inline-flex;padding:1px;position:relative}
-
-.battery:after{content:"";position:absolute;width:2px;height:4px;right:-3px;top:1px;background:#2e3b34;border-radius:0 1px 1px 0}
-
-.battery i{width:72%;background:#2e3b34;border-radius:1px}
-
 .screen-content{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:7px}
 
 .screen-content::-webkit-scrollbar{display:none}

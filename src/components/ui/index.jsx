@@ -1,5 +1,4 @@
 export { Logo } from './Logo.jsx';
-export { StatusBar } from './StatusBar.jsx';
 export { PrimaryButton } from './PrimaryButton.jsx';
 export { BackHeader } from './BackHeader.jsx';
 export { Field } from './Field.jsx';

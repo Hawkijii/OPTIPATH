@@ -280,6 +280,12 @@ export default function App() {
       setScreen('home');
       setActiveTab('home');
       setToast(result.message || 'Welcome back to OptiPath.');
+    } catch (error) {
+      if (error?.code === 'INVALID_CREDENTIALS' || error?.status === 401) {
+        setToast('The email or password is incorrect. Please try again.');
+        return null;
+      }
+      throw error;
     } finally {
       setBusy(false);
     }
@@ -448,9 +454,14 @@ export default function App() {
     } catch (error) {
       setPendingScanId(null);
       if (error?.name === 'AbortError') { setScreen('scan'); setToast('Scan cancelled. Your photo is still selected.'); return; }
-      const msg = error.status === 429
-        ? 'You have scanned too many meals in a short time. Wait a few minutes and try again.'
-        : (error.message || 'The meal scanner is temporarily unavailable.');
+      let msg = error.message || 'The meal scanner is temporarily unavailable.';
+      if (error.status === 429) {
+        msg = 'You have scanned too many meals in a short time. Wait a few minutes and try again.';
+      } else if (error.status === 501) {
+        msg = 'Meal scanning is not available yet. You can add your meal manually instead.';
+      } else if (error.status === 502 || error.status === 504) {
+        msg = "Oops! We're having trouble scanning right now. Your meal wasn't added. Please try again or add it manually.";
+      }
       setScanError(msg);
       setScreen('scan-error');
     } finally {
@@ -905,7 +916,7 @@ export default function App() {
       : ['notifications', 'alert', 'activity'].includes(screen) ? 'home'
         : ['settings', 'goals-settings', 'reminders', 'units', 'appearance', 'privacy', 'help', 'edit-profile', 'logout'].includes(screen) ? 'profile' : activeTab);
 
-  return <AppLayout noBottom={noBottom || isStandaloneWorkspace} showDesktopNav={!isAuth && !isOnboarding} theme={appearance.theme} contrast={appearance.contrast} textSize={appearance.text} reducedMotion={appearance.reduced}
+  return <AppLayout screen={screen} noBottom={noBottom || isStandaloneWorkspace} showDesktopNav={!isAuth && !isOnboarding} theme={appearance.theme} contrast={appearance.contrast} textSize={appearance.text} reducedMotion={appearance.reduced}
     activeTab={tabForScreen} onNavigate={navigate} isScanning={screen === 'scanning'} toast={toast}
     >
     {busy && isAuth ? <ConnectionLoader message="Connecting to OptiPath" /> : page}

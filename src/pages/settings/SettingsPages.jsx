@@ -1,7 +1,8 @@
-import { BackHeader, PrimaryButton, Toggle, Avatar, AllergyPicker } from '../../components/ui/index.jsx';
+import { BackHeader, PrimaryButton, Toggle, AllergyPicker } from '../../components/ui/index.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Bell, ChevronRight, CircleHelp, Goal, LogOut, ShieldCheck, SlidersHorizontal, Sun, Trash2 } from 'lucide-react';
 import { DELETE_ACCOUNT_CONFIRMATION, isDeleteAccountConfirmationValid } from '../../features/privacy/accountDeletion.js';
+import { ProfilePhotoAvatar } from '../../features/profile/ProfilePhotoAvatar.jsx';
 import { energyToDisplay, energyToKcal, formatHeight, formatWeight } from '../../features/settings/unitConversions.js';
 import { useUnits } from '../../features/settings/useUnits.js';
 
@@ -277,6 +278,6 @@ export function HelpScreen({ onBack }) {
   return <div className="main-screen settings-screen"><BackHeader title="Help" onBack={onBack}/><p className="settings-intro">Find a quick answer to common questions.</p><section className="settings-card"><b>Help topics</b><details open><summary>Logging & scanning food <ChevronRight size={14}/></summary><p>Add food manually or review scanned foods.</p></details><details><summary>How do calorie targets work? <ChevronRight size={14}/></summary><p>Your daily food target is tracked separately from activity calories.</p></details><details><summary>Daily activities <ChevronRight size={14}/></summary><p>Track movement, hydration and sleep.</p></details></section><p className="version-note">OPTIPATH · VERSION 1.0</p></div>;
 }
 
-export function LogoutScreen({ profile, onStay, onLogout }) {
-  return <div className="main-screen settings-screen logout-screen"><BackHeader title="Log out" onBack={onStay}/><section className="profile-identity logout-identity"><Avatar name={profile.name}/><div><b>{profile.name}</b><small>{profile.email}</small></div></section><section className="settings-card logout-card"><b>Leave this account?</b><span className="logout-illustration"><LogOut size={22}/></span><p>Are you sure you want to log out of {profile.name}'s account?</p><small>You can stay signed in to continue using OptiPath with this account.</small></section><div className="logout-actions"><PrimaryButton onClick={onLogout}>Log out</PrimaryButton><button className="secondary-full" onClick={onStay}>Stay signed in</button></div></div>;
+export function LogoutScreen({ profile, onStay, onLogout, onPhotoError }) {
+  return <div className="main-screen settings-screen logout-screen"><BackHeader title="Log out" onBack={onStay}/><section className="profile-identity logout-identity"><ProfilePhotoAvatar name={profile.name} onError={onPhotoError}/><div><b>{profile.name}</b><small>{profile.email}</small></div></section><section className="settings-card logout-card"><b>Leave this account?</b><span className="logout-illustration"><LogOut size={22}/></span><p>Are you sure you want to log out of {profile.name}'s account?</p><small>You can stay signed in to continue using OptiPath with this account.</small></section><div className="logout-actions"><PrimaryButton onClick={onLogout}>Log out</PrimaryButton><button className="secondary-full" onClick={onStay}>Stay signed in</button></div></div>;
 }

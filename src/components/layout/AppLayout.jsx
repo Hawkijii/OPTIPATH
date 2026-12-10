@@ -1,5 +1,6 @@
+import { useLayoutEffect, useRef } from 'react';
 import { Info } from 'lucide-react';
-import { BottomNav, StatusBar, Logo, NavGlyph } from '../ui/index.jsx';
+import { BottomNav, Logo, NavGlyph } from '../ui/index.jsx';
 
 function DesktopNavigation({ activeTab, onNavigate }) {
   const items = [
@@ -29,13 +30,18 @@ function DesktopNavigation({ activeTab, onNavigate }) {
   );
 }
 
-export function AppLayout({ children, noBottom, showDesktopNav, theme, contrast, textSize, reducedMotion, activeTab, onNavigate, isScanning, toast }) {
+export function AppLayout({ children, noBottom, showDesktopNav, theme, contrast, textSize, reducedMotion, activeTab, onNavigate, isScanning, toast, screen }) {
+  const screenContentRef = useRef(null);
+
+  useLayoutEffect(() => {
+    if (screenContentRef.current) screenContentRef.current.scrollTop = 0;
+  }, [screen]);
+
   return (
     <div className={`app-viewport ${noBottom ? 'no-bottom' : ''} ${theme === 'Dark' ? 'dark-mode' : ''} ${contrast ? 'high-contrast' : ''} ${reducedMotion ? 'reduce-motion' : ''}`} data-text={textSize.toLowerCase()}>
       {showDesktopNav && <DesktopNavigation activeTab={activeTab} onNavigate={onNavigate} />}
       <div className="app-main-column">
-        <StatusBar />
-        <main className={`screen-content ${isScanning ? 'scanning-content' : ''}`}>{children}</main>
+        <main ref={screenContentRef} className={`screen-content ${isScanning ? 'scanning-content' : ''}`}>{children}</main>
         {!noBottom && <BottomNav active={activeTab} onChange={onNavigate} />}
         {!noBottom && <div className="home-indicator" />}
       </div>

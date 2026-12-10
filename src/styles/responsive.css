@@ -20,7 +20,6 @@
   .app-viewport { width: 100%; max-width: 1600px; min-height: 100vh; height: 100vh; max-height: none; margin: 0 auto; display: flex; flex-direction: row; overflow: hidden; border-radius: 0; border: 0; box-shadow: none; }
   .app-viewport.no-bottom { display: flex; }
   .app-main-column { min-width: 0; min-height: 100vh; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-  .status-bar { display: none; }
   .desktop-nav { width: 238px; flex: 0 0 238px; min-height: 100vh; display: flex; flex-direction: column; padding: 30px 18px 22px; background: #fff; border-right: 1px solid #e7ece8; }
   .desktop-brand { padding: 0 10px 38px; }
   .desktop-brand .logo-lockup { align-items: flex-start; }

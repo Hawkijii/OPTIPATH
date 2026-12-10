@@ -101,6 +101,27 @@
   color: var(--op-text-soft, #c0d1c5);
 }
 
+/* Keep allergen-highlighted food results readable in dark mode. */
+.dark-mode .food-results > button.has-allergen {
+  background: #332a1b;
+  border-color: #a67932;
+  color: #f4e3bf;
+}
+.dark-mode .food-results > button.has-allergen:hover {
+  background: #40331f;
+}
+.dark-mode .food-results > button.has-allergen small {
+  color: #c0aa83;
+}
+.dark-mode .food-results > button.has-allergen .result-allergen-warn {
+  background: #44331e;
+  border-color: #a67932;
+  color: #ffe0a6;
+}
+.dark-mode .food-results > button.has-allergen .result-allergen-warn svg {
+  color: #f1bd62;
+}
+
 @media (max-width: 480px) {
   .dark-mode .settings-screen .select-row {
     min-width: 0;
