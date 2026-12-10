@@ -5,7 +5,7 @@ Use synthetic test data only. Test all of these on the Windows PC with SQL Serve
 ## Database
 
 - [ ] Execute `database/00-create-database.sql` against the intended local SQL Server instance.
-- [ ] `database/01-verify-database.sql` returns 25 app tables and 26 foreign keys.
+- [ ] `database/01-verify-database.sql` returns 24 app tables and 25 foreign keys, with no `FEEDBACK` table.
 - [ ] `GOAL`, `DIET_STYLE`, `EXERCISE_TYPE`, and demo `FOOD` rows are present.
 - [ ] Confirm there are no `ADMIN`, `ROLE`, or `GUEST` tables.
 
@@ -79,6 +79,7 @@ Use synthetic test data only. Test all of these on the Windows PC with SQL Serve
 - [ ] Confirm the script completes `RESTORE VERIFYONLY WITH CHECKSUM`.
 - [ ] Run `RESTORE FILELISTONLY` and confirm the logical data/log file names.
 - [ ] Restore the backup into `OptiPathDb_RestoreTest` using `database/restore/01-restore-to-test-database.sql`.
-- [ ] Run `database/restore/02-verify-restored-database.sql`; confirm DBCC CHECKDB reports no consistency errors and schema counts are 25 tables / 26 foreign keys.
+- [ ] If the backup predates the feedback removal, run `database/08-remove-feedback-table-migration.sql` against `OptiPathDb_RestoreTest`.
+- [ ] Run `database/restore/02-verify-restored-database.sql`; confirm DBCC CHECKDB reports no consistency errors and schema counts are 24 tables / 25 foreign keys.
 - [ ] Confirm the working `OptiPathDb` was not modified and the backup file is outside the Git repository.
 - [ ] Record the backup timestamp, server/instance, result, and restore-rehearsal date.

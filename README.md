@@ -21,7 +21,7 @@ OptiPath is a user-focused nutrition tracking application built with React + Vit
 
 1. Install the requirements above.
 2. Create the database by running `database/00-create-database.sql` against your local SQL Server instance. The base schema includes the nutrition metadata columns required by the API.
-3. Run `database/01-verify-database.sql` and confirm 25 application tables and 26 foreign keys.
+3. Run `database/01-verify-database.sql` and confirm 24 application tables and 25 foreign keys.
 4. Copy `.env.example` to `.env.local` in the repository root. Keep the default API URL unless your API port is different.
 5. Configure backend secrets from the `backend/OptiPath.Api` folder using `dotnet user-secrets` (see `docs/START-HERE-CLASSMATE-LAPTOP.md`).
 6. Run `npm install` in the repository root. On the first successful install this creates `package-lock.json`; commit it so later clones can use `npm ci`.
@@ -35,9 +35,9 @@ To load the curated food catalogue after creating the database, run `database/01
 
 ### Existing OptiPath database
 
-If the database already exists from an earlier version, do **not** run a destructive reset. Execute `database/03-email-verification-migration.sql` once. It adds the email-verification-code table and marks accounts that existed before email verification as verified, so current users are not locked out. New registrations will require email verification.
+If the database already exists from an earlier version, do **not** run a destructive reset. Execute `database/03-email-verification-migration.sql` once, then `database/08-remove-feedback-table-migration.sql`. The first adds email verification; the second permanently drops the retired FEEDBACK table and its rows.
 
-For an existing database with the current application tables, execute `database/04-meal-schema-migration.sql` and `database/06-application-schema-migration.sql`. These safely add missing columns required by the current API, preserve existing rows, and can be rerun. Then run `database/01-verify-database.sql`.
+For an existing database with the current application tables, execute `database/04-meal-schema-migration.sql`, `database/06-application-schema-migration.sql`, and `database/08-remove-feedback-table-migration.sql`. The schema migrations add missing columns; the feedback migration permanently deletes the retired FEEDBACK table and its rows. Then run `database/01-verify-database.sql`.
 
 Apply `database/05-notification-events-migration.sql` to an existing database before running the updated API. It adds a nullable notification event key with a filtered unique index and enables water reminder preferences without deleting existing notification or reminder data. Then run `database/01-verify-database.sql`.
 

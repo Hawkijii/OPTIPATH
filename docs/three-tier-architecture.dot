@@ -15,7 +15,7 @@ digraph Architecture {
   }
   subgraph cluster_data {
     label="DATA TIER"; color="#E4C58D"; style="rounded"; fontsize=12;
-    db [label="SQL Server 2019\nOptiPathDb • 25 tables • 26 FKs\nAccounts • Profiles • Meals • Food • Activity", fillcolor="#FFF6E9", color="#C2944A"];
+    db [label="SQL Server 2019\nOptiPathDb • 24 tables • 25 FKs\nAccounts • Profiles • Meals • Food • Activity", fillcolor="#FFF6E9", color="#C2944A"];
   }
   frontend -> api [label="HTTPS / JSON / JWT bearer"];
   ef -> db [label="T-SQL / SQL connection"];

@@ -889,7 +889,6 @@ public static class MemberEndpoints
             var targets = await db.NutritionTargets.AsNoTracking().SingleOrDefaultAsync(x => x.UserId == userId, ct);
             var reminders = await db.Reminders.AsNoTracking().Where(x => x.UserId == userId).ToListAsync(ct);
             var notifications = await db.Notifications.AsNoTracking().Where(x => x.UserId == userId).OrderBy(x => x.SentAt).ToListAsync(ct);
-            var feedback = await db.Feedback.AsNoTracking().Where(x => x.UserId == userId).OrderBy(x => x.SubmittedAt).ToListAsync(ct);
             var requests = await db.DataRequests.AsNoTracking().Where(x => x.UserId == userId).OrderBy(x => x.RequestedAt).ToListAsync(ct);
             var weights = includeMetrics ? await db.WeightLogs.AsNoTracking().Where(x => x.UserId == userId).OrderBy(x => x.LogDate).ToListAsync(ct) : null;
             var lifestyle = includeMetrics ? await db.DailyLifestyleLogs.AsNoTracking().Where(x => x.UserId == userId).OrderBy(x => x.LogDate).ToListAsync(ct) : null;
@@ -899,7 +898,7 @@ public static class MemberEndpoints
             var scans = await db.MealScans.AsNoTracking().Where(x => x.UserId == userId).OrderBy(x => x.ScannedAt).Select(x => new { x.ScanId, x.ImageSource, x.ScanStatus, x.Provider, x.ScannedAt, x.ErrorMessage }).ToListAsync(ct);
             var scanIds = scans.Select(x => x.ScanId).ToArray();
             var detectedFoods = await db.ScanDetectedFoods.AsNoTracking().Where(x => scanIds.Contains(x.ScanId)).ToListAsync(ct);
-            var export = new { exportedAtUtc = DateTime.UtcNow, profile = profileNode, nutritionTargets = targets, settings, reminders, notifications, meals, scans, detectedFoods, exerciseLogs = exercises, dailySummaries, progressSummaries, feedback, dataRequests = requests, includeMetricsInExport = includeMetrics, weightHistory = weights, dailyLifestyle = lifestyle };
+            var export = new { exportedAtUtc = DateTime.UtcNow, profile = profileNode, nutritionTargets = targets, settings, reminders, notifications, meals, scans, detectedFoods, exerciseLogs = exercises, dailySummaries, progressSummaries, dataRequests = requests, includeMetricsInExport = includeMetrics, weightHistory = weights, dailyLifestyle = lifestyle };
             return Results.File(JsonSerializer.SerializeToUtf8Bytes(export, new JsonSerializerOptions(JsonSerializerDefaults.Web) { WriteIndented = true }), "application/json", $"optipath-data-{DateTime.UtcNow:yyyyMMdd}.json");
         });
 

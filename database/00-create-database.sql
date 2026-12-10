@@ -266,19 +266,6 @@ BEGIN
 END;
 GO
 
-IF OBJECT_ID(N'dbo.FEEDBACK', N'U') IS NULL
-BEGIN
-    CREATE TABLE dbo.FEEDBACK (
-        feedback_id INT IDENTITY(1,1) NOT NULL CONSTRAINT pk_feedback PRIMARY KEY,
-        user_id INT NOT NULL,
-        topic NVARCHAR(60) NOT NULL,
-        message NVARCHAR(MAX) NOT NULL,
-        submitted_at DATETIME2(0) NOT NULL CONSTRAINT df_feedback_submitted DEFAULT SYSUTCDATETIME(),
-        CONSTRAINT fk_feedback_user FOREIGN KEY (user_id) REFERENCES dbo.USER_ACCOUNT(user_id) ON DELETE CASCADE
-    );
-END;
-GO
-
 IF OBJECT_ID(N'dbo.DATA_REQUEST', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.DATA_REQUEST (
@@ -552,5 +539,5 @@ BEGIN
 END;
 GO
 
-PRINT N'OptiPathDb schema is ready. It contains the 25 user-focused tables.';
+PRINT N'OptiPathDb schema is ready. It contains the 24 user-focused tables.';
 GO

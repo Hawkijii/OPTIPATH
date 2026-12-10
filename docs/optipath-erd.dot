@@ -1,5 +1,5 @@
 digraph OptiPathERD {
-  graph [rankdir=LR, splines=ortho, nodesep=0.42, ranksep=0.85, bgcolor="white", pad=0.25, fontname="Arial", label="OptiPath — User-only ERD (25 tables, SQL Server)", labelloc=t, fontsize=20];
+  graph [rankdir=LR, splines=ortho, nodesep=0.42, ranksep=0.85, bgcolor="white", pad=0.25, fontname="Arial", label="OptiPath — User-only ERD (24 tables, SQL Server)", labelloc=t, fontsize=20];
   node [shape=plain, fontname="Arial", fontsize=9];
   edge [fontname="Arial", fontsize=8, color="#536273", arrowsize=0.75, dir=both, arrowtail=tee, arrowhead=crow];
 
@@ -15,7 +15,6 @@ digraph OptiPathERD {
   NOTIFICATION [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#EAF2FA"><B>NOTIFICATION</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> notification_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> user_id</TD></TR><TR><TD ALIGN="LEFT">title, message, is_read</TD></TR></TABLE>>];
   PASSWORD_RESET_CODE [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#FCEEDB"><B>PASSWORD_RESET_CODE</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> reset_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> user_id</TD></TR><TR><TD ALIGN="LEFT">verification_code_hash</TD></TR><TR><TD ALIGN="LEFT">reset_token_hash, expires_at</TD></TR></TABLE>>];
   EMAIL_VERIFICATION_CODE [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#FCEEDB"><B>EMAIL_VERIFICATION_CODE</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> email_verification_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> user_id</TD></TR><TR><TD ALIGN="LEFT">verification_code_hash</TD></TR><TR><TD ALIGN="LEFT">expires_at, attempts, is_used</TD></TR></TABLE>>];
-  FEEDBACK [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#EAF2FA"><B>FEEDBACK</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> feedback_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> user_id</TD></TR><TR><TD ALIGN="LEFT">topic, message</TD></TR></TABLE>>];
   DATA_REQUEST [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#EAF2FA"><B>DATA_REQUEST</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> request_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> user_id</TD></TR><TR><TD ALIGN="LEFT">request_type, status</TD></TR></TABLE>>];
   FOOD [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#DDF2E2"><B>FOOD</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> food_id</TD></TR><TR><TD ALIGN="LEFT">food_name, category</TD></TR><TR><TD ALIGN="LEFT">serving_weight_g</TD></TR><TR><TD ALIGN="LEFT">calories, protein, carbs, fat</TD></TR><TR><TD ALIGN="LEFT">data_source, barcode</TD></TR></TABLE>>];
   MEAL_SCAN [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#DDF2E2"><B>MEAL_SCAN</B></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> scan_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> user_id</TD></TR><TR><TD ALIGN="LEFT">image_source, scan_status</TD></TR><TR><TD ALIGN="LEFT">provider, scanned_at</TD></TR></TABLE>>];
@@ -39,7 +38,6 @@ digraph OptiPathERD {
   USER_ACCOUNT -> NOTIFICATION [label="receives 1 : 0..*", arrowhead=crow];
   USER_ACCOUNT -> EMAIL_VERIFICATION_CODE [label="verifies 1 : 0..*", arrowhead=crow];
   USER_ACCOUNT -> PASSWORD_RESET_CODE [label="requests 1 : 0..*", arrowhead=crow];
-  USER_ACCOUNT -> FEEDBACK [label="submits 1 : 0..*", arrowhead=crow];
   USER_ACCOUNT -> DATA_REQUEST [label="requests 1 : 0..*", arrowhead=crow];
   USER_ACCOUNT -> MEAL_SCAN [label="performs 1 : 0..*", arrowhead=crow];
   USER_ACCOUNT -> MEAL_LOG [label="logs 1 : 0..*", arrowhead=crow];

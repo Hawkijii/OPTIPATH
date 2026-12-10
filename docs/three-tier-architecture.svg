@@ -95,7 +95,7 @@
 <title>db</title>
 <path fill="#fff6e9" stroke="#c2944a" d="M242,-72C242,-72 28,-72 28,-72 22,-72 16,-66 16,-60 16,-60 16,-28 16,-28 16,-22 22,-16 28,-16 28,-16 242,-16 242,-16 248,-16 254,-22 254,-28 254,-28 254,-60 254,-60 254,-66 248,-72 242,-72"/>
 <text text-anchor="middle" x="135" y="-53.2" font-family="Arial" font-size="11.00">SQL Server 2019</text>
-<text text-anchor="middle" x="135" y="-41.2" font-family="Arial" font-size="11.00">OptiPathDb • 25 tables • 26 FKs</text>
+<text text-anchor="middle" x="135" y="-41.2" font-family="Arial" font-size="11.00">OptiPathDb • 24 tables • 25 FKs</text>
 <text text-anchor="middle" x="135" y="-29.2" font-family="Arial" font-size="11.00">Accounts • Profiles • Meals • Food • Activity</text>
 </g>
 <!-- ef&#45;&gt;db -->

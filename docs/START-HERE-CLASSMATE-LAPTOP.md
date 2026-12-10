@@ -59,9 +59,9 @@ Run the `.sql` files from the VS Code MSSQL query window or SSMS, **not in CMD**
 1. `database/00-create-database.sql`
 2. `database/01-verify-database.sql`
 
-Expected structure: 25 application tables and 26 foreign keys. Refresh the `OptiPathDb > Tables` node in Object Explorer after the scripts finish. The new `EMAIL_VERIFICATION_CODE` table is a separate table linked to `USER_ACCOUNT` by a foreign key; it is not a column or child folder inside `USER_ACCOUNT`.
+Expected structure: 24 application tables and 25 foreign keys. Refresh the `OptiPathDb > Tables` node in Object Explorer after the scripts finish. The `EMAIL_VERIFICATION_CODE` table is linked to `USER_ACCOUNT` by a foreign key.
 
-**If the teammate already has the earlier OptiPath 24-table database:** execute only `database/03-email-verification-migration.sql`, then run `database/01-verify-database.sql`. The migration does not drop/truncate data. It adds the email-verification table and marks accounts that existed before email verification as verified, so existing test accounts remain usable. New accounts require email confirmation.
+**If the teammate already has an earlier OptiPath database:** execute `database/03-email-verification-migration.sql` if email verification is not present, then execute `database/08-remove-feedback-table-migration.sql`. The latter permanently drops the retired `FEEDBACK` table and its rows. Run `database/01-verify-database.sql` afterward.
 
 If the SQL Server instance is named, for example `SQLEXPRESS`, use that exact instance name in the connection string below.
 

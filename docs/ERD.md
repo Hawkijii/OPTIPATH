@@ -1,6 +1,6 @@
-# OptiPath ERD — 25 tables / 26 foreign keys
+# OptiPath ERD — 24 tables / 25 foreign keys
 
-The ERD represents the User-only nutrition-tracking process. The initial group draft contained 24 application tables; a separate `EMAIL_VERIFICATION_CODE` table was added for the new registration-confirmation flow. The current SQL Server schema therefore contains **25 application tables and 26 foreign keys**. `docs/optipath-erd.png` and `.svg` are rendered from `docs/optipath-erd.dot`.
+The ERD represents the User-only nutrition-tracking process. The initial group draft contained 24 application tables; a separate `EMAIL_VERIFICATION_CODE` table was added for registration confirmation, and the obsolete `FEEDBACK` table was later removed. The current SQL Server schema contains **24 application tables and 25 foreign keys**. The editable source is `docs/optipath-erd.dot`, and the updated SVG preview is `docs/optipath-erd.svg`. The PNG export has not been regenerated.
 
 ## Crow's Foot relationship summary
 
@@ -16,7 +16,6 @@ The ERD represents the User-only nutrition-tracking process. The initial group d
 | USER_ACCOUNT | NOTIFICATION | 1 : 0..* | An account may receive several in-app notifications. |
 | USER_ACCOUNT | EMAIL_VERIFICATION_CODE | 1 : 0..* | An account may receive multiple verification codes over time; old codes are invalidated when a new one is issued. |
 | USER_ACCOUNT | PASSWORD_RESET_CODE | 1 : 0..* | An account may request several password-reset codes over time. |
-| USER_ACCOUNT | FEEDBACK | 1 : 0..* | An account may submit several feedback messages. |
 | USER_ACCOUNT | DATA_REQUEST | 1 : 0..* | Legacy data-request rows from the earlier request-only flow; rows are removed with their account. |
 | USER_ACCOUNT | MEAL_SCAN | 1 : 0..* | An account may run several meal scans. |
 | USER_ACCOUNT | MEAL_LOG | 1 : 0..* | An account may log several meals. |
@@ -54,3 +53,4 @@ The ERD represents the User-only nutrition-tracking process. The initial group d
 - `MEAL_LOG.scan_id` uses `NO ACTION` to avoid SQL Server cascade-path problems. Owner-initiated account deletion therefore removes that user’s `MEAL_LOG` rows first (cascading to `MEAL_ITEM`), then `MEAL_SCAN` rows (cascading to `SCAN_DETECTED_FOOD`), and finally `USER_ACCOUNT` in one transaction. Other user-owned rows cascade from `USER_ACCOUNT`; shared catalogue rows are not deleted unless an AI-estimate row has become unreferenced.
 - The API does not create database tables at startup. Apply the supplied SQL script first; it is the schema source of truth.
 - Existing installations must apply `database/03-email-verification-migration.sql` once. The migration adds the verification table and marks accounts that existed before this feature as verified; it does not drop or truncate existing data.
+- Existing installations must also apply `database/08-remove-feedback-table-migration.sql`; it drops the retired table and permanently deletes its rows.

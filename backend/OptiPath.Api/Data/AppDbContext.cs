@@ -17,7 +17,6 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<PasswordResetCode> PasswordResetCodes => Set<PasswordResetCode>();
     public DbSet<EmailVerificationCode> EmailVerificationCodes => Set<EmailVerificationCode>();
-    public DbSet<Feedback> Feedback => Set<Feedback>();
     public DbSet<DataRequest> DataRequests => Set<DataRequest>();
     public DbSet<Food> Foods => Set<Food>();
     public DbSet<MealScan> MealScans => Set<MealScan>();
@@ -47,7 +46,6 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         MapTable<Notification>(modelBuilder, "NOTIFICATION", nameof(Notification.NotificationId));
         MapTable<PasswordResetCode>(modelBuilder, "PASSWORD_RESET_CODE", nameof(PasswordResetCode.ResetId));
         MapTable<EmailVerificationCode>(modelBuilder, "EMAIL_VERIFICATION_CODE", nameof(EmailVerificationCode.EmailVerificationId));
-        MapTable<Feedback>(modelBuilder, "FEEDBACK", nameof(global::OptiPath.Api.Domain.Feedback.FeedbackId));
         MapTable<DataRequest>(modelBuilder, "DATA_REQUEST", nameof(DataRequest.RequestId));
         MapTable<Food>(modelBuilder, "FOOD", nameof(Food.FoodId));
         MapTable<MealScan>(modelBuilder, "MEAL_SCAN", nameof(MealScan.ScanId));
@@ -201,7 +199,6 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         modelBuilder.Entity<Notification>().HasOne<UserAccount>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<PasswordResetCode>().HasOne<UserAccount>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<EmailVerificationCode>().HasOne<UserAccount>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
-        modelBuilder.Entity<Feedback>().HasOne<UserAccount>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<DataRequest>().HasOne<UserAccount>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<MealScan>().HasOne<UserAccount>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<MealLog>().HasOne<UserAccount>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);

@@ -18,7 +18,7 @@ The deletion runs in one SQL transaction. The current schema intentionally confi
 1. Deletes the account's `MEAL_LOG` rows; SQL Server cascades those rows to `MEAL_ITEM`.
 2. Deletes the account's `MEAL_SCAN` rows; SQL Server cascades those rows to `SCAN_DETECTED_FOOD`.
 3. Collects the food IDs referenced by this account's own meal and scan rows, then removes only those `AI Estimate` or `User entry` rows that become unreferenced after deletion. Food rows referenced by another account are retained; seeded/shared `Manual`, `Demo`, and `PhilFCT` catalogue rows are never deleted by account deletion.
-4. Deletes `USER_ACCOUNT`; existing account foreign keys cascade to profile, diet preferences, nutrition targets, settings, reminders, notifications, reset/verification codes, feedback, exercise, wellness, weight, summaries, streak and legacy `DATA_REQUEST` rows.
+4. Deletes `USER_ACCOUNT`; existing account foreign keys cascade to profile, diet preferences, nutrition targets, settings, reminders, notifications, reset/verification codes, exercise, wellness, weight, summaries, streak and legacy `DATA_REQUEST` rows.
 
 No new table or SQL migration is required when the database matches the supplied `database/00-create-database.sql` relationships. Do not use the feature against a real account until it has passed on a disposable account and a restorable database backup.
 

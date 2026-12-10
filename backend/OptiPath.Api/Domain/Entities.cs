@@ -88,7 +88,6 @@ public sealed class PasswordResetCode
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow; public DateTime? VerifiedAt { get; set; }
 }
 
-public sealed class Feedback { public int FeedbackId { get; set; } public int UserId { get; set; } public string Topic { get; set; } = ""; public string Message { get; set; } = ""; public DateTime SubmittedAt { get; set; } = DateTime.UtcNow; }
 public sealed class DataRequest { public int RequestId { get; set; } public int UserId { get; set; } public string RequestType { get; set; } = "Export"; public string? IncludedData { get; set; } public string RequestStatus { get; set; } = "Pending"; public DateTime RequestedAt { get; set; } = DateTime.UtcNow; }
 
 public sealed class Food

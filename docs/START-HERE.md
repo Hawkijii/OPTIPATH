@@ -24,7 +24,7 @@ npm run dev
 
 Open `http://localhost:5173`. Check `https://localhost:7001/api/health` for `status: healthy` and `database: connected`.
 
-If using the earlier 24-table database, run `database/03-email-verification-migration.sql` once before the first registration after this update. It preserves existing data and marks earlier accounts verified.
+If using a database created before email verification, run `database/03-email-verification-migration.sql` once. For any database that still has the retired `FEEDBACK` table, back it up and run `database/08-remove-feedback-table-migration.sql`; this permanently deletes that table's rows.
 
 ## Secrets
 

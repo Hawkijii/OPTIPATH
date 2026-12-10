@@ -34,9 +34,10 @@ The script creates a filename similar to `OptiPathDb_FULL_20261202_213000.bak`. 
 3. Check the `LogicalName` values for the data and log files. The default names for this project's database are normally `OptiPathDb` and `OptiPathDb_log`. If your result differs, change `@LogicalDataFile` and `@LogicalLogFile` in `database/restore/01-restore-to-test-database.sql`.
 4. Change `@BackupFile` in that script to the exact `.bak` path, then execute it.
 5. The restore script creates a **new** `OptiPathDb_RestoreTest` database with new MDF/LDF file names. It stops if that target database already exists. It never drops, replaces, or changes `OptiPathDb`.
-6. Execute `database/restore/02-verify-restored-database.sql`. The restore script does not require the original `OptiPathDb` to remain online; it only needs the `.bak` file and correct logical file names. It refuses to overwrite an existing `OptiPathDb_RestoreTest` database.
+6. If the restored backup predates the feedback-table removal, execute `database/08-remove-feedback-table-migration.sql` while connected to `OptiPathDb_RestoreTest`.
+7. Execute `database/restore/02-verify-restored-database.sql`. The restore script does not require the original `OptiPathDb` to remain online; it only needs the `.bak` file and correct logical file names. It refuses to overwrite an existing `OptiPathDb_RestoreTest` database.
 
-Expected verification: `DBCC CHECKDB` returns no consistency errors, `ApplicationTableCount = 25`, `ForeignKeyCount = 26`, `HasEmailVerificationTable = 1`, and the final message says the restore verification passed. User/meal row counts are included only to compare record counts; no personal field values are shown.
+Expected verification: `DBCC CHECKDB` returns no consistency errors, `ApplicationTableCount = 24`, `ForeignKeyCount = 25`, `HasEmailVerificationTable = 1`, `HasFeedbackTable = 0`, and the final message says the restore verification passed. User/meal row counts are included only to compare record counts; no personal field values are shown.
 
 ## Recovery of a real working database
 
@@ -48,11 +49,11 @@ If only one teammate's local database is damaged, restore that teammate's own ba
 
 - Keep a recent backup before schema migrations or significant data changes.
 - Keep at least one independent copy separate from the machine hosting SQL Server.
-- Restrict access because backups may contain account emails, profile data, nutrition logs, and feedback.
+- Restrict access because backups may contain account emails, profile data, nutrition logs, and data from retired tables such as `FEEDBACK`.
 - Do not email `.bak` files, upload them to a public repo, or commit them to GitHub.
 - `.gitignore` excludes `*.bak` and `*.trn`; still verify `git status` before pushing.
 - A successful backup command does not prove disaster recovery. Record the date, server/instance, backup file, and result of the most recent restore rehearsal.
 
 ## Suggested evidence for the project review
 
-Capture the successful backup result row, the `RESTORE VERIFYONLY` success, the restored test database in Object Explorer, the `DBCC CHECKDB` result, and the final 25-table / 26-foreign-key verification result. Hide email addresses and other personal data in screenshots.
+Capture the successful backup result row, the `RESTORE VERIFYONLY` success, the restored test database in Object Explorer, the `DBCC CHECKDB` result, and the final 24-table / 25-foreign-key verification result. Hide email addresses and other personal data in screenshots.
