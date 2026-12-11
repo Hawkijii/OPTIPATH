@@ -29,7 +29,7 @@ OptiPath is a user-focused nutrition tracking application built with React + Vit
 8. Run `npm test` and `npm run build` from the repository root.
 9. Start the API with `dotnet run --launch-profile OptiPath.Api`.
 10. In a second CMD window, run `npm run dev` from the repository root.
-11. Open `http://localhost:5173`. For phone testing, open the computer's LAN address on port 5173 while the API and Vite are running; the same-origin `/api` proxy keeps API requests pointed at the computer instead of the phone's `localhost`.
+11. Open `http://localhost:5173`. For phone testing, open the computer's LAN address on port 5173 while the API and Vite are running; the same-origin `/api` proxy keeps API requests pointed at the computer instead of the phone's `localhost`. This HTTP LAN address is not a secure context, so browser voice input and other protected microphone APIs require HTTPS with a certificate trusted by the phone. Allowing microphone permission does not enable them over HTTP; the phone keyboard's dictation microphone can be used as a temporary alternative.
 
 To load the curated food catalogue after creating the database, run `database/01-food-catalogue-seed.sql`. It inserts the catalogue only when PhilFCT rows are absent and does not delete existing foods.
 

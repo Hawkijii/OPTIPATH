@@ -146,6 +146,10 @@ export function ManualEntryScreen({ onAdd, onBack, editing, defaultMeal = 'Lunch
   }
   function startVoiceSearch() {
     if (voiceState === 'listening') { recognitionRef.current?.abort?.(); setVoiceState('idle'); setSearchMessage('Voice search cancelled. You can type your food instead.'); return; }
+    if (window.isSecureContext === false) {
+      setSearchMessage('Voice input requires HTTPS. This phone is opening OptiPath over HTTP, so microphone permission alone is not enough. Use an HTTPS address or your keyboard microphone.');
+      return;
+    }
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) return;
     const recognition = new SpeechRecognition();
@@ -160,7 +164,7 @@ export function ManualEntryScreen({ onAdd, onBack, editing, defaultMeal = 'Lunch
     recognition.onerror = (event) => {
       setVoiceState('idle');
       if (event?.error === 'aborted') return;
-      setSearchMessage(event?.error === 'not-allowed' || event?.error === 'service-not-allowed' ? 'Microphone access was blocked. Allow it in your browser settings, or type the food name.' : event?.error === 'no-speech' ? 'No speech was heard. Try again or type the food name.' : 'Voice input could not be completed. You can type your food instead.');
+      setSearchMessage(event?.error === 'not-allowed' || event?.error === 'service-not-allowed' ? "The browser did not grant voice access. Check this site's microphone permission and your device microphone settings, or type the food name." : event?.error === 'no-speech' ? 'No speech was heard. Try again or type the food name.' : 'Voice input could not be completed. You can type your food instead.');
     };
     recognition.onend = () => setVoiceState('idle');
     try { recognition.start(); } catch { setVoiceState('idle'); setSearchMessage('Voice input could not start. You can type your food instead.'); }
